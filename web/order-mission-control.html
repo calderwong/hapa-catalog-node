@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Mission Control · .hapaCatalog</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302060d'/%3E%3Cpath d='M7 7h18v18H7z' fill='none' stroke='%2300f3ff'/%3E%3Cpath d='M11 16h10' stroke='%2342ffd2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/web/design-system/hapa-neon.css">
+<link rel="stylesheet" href="/web/design-system/hapa-controls.css">
+<link rel="stylesheet" href="/web/order-mission-control.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to orders</a>
+<header class="top">
+<div>
+<span>HAPA ANALYTIC CONSTELLATION · ECOMMERCE</span>
+<h1>Order Mission Control</h1>
+<p>Checkout friction, promises, fulfillment, returns, refunds, and entitlements at exact order-line grain.</p>
+</div>
+<aside>
+<b>DETERMINISTIC TEST PROVIDER</b>
+<span>External charges 0 · execution authority none</span>
+<button id="states">States</button>
+</aside>
+</header>
+<main>
+<section class="context">
+<strong id="scope">Loading local order truth…</strong>
+<span>Receipt and current Storefront reconciliation</span>
+<label>Provider<select id="provider">
+<option value="">All providers</option>
+</select>
+</label>
+<label>Failure<select id="failure">
+<option value="">All failures</option>
+<option value="checkout_validation_failed">Checkout validation</option>
+<option value="payment_failed">Payment</option>
+</select>
+</label>
+</section>
+<section class="kpis" id="kpis" aria-label="Order lifecycle KPIs">
+</section>
+<section class="funnel">
+<header>
+<span>CHECKOUT FAILURE FUNNEL</span>
+<h2>Attempt → review → payment → order</h2>
+</header>
+<div id="funnel">
+</div>
+</section>
+<div class="workspace" id="work">
+<div>
+<section class="swim">
+<header>
+<span>ORDER SWIMLANES</span>
+<h2>Exact observed milestones</h2>
+</header>
+<div id="swimlanes">
+</div>
+</section>
+<section class="exceptions">
+<header>
+<span>EXCEPTION QUEUE</span>
+<h2>Reconciliation stops</h2>
+</header>
+<div id="exceptions">
+</div>
+</section>
+<section class="lines">
+<header>
+<span>ORDER-LINE / RECEIPT TABLE</span>
+<h2>Typed facts reconcile here</h2>
+</header>
+<div id="lines">
+</div>
+</section>
+</div>
+<aside class="dossier" id="dossier" tabindex="-1">
+<span>RESIDENT ORDER EVIDENCE</span>
+<h2>Select an order line</h2>
+</aside>
+</div>
+<nav class="faces" role="tablist" aria-label="Mission Control representations">
+<button role="tab" data-face="visual" aria-selected="true">Visual</button>
+<button role="tab" data-face="narrative">Narrative</button>
+<button role="tab" data-face="table">Table</button>
+<button role="tab" data-face="json">JSON</button>
+<button role="tab" data-face="explain">Explain</button>
+</nav>
+<section id="twin" class="twin">
+</section>
+</main>
+<dialog id="stateDialog">
+<h2>Operational states</h2>
+<ul>
+<li>Loading preserves topology and scope.</li>
+<li>Empty distinguishes no orders from no eligible evidence.</li>
+<li>Partial names missing shipments, returns, refunds, or entitlements.</li>
+<li>Stale retains observed and ingested times.</li>
+<li>Offline uses labeled local last-known-good.</li>
+<li>Error preserves selection and unaffected receipts.</li>
+<li>Mixed truth separates fixture, deterministic test, derived, and immutable evidence.</li>
+<li>Privacy removes buyer identity before projection.</li>
+</ul>
+<button id="closeStates">Close</button>
+</dialog>
+<div id="toast" role="status" aria-live="polite">
+</div>
+<script type="module" src="/web/order-mission-control.js">
+</script>
+</body>
+</html>

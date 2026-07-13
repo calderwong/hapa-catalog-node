@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>.hapaCatalog · Identity Arbitration Chamber</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="identity-arbitration.css">
+</head>
+<body>
+  <a class="skip" href="#caseWorkspace">Skip to identity case</a>
+  <header class="topbar">
+    <div><p class="eyebrow">.hapaCatalog / Governance</p><h1>Identity Arbitration Chamber</h1></div>
+    <div class="safety" aria-label="Safety status"><span aria-hidden="true"></span><b>Decision record only</b><small>0 source writes · 0 commerce mutations</small></div>
+  </header>
+  <div class="shell">
+    <aside class="queue" aria-labelledby="queueTitle"><div class="section-title"><div><p class="eyebrow">Scope / queue</p><h2 id="queueTitle">Candidate cases</h2></div><output id="queueCount">0</output></div><div id="caseQueue"></div></aside>
+    <main id="caseWorkspace" tabindex="-1">
+      <section class="case-head" aria-live="polite"><div><p class="eyebrow" id="caseMeta"></p><h2 id="caseTitle"></h2><p id="caseSummary"></p></div><div class="truth-stack" id="truthStack"></div></section>
+      <section class="compare" aria-label="Source and edition comparison"><article class="candidate" id="candidateA"></article><div class="relation-beam" aria-hidden="true"><span></span></div><article class="candidate" id="candidateB"></article></section>
+      <div class="work-grid">
+        <section class="evidence panel" aria-labelledby="evidenceTitle"><p class="eyebrow">Evidence / confidence</p><h3 id="evidenceTitle">Source proof</h3><div id="evidenceList"></div><div class="confidence"><span>Confidence</span><meter id="confidenceMeter" min="0" max="1"></meter><b id="confidenceValue"></b></div></section>
+        <section class="decision panel" aria-labelledby="decisionTitle"><p class="eyebrow">Decision rail</p><h3 id="decisionTitle">Choose a relationship</h3><div class="actions" id="decisionActions" role="group" aria-label="Identity decision"></div><label for="decisionReason">Required reason</label><textarea id="decisionReason" rows="3" placeholder="Name the evidence and why this relationship is correct."></textarea><div class="decision-footer"><button id="previewDecision" class="secondary">Preview impact</button><button id="confirmDecision" disabled>Record decision</button></div><p id="decisionStatus" class="status" aria-live="polite"></p></section>
+        <section class="impact panel" aria-labelledby="impactTitle"><p class="eyebrow">Downstream blast radius</p><h3 id="impactTitle">Nothing changes before confirmation</h3><div id="impactGrid"></div><p id="impactConsequence"></p></section>
+      </div>
+      <section class="history panel" aria-labelledby="historyTitle"><div class="section-title"><div><p class="eyebrow">Append-only history</p><h3 id="historyTitle">Decision timeline</h3></div><button id="reverseDecision" class="secondary" hidden>Append reversal</button></div><ol id="historyList"></ol></section>
+      <section class="proof panel" aria-labelledby="proofTitle"><div class="section-title"><div><p class="eyebrow">Representation parity</p><h3 id="proofTitle">One decision, five views</h3></div><label>State lab <select id="stateLab"><option>ready</option><option>loading</option><option>empty</option><option>partial</option><option>stale</option><option>offline</option><option>error</option><option>mixed_truth</option><option>privacy_suppressed</option></select></label></div><div class="view-tabs" role="tablist" aria-label="Decision representations"></div><div id="viewPanel" role="tabpanel" tabindex="0"></div><p id="stateMessage" class="state-message" aria-live="polite"></p></section>
+    </main>
+  </div>
+  <script src="identity-arbitration.js"></script>
+</body>
+</html>

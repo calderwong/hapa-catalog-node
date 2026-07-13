@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://cscs.io/hapa/contracts/hapa.card-commerce-eligibility.v1.schema.json",
+  "title":"Hapa Card Commerce Eligibility v1",
+  "type":"object",
+  "required":["contract_id","card_ref","states","compatibility","discovery"],
+  "properties":{
+    "contract_id":{"const":"hapa.card-commerce-eligibility.v1"},
+    "card_ref":{"type":"string","minLength":1},
+    "states":{"type":"object","required":["source_only","discoverable","equip_only","bundle_included","offer_eligible","unavailable","owned"],"properties":{"source_only":{"type":"boolean"},"discoverable":{"type":"boolean"},"equip_only":{"type":"boolean"},"bundle_included":{"type":"boolean"},"offer_eligible":{"type":"boolean"},"unavailable":{"type":"boolean"},"owned":{"type":"boolean"}},"additionalProperties":false},
+    "compatibility":{"type":"object","required":["equip_slots","bundle_refs"],"properties":{"equip_slots":{"type":"array","items":{"type":"string"}},"bundle_refs":{"type":"array","items":{"type":"string"}}},"additionalProperties":false},
+    "discovery":{"type":"object","required":["title","form","source_ref"],"properties":{"title":{"type":"string"},"form":{"type":"string"},"source_ref":{"type":"string"}},"additionalProperties":false}
+  },
+  "additionalProperties":false
+}

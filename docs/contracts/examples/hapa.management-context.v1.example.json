@@ -1,0 +1,25 @@
+{
+  "contract": "hapa.management-context.v1",
+  "id": "context:northstar-cascadia-outdoor-tech",
+  "perspective": "operator",
+  "scope_refs": [
+    {"contract":"hapa.business-scope.v1","id":"geography:northstar-us-northeast"},
+    {"contract":"hapa.business-scope.v1","id":"product_line:outdoor-tech"}
+  ],
+  "agent_refs": [{"contract":"hapa.operator-shell.v1","id":"shell:beacon"}],
+  "sphere_ref": {"contract":"hapa.management-sphere-assignment.v1","id":"assignment:cascadia-outdoor-tech"},
+  "scenario_ref": {"contract":"hapa.capital-allocation-scenario.v1","id":"scenario:base"},
+  "active_node_ids": ["demand","inventory","purchasing","logistics"],
+  "time_horizon": {"as_of":"2026-07-10T00:00:00Z","from":"2026-06-01T00:00:00Z","through":"2026-09-30T23:59:59Z","grain":"week","timezone":"America/Los_Angeles"},
+  "truth_classes": ["verified_fact","agent_recommendation","committed_action","external_receipt","measured_outcome"],
+  "selected_object_ref": {"contract":"hapa.operational-card.v1","id":"card:sku-stockout-001"},
+  "density": "standard",
+  "filters": {"risk_state":"stockout","brand":"Northstar","in_stock":false},
+  "inspector": {"mode":"resident_rail","visible":true,"scroll_top":0,"focus_target":"dossier:card:sku-stockout-001"},
+  "selection_behavior": {"desktop_resident":true,"stacked_reveal":true,"reset_inspector_scroll":true,"source_selected_state":true,"keyboard_reachable":true,"reduced_motion_safe":true},
+  "route": {"url":"/?perspective=operator&nodes=demand,inventory,purchasing,logistics&sphere=assignment:cascadia-outdoor-tech&selected=card:sku-stockout-001","serialized_fields":["perspective","scope_refs","agent_refs","sphere_ref","scenario_ref","active_node_ids","time_horizon","truth_classes","selected_object_ref","density","filters"],"agent_address":"hapa://catalog/context/context:northstar-cascadia-outdoor-tech"},
+  "presentation_only": true,
+  "mutates_truth": false,
+  "mutates_authority": false,
+  "updated_at": "2026-07-10T00:00:00Z"
+}

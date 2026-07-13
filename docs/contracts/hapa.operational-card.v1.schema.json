@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.operational-card.v1.schema.json",
+  "title": "Hapa Universal Operational Card v1",
+  "description": "Stable human-and-agent addressable projection for any Management Constellation object. Panorama is a composition context over canonical Card granularities, not a new Hapa Card granularity.",
+  "type": "object",
+  "required": ["contract", "id", "object_kind", "card_type", "granularity", "presentation_context", "title", "state", "state_label", "state_icon", "priority", "owner", "provenance", "authority", "next_action", "data_ref", "updated_at"],
+  "properties": {
+    "contract": { "const": "hapa.operational-card.v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "object_kind": {
+      "enum": ["human", "ai_agent", "council", "reviewer", "product", "sku", "offer", "inventory_position", "metric", "signal", "forecast", "proposal", "decision", "allocation", "action", "receipt", "outcome", "task", "flow", "evidence", "node", "media", "resource", "protocol"]
+    },
+    "card_type": { "enum": ["protocol", "skill", "avatar", "node", "media", "resource", "quest", "danger", "lore"] },
+    "granularity": { "enum": ["chip", "mini", "standard", "detail", "hero"] },
+    "presentation_context": { "enum": ["inline", "library", "deck", "dossier", "panorama", "timeline", "graph"] },
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "state": { "enum": ["idle", "active", "selected", "dragging", "channeling", "cooldown", "exhausted", "disabled", "blocked", "error", "triumphant"] },
+    "state_label": { "type": "string", "minLength": 1 },
+    "state_icon": { "type": "string", "minLength": 1 },
+    "priority": { "enum": ["P0", "P1", "P2", "P3"] },
+    "owner": {
+      "type": "object",
+      "required": ["actor_id", "actor_type", "label"],
+      "properties": {
+        "actor_id": { "type": "string", "minLength": 1 },
+        "actor_type": { "enum": ["human", "ai", "council", "reviewer", "system"] },
+        "label": { "type": "string", "minLength": 1 },
+        "assignment_ref": { "$ref": "#/$defs/objectRef" }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source_refs", "record_owner", "truth_class", "updated_at"],
+      "properties": {
+        "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/objectRef" } },
+        "record_owner": { "type": "string", "minLength": 1 },
+        "truth_class": { "enum": ["verified_fact", "assumption", "agent_recommendation", "committed_action", "external_receipt", "measured_outcome", "fixture_proof", "scaffold", "live_integration", "production_evidence"] },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "required": ["mode", "action_contract_required", "implicit_writes"],
+      "properties": {
+        "mode": { "enum": ["observe", "recommend", "simulate", "review_required", "execute_bounded"] },
+        "action_contract_required": { "type": "boolean" },
+        "implicit_writes": { "const": 0 },
+        "authority_ref": { "$ref": "#/$defs/objectRef" }
+      },
+      "additionalProperties": false
+    },
+    "next_action": {
+      "type": ["object", "null"],
+      "properties": {
+        "action_type": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "state": { "enum": ["available", "queued", "working", "requires_review", "disabled", "complete", "error"] },
+        "reason": { "type": "string" },
+        "action_contract_ref": { "$ref": "#/$defs/objectRef" }
+      },
+      "required": ["action_type", "label", "state"],
+      "additionalProperties": false
+    },
+    "data_ref": { "$ref": "#/$defs/objectRef" },
+    "metric_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } },
+    "connection_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } },
+    "art_ref": { "$ref": "#/$defs/objectRef" },
+    "accessible_label": { "type": "string", "minLength": 1 },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "objectRef": {
+      "type": "object",
+      "required": ["contract", "id"],
+      "properties": {
+        "contract": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "version": { "type": ["string", "integer"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

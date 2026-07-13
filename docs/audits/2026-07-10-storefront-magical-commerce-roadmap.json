@@ -1,0 +1,1559 @@
+{
+  "roadmap_id": "hapa-catalog-storefront-magical-commerce-v2",
+  "project_id": "hapa-app-hapa-catalog-node",
+  "created_at": "2026-07-10T22:30:00.000Z",
+  "source_audit": "docs/audits/2026-07-10-storefront-magical-commerce-evolution-audit.md",
+  "execution_policy": "No human approval gate blocks safe local implementation. Real payment, external messaging, and external publishing remain separate authority boundaries; zero external financial writes stay the default.",
+  "range": "HCAT-496..HCAT-560",
+  "task_count": 65,
+  "ready_count": 13,
+  "backlog_count": 52,
+  "waves": [
+    {
+      "range": "HCAT-496..HCAT-508",
+      "label": "Truth, media, commerce integrity, and contract parity"
+    },
+    {
+      "range": "HCAT-509..HCAT-521",
+      "label": "Cinematic Card showcase and mixed-media theater"
+    },
+    {
+      "range": "HCAT-522..HCAT-538",
+      "label": "Search, collections, constellation, deck, and exploration"
+    },
+    {
+      "range": "HCAT-539..HCAT-548",
+      "label": "Stock, logistics, parties, rights, and fulfillment trust"
+    },
+    {
+      "range": "HCAT-549..HCAT-555",
+      "label": "Cart, checkout, recovery, entitlement, and ownership"
+    },
+    {
+      "range": "HCAT-556..HCAT-560",
+      "label": "Responsive accessibility, performance, agents, and release proof"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "HCAT-496",
+      "title": "Freeze the magical Storefront experience contract",
+      "description": "Turn this deep audit into measurable showcase, browse, find, explore, buy, and own journeys across desktop, tablet, mobile, reduced-motion, and reduced-data modes.",
+      "column": "ready",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "storefront",
+        "journeys",
+        "design-audit"
+      ],
+      "requirements": [
+        "2026-07-10 magical-commerce audit"
+      ],
+      "acceptance": [
+        "Publish the six buyer journeys with success, failure, recovery, and return-to-context branches.",
+        "Define visual, interaction, accessibility, performance, and commerce-truth maturity targets.",
+        "Keep human feedback advisory rather than a project blocker and preserve zero external financial writes."
+      ]
+    },
+    {
+      "id": "HCAT-497",
+      "title": "Reconcile declared, resolvable, and sellable Card media inventory",
+      "description": "Create one canonical inventory reconciliation that separates registered, resolvable, preview-ready, licenseable, quarantined, reserved, entitled, and available media by type.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "inventory",
+        "media",
+        "truth"
+      ],
+      "requirements": [
+        "HCAT-496"
+      ],
+      "acceptance": [
+        "Eliminate all false-in-stock projections for Cards with no fulfillable media.",
+        "Use the same versioned inventory snapshot for catalog, offer, quote, allocation, and entitlement.",
+        "Expose reconciliation state, reason codes, and freshness with portfolio/product tests."
+      ]
+    },
+    {
+      "id": "HCAT-498",
+      "title": "Normalize, heal, and probe canonical media locators",
+      "description": "Resolve Dev Proto and Avatar relative URI namespaces against allowlisted source roots, probe file/MIME/checksum/spec metadata, and quarantine unresolved or invalid media.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "media",
+        "ingestion",
+        "path-healing"
+      ],
+      "requirements": [
+        "HCAT-497"
+      ],
+      "acceptance": [
+        "Resolve Worldbuilding Wiki-relative Dev Proto assets without exposing local paths.",
+        "Record width, height, duration, byte size, codec/container, audio presence, checksum, orientation, and quality tier.",
+        "Keep source files immutable and make re-probe/heal operations deterministic and idempotent."
+      ]
+    },
+    {
+      "id": "HCAT-499",
+      "title": "Freeze sellable-unit and Card-bundle entitlement semantics",
+      "description": "Remove the ambiguity between media richness, purchasable Card quantity, allocation capacity, and the complete media bundle delivered by a license.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "inventory",
+        "entitlements",
+        "commerce-contract"
+      ],
+      "requirements": [
+        "HCAT-497",
+        "HCAT-498"
+      ],
+      "acceptance": [
+        "Document exactly what one purchased quantity consumes and what one entitlement contains.",
+        "Prevent quantity and media-count labels from representing contradictory units.",
+        "Version the contract and migrate quotes, reservations, orders, receipts, and UI copy consistently."
+      ]
+    },
+    {
+      "id": "HCAT-500",
+      "title": "Expose a buyer-safe Card stock and readiness projection",
+      "description": "Project typed accessible stock, reserved quantity, quarantine/repair/inbound states, expected readiness, fulfillment SLA, source/provider, reconciliation, and as-of truth without internal paths.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "logistics",
+        "stock",
+        "projection"
+      ],
+      "requirements": [
+        "HCAT-497",
+        "HCAT-499"
+      ],
+      "acceptance": [
+        "Return product- and offer-level stock with human- and agent-readable reason codes.",
+        "Represent digital in-transit as importing/encoding/repair work with ETA rather than inventing physical logistics.",
+        "Provide facility/source authority and freshness where supported, with explicit unknown states otherwise."
+      ]
+    },
+    {
+      "id": "HCAT-501",
+      "title": "Add secure seekable HTTP media transport",
+      "description": "Upgrade Storefront media delivery with HEAD, byte ranges, 206 responses, Accept-Ranges, Content-Range, Content-Length, ETag/conditional requests, abort handling, and bounded streams.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "video",
+        "http-range",
+        "security"
+      ],
+      "requirements": [
+        "HCAT-498"
+      ],
+      "acceptance": [
+        "Browser video can seek without downloading the entire file.",
+        "Malformed/multi-range and unauthorized requests fail with typed safe errors.",
+        "Path allowlisting, MIME validation, nosniff, private caching, and cancellation have automated coverage."
+      ]
+    },
+    {
+      "id": "HCAT-502",
+      "title": "Generate posters, contact sheets, and lightweight preview renditions",
+      "description": "Create immutable derived posters, storyboard sheets, and short/low-bandwidth preview loops with source lineage and responsive formats.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "video",
+        "posters",
+        "derivatives"
+      ],
+      "requirements": [
+        "HCAT-498",
+        "HCAT-501"
+      ],
+      "acceptance": [
+        "Prefer the 1,662 same-requirement image candidates and generate deterministic stills where absent.",
+        "Record derivative-to-original lineage, dimensions, duration, byte size, and readiness.",
+        "Never mutate originals; expose queued, processing, ready, failed, and retry states."
+      ]
+    },
+    {
+      "id": "HCAT-503",
+      "title": "Model captions, transcripts, descriptions, chapters, and playback truth",
+      "description": "Add first-class timed-media accessibility and narrative metadata, including language, caption/transcript/description status, chapters, poster, audio presence, and verification provenance.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "accessibility",
+        "captions",
+        "media-schema"
+      ],
+      "requirements": [
+        "HCAT-498"
+      ],
+      "acceptance": [
+        "Distinguish verified, pending, unavailable, absent, and not-required states without silent claims.",
+        "Expose WebVTT-compatible tracks, descriptive transcript fallback, and chapter markers.",
+        "Cover schema/API validation and safe rendering of missing or malformed tracks."
+      ]
+    },
+    {
+      "id": "HCAT-504",
+      "title": "Separate public previews from entitlement-gated originals",
+      "description": "Serve only poster/preview derivatives before purchase and bind original media manifests to the owning buyer/session entitlement.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "entitlements",
+        "media-access",
+        "privacy"
+      ],
+      "requirements": [
+        "HCAT-499",
+        "HCAT-501",
+        "HCAT-502"
+      ],
+      "acceptance": [
+        "Unauthenticated or unentitled Storefront users cannot fetch full originals.",
+        "Entitlement manifests are immutable, paged, checksum-backed, and never truncate at 100 assets.",
+        "Re-delivery and download access are logged without leaking bearer secrets or filesystem paths."
+      ]
+    },
+    {
+      "id": "HCAT-505",
+      "title": "Make checkout holds and allocation atomic",
+      "description": "Introduce expiring inventory holds and revalidate/allocate inside BEGIN IMMEDIATE so concurrent buyers cannot oversell the last unit.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "checkout",
+        "reservations",
+        "concurrency"
+      ],
+      "requirements": [
+        "HCAT-499",
+        "HCAT-500"
+      ],
+      "acceptance": [
+        "Two concurrent buyers competing for one unit produce one allocation and one typed conflict.",
+        "Holds have explicit created, expires, released, consumed, and failed states.",
+        "Cart/checkout recovery preserves buyer context after expiry or stock change."
+      ]
+    },
+    {
+      "id": "HCAT-506",
+      "title": "Bind buyer sessions and idempotency to ownership",
+      "description": "Scope sessions, idempotency replays, orders, and entitlements to the authenticated local buyer identity with TTL, clear/export controls, and safe retention.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "session",
+        "idempotency",
+        "privacy"
+      ],
+      "requirements": [
+        "HCAT-505"
+      ],
+      "acceptance": [
+        "Cross-session idempotency collisions cannot reveal another buyer's order or entitlement.",
+        "Session identifiers leave query strings and expire/clean up predictably.",
+        "Buyers can clear shopping data and inspect retention without deleting required order evidence."
+      ]
+    },
+    {
+      "id": "HCAT-507",
+      "title": "Replace the 500-product cap with global database search and paging",
+      "description": "Move filters, counts, relevance, sort, and stable cursor/page traversal into SQL so every one of 2,021+ Cards remains reachable and globally ordered.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "catalog",
+        "pagination",
+        "search"
+      ],
+      "requirements": [
+        "HCAT-497"
+      ],
+      "acceptance": [
+        "The final catalog product and every intermediate page are reachable without duplicates or gaps.",
+        "Price, availability, name, featured, and future relevance sorts operate across the entire result set.",
+        "Facets and totals describe the same qualified inventory population returned to buyers."
+      ]
+    },
+    {
+      "id": "HCAT-508",
+      "title": "Publish Storefront 2.0 contract parity across API, CLI, UI, and static demo",
+      "description": "Version the buyer media, inventory, search, preview, entitlement, error, and logistics contracts across every supported surface.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 01 Truth Foundation",
+      "tags": [
+        "api",
+        "cli",
+        "parity"
+      ],
+      "requirements": [
+        "HCAT-497",
+        "HCAT-500",
+        "HCAT-501",
+        "HCAT-503",
+        "HCAT-504",
+        "HCAT-507"
+      ],
+      "acceptance": [
+        "API and CLI expose identical sanitized media, stock, search, and entitlement truth.",
+        "404/409/416/422 failures use typed envelopes instead of ambiguous HTTP 200 responses.",
+        "The static showcase stays read-only and labels unavailable dynamic features honestly."
+      ]
+    },
+    {
+      "id": "HCAT-509",
+      "title": "Build the cinematic Card Theater home stage",
+      "description": "Replace the static featured tile with a poster-first, source-backed hero sequence that awakens motion-ready Cards and preserves immediate shop actions.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "home",
+        "video",
+        "wow"
+      ],
+      "requirements": [
+        "HCAT-496",
+        "HCAT-502",
+        "HCAT-508"
+      ],
+      "acceptance": [
+        "Hero rotates through a diverse deterministic set rather than allowing one media-rich Card to dominate.",
+        "Every scene keeps Card name, price truth, stock state, collection, play state, and primary CTA visible.",
+        "Missing/failed video collapses to an intentional poster without layout shift."
+      ]
+    },
+    {
+      "id": "HCAT-510",
+      "title": "Add a persisted media preference controller",
+      "description": "Provide Play/Pause, Mute, Captions, Preview Autoplay, Quality, Reduce Motion, and Reduce Data controls shared by hero, grid, PDP, and theater.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "video",
+        "preferences",
+        "sound"
+      ],
+      "requirements": [
+        "HCAT-503",
+        "HCAT-509"
+      ],
+      "acceptance": [
+        "Audio never autoplays and one persisted mute state controls every player.",
+        "Reduced motion, save-data, background-tab, and constrained-network policies stop automatic playback.",
+        "All settings are keyboard and screen-reader operable with visible state text."
+      ]
+    },
+    {
+      "id": "HCAT-511",
+      "title": "Create motion-ready editorial rails above the exhaustive catalog",
+      "description": "Turn existing motion_ready, media_rich, and three_d_ready data into themed shelves such as Motion Atelier, Portrait Pulse, Restocked, and Deep Media Libraries.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "collections",
+        "merchandising",
+        "video"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-509"
+      ],
+      "acceptance": [
+        "Each shelf has source-backed membership, count, explanation, and named curator/agent attribution.",
+        "Session-aware shelves appear before the long catalog grid and never contain unavailable Cards.",
+        "Rails support keyboard navigation, touch scrolling, see-all routes, and graceful thin/empty states."
+      ]
+    },
+    {
+      "id": "HCAT-512",
+      "title": "Awaken product Cards with poster-to-motion previews",
+      "description": "Add muted hover/focus previews, explicit touch Play, duration/motion badges, and one-player-at-a-time coordination to Card tiles.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "product-card",
+        "video-preview",
+        "motion"
+      ],
+      "requirements": [
+        "HCAT-501",
+        "HCAT-502",
+        "HCAT-510"
+      ],
+      "acceptance": [
+        "Preview starts only on intent/in-view, stops on exit/offscreen, and never shifts layout.",
+        "Keyboard focus has an equivalent preview path and reduced-motion/data users receive static posters.",
+        "Tiles expose playable video count, typed media composition, exact sellable stock, price, and license cue."
+      ]
+    },
+    {
+      "id": "HCAT-513",
+      "title": "Build a type-balanced mixed-media PDP gallery",
+      "description": "Replace the image-first 16-record slice with cursor-paged image/video/model coverage and wire working thumbnail, keyboard, touch, and selected-state behavior.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "pdp",
+        "gallery",
+        "video"
+      ],
+      "requirements": [
+        "HCAT-501",
+        "HCAT-502",
+        "HCAT-503",
+        "HCAT-508"
+      ],
+      "acceptance": [
+        "Every media-rich Card exposes at least one representative image, video, and model when available.",
+        "Thumbnail/category selection updates the resident media stage immediately and restores focus correctly.",
+        "Counts distinguish total, filtered, playable, locked, unresolved, and included media."
+      ]
+    },
+    {
+      "id": "HCAT-514",
+      "title": "Create the fullscreen Constellation Theater player",
+      "description": "Add an immersive lightbox with playlist, next/previous, fullscreen, captions/transcript, chapters, quality, provenance drawer, and resident purchase CTA.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "theater",
+        "video-player",
+        "pdp"
+      ],
+      "requirements": [
+        "HCAT-510",
+        "HCAT-513"
+      ],
+      "acceptance": [
+        "Player supports mouse, keyboard, touch, screen reader, and Escape focus restoration.",
+        "Only one media item plays; playback state survives theater-to-PDP transitions where sensible.",
+        "Locked originals show preview/entitlement truth rather than a broken control."
+      ]
+    },
+    {
+      "id": "HCAT-515",
+      "title": "Add storyboard scrubbing and chapter navigation",
+      "description": "Use contact sheets and chapter metadata to make hundreds of short Card clips quickly scannable without loading full originals.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "storyboard",
+        "scrubber",
+        "chapters"
+      ],
+      "requirements": [
+        "HCAT-502",
+        "HCAT-503",
+        "HCAT-514"
+      ],
+      "acceptance": [
+        "Pointer and keyboard scrubbing reveal labeled poster frames with timecodes.",
+        "Chapters use requirement/story labels and remain accessible as a text list.",
+        "Preview requests stay within declared bandwidth and decoder budgets."
+      ]
+    },
+    {
+      "id": "HCAT-516",
+      "title": "Turn media requirements into explorable gallery rooms",
+      "description": "Group assets by artwork, motion, 3D, requirement, emotion, pose, kit, orientation, duration, source, and lineage with persistent counts.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "media-atlas",
+        "taxonomy",
+        "pdp"
+      ],
+      "requirements": [
+        "HCAT-513"
+      ],
+      "acceptance": [
+        "Calder-scale manifests remain usable through virtualized/paged groups.",
+        "Active filters are removable, URL-addressable, and announced.",
+        "No grouping implies quality or availability that source metadata does not support."
+      ]
+    },
+    {
+      "id": "HCAT-517",
+      "title": "Rank representative media with a deterministic editorial score",
+      "description": "Select hero, tile poster, preview clip, and PDP representatives using resolvability, requirement coverage, dimensions, duration, provenance, quality, diversity, and recency.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "media-ranking",
+        "merchandising",
+        "deterministic"
+      ],
+      "requirements": [
+        "HCAT-498",
+        "HCAT-502"
+      ],
+      "acceptance": [
+        "Ranking is explainable, reproducible, and capped so one Card/source/requirement cannot monopolize shelves.",
+        "Buyer payload includes concise selection reasons without local-path leakage.",
+        "Fallback order remains explicit when ideal media is unavailable."
+      ]
+    },
+    {
+      "id": "HCAT-518",
+      "title": "Design resilient media loading, offline, and repair states",
+      "description": "Give posters, previews, originals, captions, and models separate loading/error/offline/locked/retry treatments tied to backend reason codes.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "media",
+        "error-states",
+        "offline"
+      ],
+      "requirements": [
+        "HCAT-498",
+        "HCAT-504",
+        "HCAT-513"
+      ],
+      "acceptance": [
+        "No missing asset silently becomes a generic artwork placeholder.",
+        "Buyer-facing recovery never exposes repair paths or operator-only actions.",
+        "Persistent danger states do not auto-dismiss and all status uses text/icon redundancy."
+      ]
+    },
+    {
+      "id": "HCAT-519",
+      "title": "Add a progressive 3D Card viewer with safe fallback",
+      "description": "Render supported glTF/GLB media with rotate, zoom, reset, loading progress, reduced-motion fallback, and poster alternative.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "3d",
+        "model-viewer",
+        "media"
+      ],
+      "requirements": [
+        "HCAT-501",
+        "HCAT-513"
+      ],
+      "acceptance": [
+        "The existing model record is viewable without blocking image/video journeys.",
+        "Unsupported GPU/model/error states fall back to an accessible poster and specs.",
+        "Viewer is lazy, bounded, keyboard operable, and covered by Electron/browser smoke."
+      ]
+    },
+    {
+      "id": "HCAT-520",
+      "title": "Create a buyer-facing media provenance and spec dossier",
+      "description": "Expose safe source authority, fingerprint, requirement, dimensions, duration, byte size, orientation, quality tier, derivative lineage, caption status, and entitlement state.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "provenance",
+        "media-specs",
+        "trust"
+      ],
+      "requirements": [
+        "HCAT-498",
+        "HCAT-503",
+        "HCAT-504"
+      ],
+      "acceptance": [
+        "Dossier clearly separates source-backed facts, derived metadata, unknowns, and recommendations.",
+        "Local filesystem paths and secret identifiers never leave the sanitized projection.",
+        "Media selection keeps the dossier resident and scroll-reset to the selected asset."
+      ]
+    },
+    {
+      "id": "HCAT-521",
+      "title": "Support deep links to Cards, collections, gallery rooms, and media moments",
+      "description": "Make product, collection, filter, theater item, chapter/time, and browse-position state shareable and reload safe.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 02 Cinematic Showcase",
+      "tags": [
+        "deep-link",
+        "share",
+        "routing"
+      ],
+      "requirements": [
+        "HCAT-513",
+        "HCAT-516"
+      ],
+      "acceptance": [
+        "Reload reconstructs the same buyer-safe state without replaying mutations.",
+        "Back/forward restores scroll, selected media, filters, and focus context.",
+        "Share payload uses real Card/poster metadata and labels locked or test-only commerce honestly."
+      ]
+    },
+    {
+      "id": "HCAT-522",
+      "title": "Build predictive multi-object Storefront search",
+      "description": "Suggest Cards, collections, categories, topics, teams, media moments, recent queries, and query refinements while the buyer types.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "search",
+        "typeahead",
+        "discovery"
+      ],
+      "requirements": [
+        "HCAT-507",
+        "HCAT-508"
+      ],
+      "acceptance": [
+        "Results use an accessible listbox with loading, empty, error, keyboard, and escape behavior.",
+        "Suggestions include poster, price/offer cue, stock, media type, and why the item matched.",
+        "Unavailable products follow an explicit placement policy rather than silently disappearing."
+      ]
+    },
+    {
+      "id": "HCAT-523",
+      "title": "Add typo-tolerant intent search with explainable matching",
+      "description": "Support goal queries such as “video-rich tactical avatar for a five-seat team” using deterministic lexical/facet intent parsing before any future model adapter.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "search",
+        "intent",
+        "explainability"
+      ],
+      "requirements": [
+        "HCAT-507",
+        "HCAT-522"
+      ],
+      "acceptance": [
+        "Parsed category, team, license, price, media, duration, and availability constraints are visible and removable.",
+        "Every result exposes matched fields and no opaque score-only ranking.",
+        "CLI/API tests cover typos, partial terms, aliases, conflicts, and no-result recovery."
+      ]
+    },
+    {
+      "id": "HCAT-524",
+      "title": "Create rich multi-select facets and active-filter chips",
+      "description": "Expose category, source family, collection, group, team, topic, seller, rights, offer, seats, price, media type/count, orientation, duration, and stock/readiness facets.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "filters",
+        "facets",
+        "url-state"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-507"
+      ],
+      "acceptance": [
+        "Facets are globally correct, multi-select, count-aware, URL-addressable, and individually removable.",
+        "Desktop uses a resident rail/drawer; mobile uses a compact modal sheet with applied-count feedback.",
+        "Clear/reset removes stale URL state and preserves no unrelated buyer context."
+      ]
+    },
+    {
+      "id": "HCAT-525",
+      "title": "Explain result ranking and recover every no-result path",
+      "description": "Add result summaries, query interpretation, applied constraints, adjacent collections, spelling/term recovery, and one-click broaden actions.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "search",
+        "empty-state",
+        "recovery"
+      ],
+      "requirements": [
+        "HCAT-522",
+        "HCAT-523",
+        "HCAT-524"
+      ],
+      "acceptance": [
+        "No-result states explain which constraints eliminated results.",
+        "Recovery actions preview their effect and are keyboard/screen-reader announced.",
+        "Search analytics capture privacy-safe query outcome classes without raw sensitive text."
+      ]
+    },
+    {
+      "id": "HCAT-526",
+      "title": "Build complete editorial collection landing pages",
+      "description": "Turn categories, teams, topics, source families, groups, media requirements, motion readiness, and curated drops into shareable visual destinations.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "collections",
+        "landing-page",
+        "editorial"
+      ],
+      "requirements": [
+        "HCAT-511",
+        "HCAT-524"
+      ],
+      "acceptance": [
+        "Previously inert curated-path buttons open real collection routes.",
+        "Each page has story, hero media, counts, stock/readiness, curator provenance, related paths, and exhaustive browse.",
+        "Thin/empty collections show honest adjacent paths instead of decorative dead ends."
+      ]
+    },
+    {
+      "id": "HCAT-527",
+      "title": "Create inventory-aware merchandising shelves",
+      "description": "Generate New Signals, Newly Repaired, Restocked, Low Stock, Motion Rich, Under-Discovered, Short Loops, Long Form, and 3D Ready shelves from current truth.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "merchandising",
+        "inventory",
+        "collections"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-517"
+      ],
+      "acceptance": [
+        "Shelf eligibility, ordering, diversity caps, and refresh cadence are explicit and testable.",
+        "Missing freshness or stock truth prevents time-sensitive labels rather than guessing.",
+        "Every shelf includes a machine-readable rationale for buyer and named agent views."
+      ]
+    },
+    {
+      "id": "HCAT-528",
+      "title": "Build a Constellation Atlas explorer",
+      "description": "Create a spatial graph of Cards, collections, teams, topics, shared media requirements, and compatible decks with a list/table alternative.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "constellation",
+        "graph",
+        "exploration"
+      ],
+      "requirements": [
+        "HCAT-526",
+        "HCAT-527"
+      ],
+      "acceptance": [
+        "Selecting a node reveals a resident Card preview, relation reason, stock, and action without hunting.",
+        "Zoom/filter/keyboard navigation and reduced-motion behavior preserve orientation.",
+        "Graph and accessible alternative use the same projection and deep-link state."
+      ]
+    },
+    {
+      "id": "HCAT-529",
+      "title": "Create a capability Deck Builder",
+      "description": "Let buyers compose a working Card set, see coverage/duplication/media/license/stock/price totals, and move Cards between deck, sideboard, and library.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "deck-builder",
+        "bundles",
+        "decision-support"
+      ],
+      "requirements": [
+        "HCAT-499",
+        "HCAT-528"
+      ],
+      "acceptance": [
+        "Capacity, missing capabilities, conflicts, and exact offer choices are visible.",
+        "Drag has keyboard alternatives and canonical dragging/entering motion semantics.",
+        "Adding a deck to cart produces a reviewable per-line diff and never invents a discount."
+      ]
+    },
+    {
+      "id": "HCAT-530",
+      "title": "Add a truth-safe Shuffle the Deck discovery mode",
+      "description": "Offer deterministic surprise paths across Cards, motion clips, collections, and under-explored inventory with diversity and availability controls.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "serendipity",
+        "shuffle",
+        "discovery"
+      ],
+      "requirements": [
+        "HCAT-517",
+        "HCAT-527"
+      ],
+      "acceptance": [
+        "Shuffle seed and selection reason are inspectable; repeat avoids immediate duplicates.",
+        "Reduced-motion users get a static reveal and every result remains keyboard reachable.",
+        "No random path bypasses stock, preview-access, or safety contracts."
+      ]
+    },
+    {
+      "id": "HCAT-531",
+      "title": "Turn recently viewed into a resumable exploration timeline",
+      "description": "Hydrate full Cards beyond the active page and record product, collection, media moment, playback position, and last offer context locally.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "recently-viewed",
+        "history",
+        "resume"
+      ],
+      "requirements": [
+        "HCAT-506",
+        "HCAT-521"
+      ],
+      "acceptance": [
+        "Timeline supports resume, remove one, clear all, export, and retention explanation.",
+        "Owned, unavailable, and changed products carry current truth rather than stale snapshots.",
+        "History does not leak across buyer identities."
+      ]
+    },
+    {
+      "id": "HCAT-532",
+      "title": "Add saved searches and custom Card shelves",
+      "description": "Let buyers name, edit, pin, reorder, share locally, and rerun query/collection/deck definitions with changed-stock summaries.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "saved-search",
+        "wishlist",
+        "collections"
+      ],
+      "requirements": [
+        "HCAT-506",
+        "HCAT-524"
+      ],
+      "acceptance": [
+        "Saved definitions are separate from cached result truth and re-evaluate safely.",
+        "UI reports newly available, newly unavailable, and changed offers without external messages.",
+        "Clear/export/privacy controls cover shelves and saved searches."
+      ]
+    },
+    {
+      "id": "HCAT-533",
+      "title": "Expand recommendations into explicit buyer intents",
+      "description": "Provide related, complementary, alternative, more-motion, same-deck, continue-story, because-viewed, and owned-collection recommendations.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "recommendations",
+        "intent",
+        "agentic"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-517",
+        "HCAT-531"
+      ],
+      "acceptance": [
+        "Recommendations use qualified stock, ownership, diversity, media quality, and current session context across the full catalog.",
+        "Every result exposes all meaningful reasons, source features, and named strategy/agent attribution.",
+        "Evaluation covers duplicates, exhausted reservations, concentration, cold start, and privacy."
+      ]
+    },
+    {
+      "id": "HCAT-534",
+      "title": "Upgrade compare into a resident decision studio",
+      "description": "Compare exact offer, license, seller/parties, rights, stock/freshness, media coverage, playable clips, fulfillment, provenance, and ownership across two to four Cards.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "compare",
+        "decision-studio",
+        "commerce"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-513",
+        "HCAT-533"
+      ],
+      "acceptance": [
+        "Differences are emphasized with text/icon redundancy and sticky attribute/choice controls.",
+        "Compare capacity reports limits instead of silently evicting an older Card.",
+        "Offer selection and add-to-cart remain available per Card with live revalidation."
+      ]
+    },
+    {
+      "id": "HCAT-535",
+      "title": "Add synchronized media comparison",
+      "description": "Let buyers play aligned poster/video moments for compared Cards with one timeline controller and independent accessible alternatives.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "compare",
+        "video",
+        "media"
+      ],
+      "requirements": [
+        "HCAT-514",
+        "HCAT-534"
+      ],
+      "acceptance": [
+        "Playback never starts multiple audio sources and respects global media preferences.",
+        "Comparison can align by requirement, duration, orientation, or user-selected clip.",
+        "Static transcripts/posters and spec tables provide a complete non-motion alternative."
+      ]
+    },
+    {
+      "id": "HCAT-536",
+      "title": "Create versioned campaign and collection manifests for named merch agents",
+      "description": "Let agents define shelf purpose, eligibility, ranking, diversity, schedule, creative treatment, budget/spend boundary, and success metric without direct UI edits.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "merchandising-agent",
+        "campaign",
+        "governance"
+      ],
+      "requirements": [
+        "HCAT-527",
+        "HCAT-533"
+      ],
+      "acceptance": [
+        "Every rendered campaign links to manifest version, owner agent, truth class, and outcome metric.",
+        "Preview/diff/rollback are local and reversible; no external publishing is implied.",
+        "Conflicting campaigns resolve through deterministic priority/capacity rules, not human-gate blockers."
+      ]
+    },
+    {
+      "id": "HCAT-537",
+      "title": "Hydrate wishlist, recent, compare, and owned Cards independently of result pages",
+      "description": "Add batch product hydration and ordered collection endpoints so saved state never disappears when a Card is off the current 48-item page.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "wishlist",
+        "collections",
+        "hydration"
+      ],
+      "requirements": [
+        "HCAT-507"
+      ],
+      "acceptance": [
+        "Wishlist and recent/owned views render every valid ID with current stock and offer truth.",
+        "Missing or retired IDs remain visible with reason and removal/replacement paths.",
+        "Batch endpoints are bounded, ordered, sanitized, and API/CLI tested."
+      ]
+    },
+    {
+      "id": "HCAT-538",
+      "title": "Build progressive catalog rendering with position-preserving return",
+      "description": "Replace the 48-Card document dump with cursor loading, virtualization/content-visibility, skeletons, section anchors, and exact browse-position restoration.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 03 Find and Explore",
+      "tags": [
+        "catalog",
+        "virtualization",
+        "performance"
+      ],
+      "requirements": [
+        "HCAT-507",
+        "HCAT-524"
+      ],
+      "acceptance": [
+        "Desktop/mobile avoid multi-thousand-pixel dead journeys while keeping totals and progress visible.",
+        "Back from PDP/compare/cart restores the same Card, filters, scroll, and focus.",
+        "Late-page loading, empty pages, retry, and end-of-results have automated coverage."
+      ]
+    },
+    {
+      "id": "HCAT-539",
+      "title": "Surface exact typed stock on every buyer decision surface",
+      "description": "Show qualified available, reserved, incoming/repair, quarantined/unresolved, and included media by type on tile, quick view, PDP, compare, cart, checkout, receipt, and entitlement.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "stock",
+        "inventory",
+        "frontend"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-508"
+      ],
+      "acceptance": [
+        "Compact surfaces summarize; detail surfaces reveal the full stock ledger and semantics.",
+        "Counts share one inventory version/as-of time and update after holds/orders.",
+        "No label conflates media richness, Card quantity, offer capacity, and entitlement contents."
+      ]
+    },
+    {
+      "id": "HCAT-540",
+      "title": "Build the buyer Stock Lens dossier",
+      "description": "Add a resident, explainable inventory drawer with pool/offer relationship, reconciliation, freshness, source authority, allocation basis, last verification, and reason-coded risks.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "stock-lens",
+        "dossier",
+        "truth"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-539"
+      ],
+      "acceptance": [
+        "Unknown and stale values are explicit, not rendered as zero or live.",
+        "The dossier is reachable from every availability badge and remains keyboard/focus safe.",
+        "Agent-readable JSON and buyer-readable prose are derived from the same facts."
+      ]
+    },
+    {
+      "id": "HCAT-541",
+      "title": "Create a Card media readiness and logistics timeline",
+      "description": "Map discovered, importing, encoding, probing, preview-ready, quarantined, repair-queued, accessible, reserved, entitled, and superseded events with ETA/SLA where known.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "logistics",
+        "timeline",
+        "media-readiness"
+      ],
+      "requirements": [
+        "HCAT-498",
+        "HCAT-500"
+      ],
+      "acceptance": [
+        "Timeline events are append-only, versioned, and source/actor attributed.",
+        "Buyer projection exposes only relevant readiness, expected availability, and fulfillment events.",
+        "No ETA is fabricated when source evidence is absent."
+      ]
+    },
+    {
+      "id": "HCAT-542",
+      "title": "Implement local low-stock and back-in-stock subscriptions",
+      "description": "Replace wishlist-only reminders with local subscriptions evaluated from versioned stock changes, with channel adapters disabled until separately authorized.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "availability",
+        "alerts",
+        "local-first"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-506",
+        "HCAT-541"
+      ],
+      "acceptance": [
+        "Buyer can subscribe/unsubscribe and see last evaluation and trigger reason.",
+        "Default behavior creates no email, push, or external message.",
+        "UI differentiates saved Card, stock subscription, and active notification outcome."
+      ]
+    },
+    {
+      "id": "HCAT-543",
+      "title": "Project real brand, manufacturer, distributor, seller, and rights-owner dossiers",
+      "description": "Join entity records, party assignments, product rights, effective dates, territories, channels, and provenance into buyer-safe offer and product projections.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "parties",
+        "ownership",
+        "trust"
+      ],
+      "requirements": [
+        "HCAT-508"
+      ],
+      "acceptance": [
+        "PDP, compare, cart, checkout, receipt, and entitlement stop hard-coding The Hapa Protocol.",
+        "Distinct roles render separately with legal/display identity and effective provenance.",
+        "Missing role data is labeled unknown and cannot silently inherit the seller."
+      ]
+    },
+    {
+      "id": "HCAT-544",
+      "title": "Enforce explainable offer eligibility by time, territory, channel, and buyer context",
+      "description": "Evaluate active dates, territories, channel, stock, rights, seat/organization constraints, and preview entitlement before presenting or committing an offer.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "offers",
+        "eligibility",
+        "policy"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-543"
+      ],
+      "acceptance": [
+        "Every disabled/unavailable offer exposes one or more exact reasons and alternatives.",
+        "Cart and checkout re-evaluate against the same policy version.",
+        "Boundary tests cover expiry, future offers, territory mismatch, channel mismatch, stock loss, and rights revocation."
+      ]
+    },
+    {
+      "id": "HCAT-545",
+      "title": "Build a plain-language license and rights decision matrix",
+      "description": "Explain individual/team seats, commercial use, transferability, territory, term/version, included media, updates, support, and seller/rights-holder differences.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "license",
+        "rights",
+        "decision-support"
+      ],
+      "requirements": [
+        "HCAT-499",
+        "HCAT-543",
+        "HCAT-544"
+      ],
+      "acceptance": [
+        "Selected offer immediately updates all dependent price, stock, fulfillment, and entitlement truth.",
+        "Legal reference remains available without replacing plain-language explanation.",
+        "Compare and checkout reuse the exact same normalized fields."
+      ]
+    },
+    {
+      "id": "HCAT-546",
+      "title": "Expose fulfillment format, package size, and delivery readiness before purchase",
+      "description": "Show included media types/counts, original/preview split, estimated package bytes, delivery mode, expected readiness, storage notes, and any locked/pending items.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "fulfillment",
+        "package",
+        "pdp"
+      ],
+      "requirements": [
+        "HCAT-499",
+        "HCAT-504",
+        "HCAT-541"
+      ],
+      "acceptance": [
+        "Buyer can inspect a paged manifest summary without accessing gated originals.",
+        "Cart/checkout snapshot the exact fulfillment version being purchased.",
+        "Changes after add produce an explicit re-review issue."
+      ]
+    },
+    {
+      "id": "HCAT-547",
+      "title": "Create layered provenance and evidence badges",
+      "description": "Standardize source-backed, derived, fixture-reference, stale, reconciled, partial, quarantined, and entitlement-gated status across media, stock, offer, price, party, and fulfillment.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "provenance",
+        "truth-badges",
+        "design-system"
+      ],
+      "requirements": [
+        "HCAT-500",
+        "HCAT-520",
+        "HCAT-543"
+      ],
+      "acceptance": [
+        "Every badge has text/icon meaning, tooltip/dossier detail, and machine-readable state.",
+        "Hue never carries meaning alone and terms remain consistent across buyer/operator views.",
+        "Claims link to safe evidence identifiers and as-of timestamps."
+      ]
+    },
+    {
+      "id": "HCAT-548",
+      "title": "Model and render the full local order fulfillment lifecycle",
+      "description": "Replace immediate completed/fulfilled collapse with placed, allocated, packaging, ready, fulfilled, failed, retrying, cancelled, revoked, and superseded states where applicable.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 04 Stock Logistics and Trust",
+      "tags": [
+        "orders",
+        "fulfillment",
+        "state-machine"
+      ],
+      "requirements": [
+        "HCAT-505",
+        "HCAT-541"
+      ],
+      "acceptance": [
+        "State transitions are deterministic, append-only, idempotent, and visible on order/receipt timelines.",
+        "Failure/retry/re-delivery never duplicates allocation or entitlement.",
+        "Current lovable test mode can complete synchronously while still emitting the full truthful lifecycle."
+      ]
+    },
+    {
+      "id": "HCAT-549",
+      "title": "Build a persistent mini-cart and mobile cart dock",
+      "description": "Add a resident cart drawer/dock with Card poster, selected license, quantity, stock freshness, hold state, fulfillment summary, subtotal, save-for-later, and checkout CTA.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 05 Buy and Own",
+      "tags": [
+        "cart",
+        "drawer",
+        "mobile"
+      ],
+      "requirements": [
+        "HCAT-505",
+        "HCAT-539",
+        "HCAT-545"
+      ],
+      "acceptance": [
+        "Adding a Card gives immediate adjacent feedback without navigating away or losing browse position.",
+        "License and quantity edits revalidate with persistent actionable errors.",
+        "Drawer traps/restores focus correctly and mobile uses a thumb-safe bottom dock."
+      ]
+    },
+    {
+      "id": "HCAT-550",
+      "title": "Make reservation holds visible and recoverable",
+      "description": "Show hold creation, remaining time, refresh/release, expiry, stock changes, and alternative-offer paths without manipulative urgency.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 05 Buy and Own",
+      "tags": [
+        "reservations",
+        "cart",
+        "recovery"
+      ],
+      "requirements": [
+        "HCAT-505",
+        "HCAT-549"
+      ],
+      "acceptance": [
+        "Countdown reflects a real backend expiration and freezes for no fake scarcity.",
+        "Expiry preserves cart context and explains exactly what changed.",
+        "Screen reader and reduced-motion modes receive non-animated equivalent status."
+      ]
+    },
+    {
+      "id": "HCAT-551",
+      "title": "Turn bundles and decks into atomic reviewable quotes",
+      "description": "Quote per-line offers, stock, licenses, package contents, individual prices, combined total, and eligibility for curated decks without implying unsupported discounts.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 05 Buy and Own",
+      "tags": [
+        "bundles",
+        "deck",
+        "quote"
+      ],
+      "requirements": [
+        "HCAT-505",
+        "HCAT-529",
+        "HCAT-544"
+      ],
+      "acceptance": [
+        "Atomic add reports accepted, changed, and rejected lines before committing cart mutations.",
+        "Buyer can choose all or individual Cards and offers.",
+        "Bundle/collection provenance and named curator rationale remain visible through checkout."
+      ]
+    },
+    {
+      "id": "HCAT-552",
+      "title": "Polish checkout into a confident one-page/express journey",
+      "description": "Refine purchaser, organization, region, license review, stock/hold, package preview, totals, test payment, and consent into a calm progress-aware experience.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 05 Buy and Own",
+      "tags": [
+        "checkout",
+        "ux",
+        "test-payment"
+      ],
+      "requirements": [
+        "HCAT-506",
+        "HCAT-545",
+        "HCAT-546",
+        "HCAT-550"
+      ],
+      "acceptance": [
+        "Header/navigation remain stable on every checkout step and at 200% zoom.",
+        "Validation uses aria-invalid/describedby, moves focus to the summary/field, and preserves valid data.",
+        "Express path is available for a complete returning local buyer profile without storing payment secrets."
+      ]
+    },
+    {
+      "id": "HCAT-553",
+      "title": "Create resilient abandonment, failure, and return-to-context recovery",
+      "description": "Persist safe checkout progress and recover from decline, timeout, stale offer, hold expiry, missing media, offline restart, and app relaunch.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 05 Buy and Own",
+      "tags": [
+        "checkout",
+        "recovery",
+        "offline"
+      ],
+      "requirements": [
+        "HCAT-506",
+        "HCAT-548",
+        "HCAT-552"
+      ],
+      "acceptance": [
+        "Every failure explains whether cart, hold, buyer data, and idempotency key remain safe.",
+        "Retry returns to the exact failed step and never duplicates an order.",
+        "Buyer can deliberately abandon/clear and return to their prior browse context."
+      ]
+    },
+    {
+      "id": "HCAT-554",
+      "title": "Evolve receipts into a living owned-Card library",
+      "description": "Create playable, filterable, paged entitlement dossiers with exact manifest, license status, versions, updates, package/download status, re-delivery, and provenance.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 05 Buy and Own",
+      "tags": [
+        "entitlements",
+        "library",
+        "ownership"
+      ],
+      "requirements": [
+        "HCAT-504",
+        "HCAT-548"
+      ],
+      "acceptance": [
+        "All entitled media remain reachable without the current 100-item/6-link truncation.",
+        "Locked, pending, revoked, superseded, downloaded, and failed assets have explicit states.",
+        "Owned Cards influence recommendations and display ownership across Storefront without leaking between buyers."
+      ]
+    },
+    {
+      "id": "HCAT-555",
+      "title": "Add post-purchase equip, use, and continue-exploring journeys",
+      "description": "Turn order success into a triumphant Card/deck reveal with play-now, inspect license, open library, equip/use guidance, related Cards, and collection progress.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 2.0 / 05 Buy and Own",
+      "tags": [
+        "order-success",
+        "onboarding",
+        "delight"
+      ],
+      "requirements": [
+        "HCAT-529",
+        "HCAT-533",
+        "HCAT-554"
+      ],
+      "acceptance": [
+        "Success animation is finite, reduced-motion safe, and never obscures receipt truth.",
+        "Next actions are based on actual entitlement capability rather than generic marketing.",
+        "Owned/related suggestions explain their intent and current stock/offer status."
+      ]
+    },
+    {
+      "id": "HCAT-556",
+      "title": "Refine the complete mobile Storefront into an immersive thumb-first experience",
+      "description": "Replace the 28k-pixel single-column marathon with editorial rails/progressive batches, sticky search/filter/cart, swipe theater, compact compare, and sticky PDP purchase controls.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 06 Quality and Operations",
+      "tags": [
+        "mobile",
+        "responsive",
+        "touch"
+      ],
+      "requirements": [
+        "HCAT-509",
+        "HCAT-538",
+        "HCAT-549"
+      ],
+      "acceptance": [
+        "390px, tablet, landscape, safe-area, and 200% zoom layouts have no hidden controls or horizontal overflow.",
+        "Back/forward and PDP return preserve browse position and focus.",
+        "Touch targets, gestures, native controls, and keyboard alternatives meet accessibility rules."
+      ]
+    },
+    {
+      "id": "HCAT-557",
+      "title": "Complete the inclusive video-commerce accessibility pass",
+      "description": "Add roving Card-grid navigation, active thumbnail semantics, predictive-search listbox behavior, player captions/transcripts/descriptions, pause guarantees, focus restoration, status politeness, and target/contrast checks.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 06 Quality and Operations",
+      "tags": [
+        "accessibility",
+        "keyboard",
+        "wcag"
+      ],
+      "requirements": [
+        "HCAT-503",
+        "HCAT-510",
+        "HCAT-513",
+        "HCAT-522",
+        "HCAT-556"
+      ],
+      "acceptance": [
+        "Every discover-to-entitlement journey completes with keyboard and screen reader.",
+        "Reduced motion/data, captions, transcript, audio description, zoom, focus order, and touch target evidence pass.",
+        "No 9px essential buyer copy, color-only status, keyboard trap, inert control, or hidden selection consequence remains."
+      ]
+    },
+    {
+      "id": "HCAT-558",
+      "title": "Enforce media, catalog, decoder, and interaction performance budgets",
+      "description": "Set and test LCP/INP/CLS, poster bytes, preview bytes, range transfer, concurrent requests/decoders, memory, virtualized nodes, search latency, and late-page load budgets.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 06 Quality and Operations",
+      "tags": [
+        "performance",
+        "video",
+        "budgets"
+      ],
+      "requirements": [
+        "HCAT-501",
+        "HCAT-502",
+        "HCAT-507",
+        "HCAT-538"
+      ],
+      "acceptance": [
+        "Hero/PDP critical media load intentionally while offscreen media remains poster-only and dormant.",
+        "One player/decoder policy, visibility pause, cancellation, cache validation, and content-visibility are measurable.",
+        "Budgets run against large Calder media, final catalog pages, mobile emulation, and Electron."
+      ]
+    },
+    {
+      "id": "HCAT-559",
+      "title": "Instrument the buyer funnel and named merchandising-agent outcome cockpit",
+      "description": "Version privacy-safe events for search, filter, collection, media, theater, recommendations, compare, cart, hold, checkout, order, and entitlement use; derive human/agent scorecards.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 2.0 / 06 Quality and Operations",
+      "tags": [
+        "analytics",
+        "merchandising-agent",
+        "outcomes"
+      ],
+      "requirements": [
+        "HCAT-506",
+        "HCAT-536",
+        "HCAT-558"
+      ],
+      "acceptance": [
+        "Events include product/offer/campaign attribution and exclude payment secrets, raw sensitive queries, and local paths.",
+        "Scorecards report discoverability, video engagement, stock exposure, conversion, failure, fulfillment, and collection diversity.",
+        "Named agents can explain proposed shelf/ranking changes against outcomes without implicit spending or publishing authority."
+      ]
+    },
+    {
+      "id": "HCAT-560",
+      "title": "Run Storefront 2.0 golden journeys, visual proof, and final truth re-audit",
+      "description": "Verify every roadmap contract through core/API/CLI/browser/Electron/static tests, desktop/tablet/mobile captures, media playback proof, stock/logistics truth, concurrency/privacy tests, and a new immutable audit.",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "priority": "P0",
+      "lane": "Storefront 2.0 / 06 Quality and Operations",
+      "tags": [
+        "qa",
+        "release-audit",
+        "golden-journey"
+      ],
+      "requirements": [
+        "HCAT-496",
+        "HCAT-508",
+        "HCAT-557",
+        "HCAT-558",
+        "HCAT-559"
+      ],
+      "acceptance": [
+        "Tests cover the final product, global sorts, missing media, nonempty/full manifests, gated originals, range seek, captions, concurrent last-unit checkout, cross-session idempotency, and every inert-control regression.",
+        "Capture Home Theater, motion rail, predictive search, collections, Atlas, Deck Builder, mixed-media PDP, Stock Lens, compare, cart, checkout, and owned library across desktop/tablet/mobile.",
+        "Re-audit reaches 10/10 NeonBlade and at least 9/10 in every commerce-maturity dimension with zero blockers and zero unauthorized external writes."
+      ]
+    }
+  ]
+}

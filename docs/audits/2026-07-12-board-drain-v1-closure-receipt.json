@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "contract_id": "hapa.board-drain-v1-closure-receipt.v1",
+  "receipt_id": "evt_board_drain_v1_closure_20260712",
+  "release_candidate": "internal-pilot-2026-07-12-board-drain-v1",
+  "closed_at": "2026-07-12T09:10:00Z",
+  "project_id": "hapa-app-hapa-catalog-node",
+  "board_sequence": 2557,
+  "closure_task_sequence": 2556,
+  "board_counts": {
+    "backlog": 0,
+    "ready": 0,
+    "in_progress": 0,
+    "blocked": 0,
+    "review": 0,
+    "done": 702
+  },
+  "scope": {
+    "numeric_hcat_tasks": 697,
+    "support_tasks": 5,
+    "total_tasks": 702,
+    "all_done": true,
+    "future_cards_excluded": true,
+    "future_card_rule": "Cards appended after board_sequence are outside Board Drain v1 and do not retroactively change this receipt."
+  },
+  "dependencies": {
+    "cycles": 0,
+    "unmet": 0,
+    "blocked": 0
+  },
+  "verification": {
+    "runtime_health": "healthy",
+    "repository_tests": {
+      "passed": 656,
+      "failed": 0
+    },
+    "board_tests": {
+      "passed": 9,
+      "failed": 0
+    },
+    "restore": true,
+    "rollback": true,
+    "drift": true,
+    "privacy": true,
+    "accessibility": true,
+    "performance": true,
+    "parity": true,
+    "shadow_cutover": true
+  },
+  "fingerprints": {
+    "runtime_source_sha256": "869067de752230cb2ee10fb775adb25d6db25ac38ef50953578fa4d0545647f3",
+    "package_sha256": "c665400ec0047c5be06549d95978270ff0ab316fd7121626f1eee7ff7490302f",
+    "release_manifest_sha256": "bf34d08206f17e3f0de7b5c4bf00931fd84b62753f66aad5a04b46b93c11d0dd",
+    "integrated_gate_sha256": "47792ea7dab2ea1baa864f2d6efc564aa03cce6ac60d691710d3c1cf22cdbbbb",
+    "board_event_log_before_receipt_sha256": "41f725371867f19d813796a024f9e3a1750b704e8e6cbd755bedb1dfd95d8b1a"
+  },
+  "truth_classes": [
+    "verified_local_evidence",
+    "source_backed_projection",
+    "verified_fixture",
+    "deterministic_local_test",
+    "proposal_only",
+    "missing_or_unsupported_explicit",
+    "privacy_suppressed_structurally"
+  ],
+  "known_limits": [
+    "Local-first internal pilot; external commerce, payment, fulfillment, provider, and source writes remain disabled.",
+    "Source repositories can drift after recorded fingerprints and require deterministic re-census/replay.",
+    "Five repeated Scene Place identities remain conflicts; nineteen Tarot-only identities remain independent; unknown/unresolved/tombstone/missing-art states remain visible.",
+    "Price, tax, payment, demand, and some analytic evidence are fixture/reference truth where labeled; no production credit is inferred.",
+    "Future cards appended after this receipt are outside Board Drain v1 and do not retroactively change its scoped closure."
+  ],
+  "effects": {
+    "unauthorized_external_writes": 0,
+    "source_mutation": false,
+    "destructive_migrations": 0
+  }
+}

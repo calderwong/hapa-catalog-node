@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.buyer-projection-safety.v1.schema.json",
+  "title": "Hapa Buyer Projection Safety Verification v1",
+  "type": "object",
+  "required": ["ok", "surface", "projection", "findings", "policy", "external_writes"],
+  "properties": {
+    "ok": { "const": true },
+    "surface": { "enum": ["products", "media", "relationships", "history", "search", "compare", "deck", "equip", "events", "errors", "screenshots", "static_exports", "board_evidence"] },
+    "projection": { "type": "object" },
+    "findings": { "type": "array", "maxItems": 0 },
+    "policy": { "const": "recursive_closed_allowlist" },
+    "external_writes": { "const": 0 }
+  },
+  "additionalProperties": false
+}

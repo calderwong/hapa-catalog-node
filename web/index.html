@@ -4,72 +4,178 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>.hapaCatalog</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23020617'/%3E%3Cpath d='M16 18h8v10h16V18h8v28h-8V36H24v10h-8z' fill='%2300e5ff'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/web/design-system/hapa-neon.css" />
+    <link rel="stylesheet" href="/web/design-system/hapa-transitions.css" />
+    <link rel="stylesheet" href="/web/design-system/hapa-card.css" />
+    <link rel="stylesheet" href="/web/design-system/hapa-controls.css" />
+    <link rel="stylesheet" href="/web/design-system/hapa-panels.css" />
     <link rel="stylesheet" href="/web/styles.css" />
+    <link rel="stylesheet" href="/web/storefront-accessibility-layer.css" />
   </head>
   <body>
+    <div id="asyncStatus" class="visually-hidden" role="status" aria-live="polite">Ready.</div>
     <main class="shell">
-      <header class="topbar">
-        <div>
+      <header class="topbar mission-bar hapa-panel" data-variant="notch" aria-label="Management Constellation Mission Control">
+        <div class="mission-identity">
           <p class="eyebrow">Hapa Protocol Node</p>
           <h1>.hapaCatalog</h1>
+          <span class="mission-version">Management Constellation · local-first</span>
         </div>
-        <div class="status-strip">
-          <span id="healthDot" class="dot"></span>
-          <span id="healthText">checking</span>
-          <span id="skuCount" class="chip">0 SKUs</span>
-          <span id="forecastCount" class="chip">0 forecasts</span>
-          <span id="boardCount" class="chip">0 cards</span>
-          <span id="marketCount" class="chip">0 prices</span>
+        <div class="mission-copy">
+          <span class="operator-label">Active mission</span>
+          <strong id="missionText">Understand the business from the bottom up.</strong>
+          <span id="missionScope">Coordinate accountable agents, operating truth, actions, receipts, and outcomes.</span>
+        </div>
+        <div class="status-strip mission-readouts" aria-label="System and business readouts">
+          <div class="mission-health" role="status" aria-live="polite">
+            <span id="healthDot" class="dot hapa-dot" aria-hidden="true"></span>
+            <span id="healthText">checking</span>
+          </div>
+          <div class="hapa-readout"><b id="skuCount">0</b><span>SKUs</span></div>
+          <div class="hapa-readout"><b id="forecastCount">0</b><span>Forecasts</span></div>
+          <div class="hapa-readout" data-intent="warning"><b id="boardCount">0/0</b><span>Board</span></div>
+          <div class="hapa-readout"><b id="marketCount">0/0</b><span>Prices / media</span></div>
         </div>
       </header>
 
-      <section class="auth-row">
-        <label for="tokenInput">Bearer token</label>
-        <input id="tokenInput" type="password" autocomplete="off" placeholder="Paste local token" />
-        <button id="saveToken" aria-label="Save token">Save</button>
-        <button id="loadSample" aria-label="Load sample catalog">Import sample</button>
-        <button id="loadDemo" aria-label="Import 100 SKU demo catalog">Import 100 SKUs</button>
-        <button id="refresh" aria-label="Refresh data">Refresh</button>
+      <section class="auth-row context-bar hapa-panel" data-variant="hot" aria-label="Persistent operating context">
+        <div class="context-primary">
+          <span class="operator-label">Operating context</span>
+          <div class="context-chip-row" aria-live="polite">
+            <div class="perspective-switch" role="group" aria-label="Presentation perspective">
+              <button class="perspective-option" data-perspective="executive" aria-label="Use Executive perspective">Executive</button>
+              <button class="perspective-option" data-perspective="operator" aria-label="Use Operator perspective">Operator</button>
+              <button class="perspective-option" data-perspective="agent" aria-label="Use Agent perspective">Agent</button>
+              <button class="perspective-option" data-perspective="evidence" aria-label="Use Evidence perspective">Evidence</button>
+            </div>
+            <span id="contextPerspective" class="visually-hidden">Operator perspective</span>
+            <label class="context-role-label" for="contextRole">Role</label>
+            <select id="contextRole" class="context-role-select" aria-label="Business role template">
+              <option value="blended">Blended</option><option value="ecommerce">Ecommerce</option><option value="distributor">Distributor</option><option value="manufacturer">Manufacturer</option><option value="reseller">Reseller</option>
+            </select>
+            <span id="contextNode" class="hapa-badge">Catalog</span>
+            <span id="contextSphere" class="hapa-badge" data-intent="success">All business</span>
+            <span id="contextScenario" class="hapa-badge" data-intent="warning">Canonical</span>
+            <span id="contextTime" class="hapa-badge" data-freshness="live">● Live as-of</span>
+            <span id="contextTruth" class="hapa-badge" data-truth="mixed">◆ Mixed truth · inspect labels</span>
+          </div>
+        </div>
+        <div class="context-actions">
+          <button id="openCommandPalette" class="hapa-btn command-trigger" aria-label="Open universal command palette"><span>Find or act</span><kbd>⌘ K</kbd></button>
+          <button id="refresh" class="hapa-btn" data-intent="primary" aria-label="Synchronize current operating context">Sync now</button>
+          <details class="secondary-menu" id="workspaceMenu">
+            <summary class="hapa-btn">Workspace</summary>
+            <div class="secondary-popover hapa-panel workspace-popover" data-variant="notch">
+              <span class="operator-label">Density changes anatomy, never text minimums</span>
+              <div class="density-options" role="group" aria-label="Workspace density"><button data-density="comfortable">Comfortable</button><button data-density="compact">Compact</button><button data-density="focus">Focus</button></div>
+              <button id="saveWorkspace" class="hapa-btn">Save current workspace</button>
+              <label for="savedWorkspaceSelect">Saved workspaces</label><select id="savedWorkspaceSelect" class="hapa-select"><option value="">Choose a workspace</option></select>
+              <button id="copyWorkspaceJson" class="hapa-btn">Copy agent-addressable JSON</button>
+            </div>
+          </details>
+          <details class="secondary-menu" id="setupMenu">
+            <summary class="hapa-btn" aria-label="Open catalog setup actions">Setup</summary>
+            <div class="secondary-popover hapa-panel" data-variant="notch">
+              <span class="operator-label">Catalog setup</span>
+              <button id="dryRunSample" class="hapa-btn" aria-label="Dry-run sample catalog import">Dry-run sample</button>
+              <button id="loadSample" class="hapa-btn" aria-label="Load sample catalog">Import sample</button>
+              <button id="loadDemo" class="hapa-btn" aria-label="Import 100 SKU demo catalog">Import 100 SKUs</button>
+            </div>
+          </details>
+          <details class="secondary-menu account-menu" id="accountMenu">
+            <summary class="hapa-btn" aria-label="Open local identity and session actions">
+              <span id="authState" class="context-state" role="status">Connecting…</span>
+              <span id="identityText">Establishing local session.</span>
+            </summary>
+            <div class="secondary-popover hapa-panel" data-variant="notch">
+              <span class="operator-label">Local identity</span>
+              <p>Credential-bound same-origin session. Bearer credentials stay out of the UI.</p>
+              <button id="reconnectAuth" class="hapa-btn" aria-label="Reconnect local session">Reconnect</button>
+              <button id="signOutAuth" class="hapa-btn" data-intent="warning" aria-label="Sign out local session">Sign out</button>
+            </div>
+          </details>
+        </div>
       </section>
+
+      <section class="attention-bar hapa-panel" data-intent="warning" aria-label="Highest-priority cross-node attention">
+        <span class="attention-sigil" aria-hidden="true">!</span>
+        <div class="attention-copy">
+          <span class="operator-label">Priority channel</span>
+          <strong id="attentionTitle">Resolving operating attention…</strong>
+          <span id="attentionText">The shell will preserve this attention while you move between business nodes.</span>
+        </div>
+        <div class="attention-meta">
+          <span id="attentionSeverity">Severity: resolving</span>
+          <span id="attentionOwner">Owner: resolving</span>
+          <span id="attentionNext">Next: synchronize truth</span>
+        </div>
+      </section>
+
+      <section id="storefrontRoot" class="storefront-shell" aria-label="Hapa Card Storefront" hidden></section>
 
       <section class="workspace">
         <aside class="sidebar">
-          <div class="panel">
+          <div class="panel hapa-panel">
             <h2>Search</h2>
-            <input id="searchInput" type="search" placeholder="SKU, brand, category..." />
+            <label class="visually-hidden" for="searchInput">Search the active collection</label>
+            <input id="searchInput" class="hapa-input" type="search" placeholder="SKU, brand, category..." />
             <div class="filter-grid" aria-label="Item filters">
-              <select id="categoryFilter" aria-label="Filter by category">
+              <select id="categoryFilter" class="hapa-select" aria-label="Filter by category">
                 <option value="">All categories</option>
               </select>
-              <select id="brandFilter" aria-label="Filter by brand">
+              <select id="brandFilter" class="hapa-select" aria-label="Filter by brand">
                 <option value="">All brands</option>
               </select>
-              <select id="statusFilter" aria-label="Filter by status">
+              <select id="statusFilter" class="hapa-select" aria-label="Filter by status">
                 <option value="">All states</option>
               </select>
             </div>
           </div>
-          <div class="panel">
-            <h2>Queues</h2>
-            <button class="nav" data-view="board">Board</button>
-            <button class="nav active" data-view="items">Items</button>
-            <button class="nav" data-view="inventory">Inventory</button>
-            <button class="nav" data-view="forecasts">Forecasts</button>
-            <button class="nav" data-view="market">Market</button>
-            <button class="nav" data-view="workbench">Workbench</button>
-            <button class="nav" data-view="quality">Quality</button>
-            <button class="nav" data-view="ops">Ops</button>
-            <button class="nav" data-view="governance">Governance</button>
-            <button class="nav" data-view="cards">Cards</button>
-            <button class="nav" data-view="audit">Audit</button>
+          <div class="panel hapa-panel node-launcher">
+            <div class="panel-head">
+              <h2>Management nodes</h2>
+              <span class="node-shortcut" aria-hidden="true">⌘K</span>
+            </div>
+            <nav aria-label="Management Constellation nodes">
+              <section class="node-group" aria-labelledby="nodeGroupNow">
+                <h3 id="nodeGroupNow">Now</h3>
+                <button class="nav" data-view="agents"><span>Agents</span><small>8 active</small></button>
+                <button class="nav" data-view="board"><span>Board</span><small data-nav-status="attention">25 attention</small></button>
+              </section>
+              <section class="node-group analytics-node-group" aria-labelledby="nodeGroupAnalytics">
+                <h3 id="nodeGroupAnalytics">Analytics</h3>
+                <div id="analyticsNodeRoutes"><button class="nav" data-view="control-tower"><span>Control Tower</span><small>Pulse</small></button></div>
+              </section>
+              <section class="node-group" aria-labelledby="nodeGroupBusiness">
+                <h3 id="nodeGroupBusiness">Business</h3>
+                <button class="nav active" data-view="items"><span>Items</span><small>Catalog</small></button>
+                <button class="nav" data-view="cardshop"><span>Card Shop</span><small>Offers</small></button>
+                <button class="nav storefront-nav" data-view="storefront"><span>Storefront</span><small>Shop</small></button>
+                <button class="nav" data-view="inventory"><span>Inventory</span><small>Supply</small></button>
+                <button class="nav" data-view="forecasts"><span>Forecasts</span><small>Demand</small></button>
+                <button class="nav" data-view="market"><span>Market</span><small>Signals</small></button>
+              </section>
+              <section class="node-group" aria-labelledby="nodeGroupControl">
+                <h3 id="nodeGroupControl">Control</h3>
+                <button class="nav" data-view="workbench"><span>Workbench</span><small>Sources</small></button>
+                <button class="nav" data-view="quality"><span>Quality</span><small data-nav-status="attention">Exceptions</small></button>
+                <button class="nav" data-view="ops"><span>Ops</span><small data-nav-status="healthy">Healthy</small></button>
+                <button class="nav" data-view="governance"><span>Governance</span><small>Identity</small></button>
+                <button class="nav" data-view="cards"><span>Cards</span><small>Capabilities</small></button>
+                <button class="nav" data-view="audit"><span>Audit</span><small>Evidence</small></button>
+                <button class="nav" data-view="guide"><span>Guide</span><small>Features + How-to</small></button>
+              </section>
+            </nav>
           </div>
-          <div class="panel">
+          <div class="panel hapa-panel">
             <h2>Market lookup</h2>
-            <input id="marketLookupInput" type="search" placeholder="UPC, ASIN, or Camel URL" />
-            <button id="retrieveMarket" aria-label="Retrieve market prices">Retrieve</button>
+            <label class="visually-hidden" for="marketLookupInput">UPC, ASIN, or CamelCamelCamel URL</label>
+            <input id="marketLookupInput" class="hapa-input" type="search" placeholder="UPC, ASIN, or Camel URL" />
+            <button id="retrieveMarket" class="hapa-btn" aria-label="Retrieve market prices">Retrieve</button>
             <p id="marketStatus" class="micro-status">Idle</p>
           </div>
-          <div class="panel" id="qualityPanel">
+          <div class="panel hapa-panel" id="qualityPanel">
             <h2>Readiness</h2>
             <div class="meter"><span style="width: 72%"></span></div>
             <p>Canonical graph, inventory, forecast, IAM, and audit surfaces are wired.</p>
@@ -77,7 +183,7 @@
         </aside>
 
         <section class="content">
-          <div class="list-panel">
+          <div class="list-panel hapa-panel">
             <div class="panel-head">
               <h2 id="listTitle">Item Master</h2>
               <span id="listMeta" class="muted">No rows loaded</span>
@@ -85,10 +191,10 @@
             <div id="list" class="list"></div>
           </div>
 
-          <section class="inspector">
+          <section class="inspector hapa-panel" data-variant="hot">
             <div class="panel-head">
               <h2>Inspector</h2>
-              <button id="runForecast" aria-label="Run forecast">Forecast</button>
+              <button id="runForecast" class="hapa-btn" aria-label="Run forecast">Forecast</button>
             </div>
             <div id="inspectorBody" class="inspector-body">
               <p class="empty">Select an item to inspect its product graph, inventory, provenance, and forecast signals.</p>
@@ -97,6 +203,22 @@
         </section>
       </section>
     </main>
+    <dialog id="commandPalette" class="command-palette" aria-labelledby="commandPaletteTitle">
+      <form method="dialog" class="command-frame hapa-panel" data-variant="notch">
+        <div class="command-head">
+          <div>
+            <span class="operator-label">Universal command</span>
+            <h2 id="commandPaletteTitle">Find any object, agent, scope, flow, evidence, or action</h2>
+          </div>
+          <button class="hapa-btn command-close" value="cancel" aria-label="Close command palette">Esc</button>
+        </div>
+        <label class="visually-hidden" for="commandInput">Search commands and business objects</label>
+        <input id="commandInput" class="hapa-input" type="search" autocomplete="off" placeholder="Type a node, SKU, agent, scope, flow, evidence, or command…" />
+        <div id="commandResults" class="command-results" role="listbox" aria-label="Command results"></div>
+        <p class="command-help">↑↓ navigate · Enter open · Esc close · presentation changes never change truth or authority</p>
+      </form>
+    </dialog>
     <script src="/web/app.js"></script>
+    <script src="/web/storefront-accessibility-layer.js"></script>
   </body>
 </html>

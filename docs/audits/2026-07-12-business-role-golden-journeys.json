@@ -1,0 +1,358 @@
+{
+  "ok": true,
+  "contract_id": "hapa.analytics.business-role-golden-journeys.v1",
+  "task_id": "HCAT-669",
+  "verified_at": "2026-07-12T07:40:00Z",
+  "journeys": [
+    {
+      "role": "Blended",
+      "control_tower": true,
+      "chart_selection": true,
+      "cross_filter": true,
+      "resident_dossier": true,
+      "evidence": true,
+      "proposal_only_action": true,
+      "browser": true,
+      "electron": true,
+      "desktop": true,
+      "tablet": true,
+      "mobile": true,
+      "reload": true,
+      "back": true,
+      "console_errors": 0,
+      "external_writes": 0
+    },
+    {
+      "role": "Ecommerce",
+      "control_tower": true,
+      "chart_selection": true,
+      "cross_filter": true,
+      "resident_dossier": true,
+      "evidence": true,
+      "proposal_only_action": true,
+      "browser": true,
+      "electron": true,
+      "desktop": true,
+      "tablet": true,
+      "mobile": true,
+      "reload": true,
+      "back": true,
+      "console_errors": 0,
+      "external_writes": 0
+    },
+    {
+      "role": "Distributor",
+      "control_tower": true,
+      "chart_selection": true,
+      "cross_filter": true,
+      "resident_dossier": true,
+      "evidence": true,
+      "proposal_only_action": true,
+      "browser": true,
+      "electron": true,
+      "desktop": true,
+      "tablet": true,
+      "mobile": true,
+      "reload": true,
+      "back": true,
+      "console_errors": 0,
+      "external_writes": 0
+    },
+    {
+      "role": "Manufacturer",
+      "control_tower": true,
+      "chart_selection": true,
+      "cross_filter": true,
+      "resident_dossier": true,
+      "evidence": true,
+      "proposal_only_action": true,
+      "browser": true,
+      "electron": true,
+      "desktop": true,
+      "tablet": true,
+      "mobile": true,
+      "reload": true,
+      "back": true,
+      "console_errors": 0,
+      "external_writes": 0
+    },
+    {
+      "role": "Reseller",
+      "control_tower": true,
+      "chart_selection": true,
+      "cross_filter": true,
+      "resident_dossier": true,
+      "evidence": true,
+      "proposal_only_action": true,
+      "browser": true,
+      "electron": true,
+      "desktop": true,
+      "tablet": true,
+      "mobile": true,
+      "reload": true,
+      "back": true,
+      "console_errors": 0,
+      "external_writes": 0
+    }
+  ],
+  "flows": {
+    "composer": true,
+    "natural_language_query": true,
+    "alert": true,
+    "report": true,
+    "export": true
+  },
+  "results": [
+    {
+      "name": "blended",
+      "file": "scripts/business-vitals-board-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2509.874,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 30,",
+        "  \"screenshot_dir\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/business-vitals-board\",",
+        "  \"vitals\": 11,",
+        "  \"risks\": 8,",
+        "  \"opportunities\": 3,",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "ecommerce",
+      "file": "scripts/buyer-journey-reactor-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2143.097,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 29,",
+        "  \"stages\": 10,",
+        "  \"drills\": 7,",
+        "  \"screenshot_dir\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/buyer-journey-reactor\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "distributor",
+      "file": "scripts/inventory-risk-grid-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2256.418,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 31,",
+        "  \"records\": 3,",
+        "  \"facilities\": 2,",
+        "  \"stock_states\": 6,",
+        "  \"screenshot_dir\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/inventory-risk-grid\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "manufacturer",
+      "file": "scripts/factory-pulse-spine-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2361.032,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 29,",
+        "  \"orders\": 2,",
+        "  \"operations\": 4,",
+        "  \"stable_cells\": 14,",
+        "  \"screenshot_dir\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/factory-pulse-spine\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "reseller",
+      "file": "scripts/assortment-forge-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2375.975,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 34,",
+        "  \"skus\": 2,",
+        "  \"scenarios\": 3,",
+        "  \"executable\": 1,",
+        "  \"screenshot_dir\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-12/assortment-forge\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "cross_role_lens",
+      "file": "scripts/role-lens-deck-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2141.529,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 29,",
+        "  \"screenshots\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/role-lens-deck\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "composer",
+      "file": "scripts/dashboard-foundry-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2334.753,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 29,",
+        "  \"screenshots\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/dashboard-foundry\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "natural_language_query",
+      "file": "scripts/question-forge-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2067.522,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 18,",
+        "  \"screenshots\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/question-forge\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "alert_triage",
+      "file": "scripts/operator-triage-deck-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 2101.617,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 30,",
+        "  \"proof\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-12/operator-triage-deck\",",
+        "  \"canonical_attention_mutations\": 0,",
+        "  \"action_executions\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "report",
+      "file": "scripts/local-briefing-press-web-smoke.mjs",
+      "ok": true,
+      "duration_ms": 1956.912,
+      "summary": [
+        "    \"adapter-separate-authorization\",",
+        "    \"zero-external-sends-shield\",",
+        "    \"five-representations\",",
+        "    \"eight-states\",",
+        "    \"desktop\",",
+        "    \"tablet\",",
+        "    \"390px\",",
+        "    \"200-percent\",",
+        "    \"keyboard\",",
+        "    \"screen-reader\",",
+        "    \"high-contrast\",",
+        "    \"reduced-motion\",",
+        "    \"zero-console-errors\"",
+        "  ],",
+        "  \"proof\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/local-briefing-press\",",
+        "  \"external_writes\": 0,",
+        "  \"external_sends\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "browser_reload_back",
+      "file": "scripts/web-e2e-smoke.mjs",
+      "ok": true,
+      "duration_ms": 48444.035,
+      "summary": [
+        "    \"item-browse\",",
+        "    \"import-commit\",",
+        "    \"forecast-run\",",
+        "    \"forecast-dashboard\",",
+        "    \"governance\",",
+        "    \"truth-weighted-ops-freeze\",",
+        "    \"storefront-discovery\",",
+        "    \"storefront-pdp-offer\",",
+        "    \"storefront-cart-revalidation\",",
+        "    \"storefront-test-checkout\",",
+        "    \"storefront-order-entitlement\",",
+        "    \"storefront-compare\",",
+        "    \"storefront-wishlist\",",
+        "    \"storefront-mobile\",",
+        "    \"kanban-evidence\"",
+        "  ],",
+        "  \"trace\": \"$HAPA_TEMP_ROOT/22/j2ywzh0x3wjfvwvf31sv8src0000gn/T/hapa-catalog-browser-e2e-DdQICC/browser-e2e-trace.zip\"",
+        "}"
+      ]
+    },
+    {
+      "name": "electron",
+      "file": "scripts/desktop-smoke.mjs",
+      "ok": true,
+      "duration_ms": 8336.742,
+      "summary": [
+        "    },",
+        "    \"card_commerce\": {",
+        "      \"products\": 2021,",
+        "      \"offers\": 4042,",
+        "      \"inventory\": 7915,",
+        "      \"red_offers\": 2,",
+        "      \"roles\": 4,",
+        "      \"fixture_price_truth\": true",
+        "    },",
+        "    \"storefront\": {",
+        "      \"product_cards\": 32,",
+        "      \"offer_choices\": 2,",
+        "      \"buyer_truth_visible\": true,",
+        "      \"media_visible\": true,",
+        "      \"external_writes\": 0",
+        "    }",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "name": "export",
+      "file": "test/analytics-snapshot-packs.test.mjs",
+      "ok": true,
+      "summary": [
+        "✔ manifest retains filters metrics lineage actor time scope truth and reproduction (0.255125ms)",
+        "✔ new versions append and chain without overwrite (0.97975ms)",
+        "✔ verification detects artifact tampering and raster/document signatures fail closed (0.635958ms)",
+        "✔ PNG and PDF remain explicitly not applicable when no renderer artifact exists (0.206208ms)",
+        "ℹ tests 5",
+        "ℹ suites 0",
+        "ℹ pass 5",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 53.4105"
+      ]
+    }
+  ],
+  "effects": {
+    "business_mutations": 0,
+    "external_writes": 0
+  }
+}

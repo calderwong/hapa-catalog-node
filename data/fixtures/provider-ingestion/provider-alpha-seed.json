@@ -1,0 +1,25 @@
+{
+  "provider": {
+    "id": "provider-alpha",
+    "fingerprint": "sha256:provider-alpha-fixture",
+    "adapter_version": "alpha-adapter@1.2.0"
+  },
+  "cursor": {
+    "sequence": 10,
+    "value": "alpha:page:10"
+  },
+  "idempotency_key": "alpha-seed-v1",
+  "freshness": {
+    "observed_at": "2026-07-10T18:00:00.000Z",
+    "status": "online",
+    "complete_snapshot": true
+  },
+  "operations": [
+    { "action": "create", "kind": "product", "id": "CARD-001", "payload": { "name": "Neonblade Agent Card" } },
+    { "action": "create", "kind": "edge", "id": "CARD-001:COLLECTION-A", "payload": { "from": "CARD-001", "to": "COLLECTION-A" } },
+    { "action": "create", "kind": "offer", "id": "OFFER-001", "payload": { "product_id": "CARD-001", "price": 120 } },
+    { "action": "create", "kind": "inventory", "id": "OFFER-001:WEST", "payload": { "available": 8 } },
+    { "action": "create", "kind": "composition", "id": "CARD-001:MEDIA", "payload": { "video": 3, "image": 5 } },
+    { "action": "create", "kind": "entitlement", "id": "CARD-001:OWNER", "payload": { "owner": "The Hapa Protocol" } }
+  ]
+}

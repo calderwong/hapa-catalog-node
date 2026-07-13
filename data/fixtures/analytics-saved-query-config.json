@@ -1,0 +1,8 @@
+{
+  "id":"saved-query:inventory-west",
+  "name":"West inventory availability",
+  "payload":{"query":{"metrics":["hapa://analytics/metric/available-units"],"dimensions":["product","location"],"grain":"day","limit":250},"representation":"visual"},
+  "idempotency_key":"fixture:create:saved-query:inventory-west",
+  "reason":"Deterministic HCAT-614 API fixture",
+  "authorization":{"actor_ref":"hapa://actor/local-operator","tenant_id":"tenant:hapa","allowed_tenants":["tenant:hapa"],"permissions":["analytics:configure"],"policy_version":"analytics-api-v1"}
+}

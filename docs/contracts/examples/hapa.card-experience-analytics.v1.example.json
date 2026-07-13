@@ -1,0 +1,160 @@
+{
+  "contract_id": "hapa.card-experience-analytics.v1",
+  "records": [
+    {
+      "contract_id": "hapa.card-experience-analytics.v1",
+      "record_id": "hapa://card-analytics/event/storefront-session-7/000042",
+      "record_kind": "experience_event",
+      "strategy": { "id": "hapa://strategy/card-experience-capture", "version": "1.0.0" },
+      "grain": {
+        "entity": "experience_event",
+        "uniqueness_dimensions": ["event_id"],
+        "time_grain": "instant"
+      },
+      "analytics_context": {
+        "contract_id": "hapa.analytics-context.v1",
+        "digest": "tenant=local|role=ecommerce|sphere=storefront|sku=HCARD-AVATAR-FORECAST-FRIEND|selection=HCARD-AVATAR-FORECAST-FRIEND",
+        "context": {
+          "tenant": "local", "role": "ecommerce", "sphere": "storefront", "geography": "all",
+          "brand": "The Hapa Protocol", "category": "Avatar Cards", "product": "product:forecast-friend",
+          "sku": "HCARD-AVATAR-FORECAST-FRIEND", "offer": "offer:forecast-friend-standard", "channel": "storefront",
+          "facility": "digital-vault", "customer": "anonymous:visitor-7", "supplier": "The Hapa Protocol",
+          "agent": "all", "date_start": "2026-07-10", "date_end": "2026-07-10",
+          "comparison": "previous_period", "currency": "USD", "timezone": "America/Los_Angeles",
+          "scenario": "canonical", "truth": "source_backed", "freshness": "live",
+          "selection": "HCARD-AVATAR-FORECAST-FRIEND"
+        },
+        "effects": { "permission": "none", "truth": "none", "authority": "none" }
+      },
+      "analytics_object": {
+        "contract_id": "hapa.analytics-object-model.v1",
+        "object_id": "hapa://analytics/query/card-detail-engagement",
+        "object_type": "semantic_query",
+        "version": 1
+      },
+      "identity": {
+        "card_id": "card-avatar-forecast-friend", "source_id": "hapa-avatar-builder:forecast-friend",
+        "source_family": "hapa_avatar_builder", "form_id": "form:avatar-card", "form_type": "avatar_card",
+        "lineage_id": "lineage:forecast-friend:v2", "shelf_id": "shelf:featured-forecasting",
+        "query_id": "query:storefront:forecast", "compare_id": null, "deck_id": null, "equip_id": null,
+        "commerce": {
+          "product_id": "product:forecast-friend", "sku": "HCARD-AVATAR-FORECAST-FRIEND",
+          "offer_id": "offer:forecast-friend-standard", "cart_id": null, "order_id": null,
+          "line_item_id": null, "entitlement_id": null
+        },
+        "ownership": {
+          "owner_actor_id": "party:the-hapa-protocol", "rights_owner_party_id": "party:the-hapa-protocol",
+          "brand_party_id": "party:the-hapa-protocol", "manufacturer_party_id": "party:the-hapa-protocol",
+          "distributor_party_id": "party:the-hapa-protocol", "seller_party_id": "party:the-hapa-protocol",
+          "customer_id": null
+        }
+      },
+      "truth": { "class": "source_backed", "observed_at": "2026-07-10T18:42:00.000Z", "completeness": "complete", "confidence": 1 },
+      "freshness": { "status": "live", "as_of": "2026-07-10T18:42:00.000Z", "policy_seconds": 300 },
+      "privacy": {
+        "classification": "internal", "consent_basis": "legitimate_interest", "subject_key_mode": "anonymous",
+        "suppressed": false, "suppressed_fields": [], "suppression_reason": null,
+        "unauthorized_values_materialized": false
+      },
+      "lineage": {
+        "source_refs": ["hapa://source/storefront"], "upstream_event_ids": [],
+        "transform_ref": "hapa://transform/card-experience-capture-v1",
+        "strategy_id": "hapa://strategy/card-experience-capture", "strategy_version": "1.0.0",
+        "transformation_digest": "sha256:8ecapture", "ingest_receipt_ref": "hapa://receipt/card-event/000042"
+      },
+      "delivery": {
+        "state": "accepted", "attempt_count": 1, "max_attempts": 5, "retryable": false,
+        "next_attempt_at": null, "last_error_code": null
+      },
+      "idempotency": {
+        "idempotency_key": "hapa://card-analytics/event/storefront-session-7/000042",
+        "dedupe_key": "sha256:storefront-session-7:000042", "dedupe_algorithm": "sha256",
+        "dedupe_version": 1, "collision_policy": "quarantine_conflict_never_sum", "replay_safe": true
+      },
+      "payload": {
+        "payload_kind": "experience_event", "event_id": "hapa://card-analytics/event/storefront-session-7/000042",
+        "event_type": "detail_view", "occurred_at": "2026-07-10T18:42:00.000Z", "sequence": 42, "quantity": 1
+      }
+    },
+    {
+      "contract_id": "hapa.card-experience-analytics.v1",
+      "record_id": "hapa://card-analytics/fact/card-detail-views/2026-07-10/HCARD-AVATAR-FORECAST-FRIEND",
+      "record_kind": "analytics_fact",
+      "strategy": { "id": "hapa://strategy/card-experience-daily-fact", "version": "1.0.0" },
+      "grain": {
+        "entity": "analytics_fact",
+        "uniqueness_dimensions": ["metric_ref", "sku", "channel", "window_start", "window_end"],
+        "time_grain": "day"
+      },
+      "analytics_context": {
+        "contract_id": "hapa.analytics-context.v1",
+        "digest": "tenant=local|role=ecommerce|sphere=storefront|sku=HCARD-AVATAR-FORECAST-FRIEND|date_start=2026-07-10|date_end=2026-07-10",
+        "context": {
+          "tenant": "local", "role": "ecommerce", "sphere": "storefront", "geography": "all",
+          "brand": "The Hapa Protocol", "category": "Avatar Cards", "product": "product:forecast-friend",
+          "sku": "HCARD-AVATAR-FORECAST-FRIEND", "offer": "all", "channel": "storefront",
+          "facility": "all", "customer": "all", "supplier": "The Hapa Protocol", "agent": "all",
+          "date_start": "2026-07-10", "date_end": "2026-07-10", "comparison": "previous_period",
+          "currency": "USD", "timezone": "America/Los_Angeles", "scenario": "canonical",
+          "truth": "source_backed", "freshness": "last_known_good", "selection": "HCARD-AVATAR-FORECAST-FRIEND"
+        },
+        "effects": { "permission": "none", "truth": "none", "authority": "none" }
+      },
+      "analytics_object": {
+        "contract_id": "hapa.analytics-object-model.v1",
+        "object_id": "hapa://analytics/query/card-detail-engagement",
+        "object_type": "semantic_query",
+        "version": 1
+      },
+      "identity": {
+        "card_id": "card-avatar-forecast-friend", "source_id": "hapa-avatar-builder:forecast-friend",
+        "source_family": "hapa_avatar_builder", "form_id": "form:avatar-card", "form_type": "avatar_card",
+        "lineage_id": "lineage:forecast-friend:v2", "shelf_id": null, "query_id": "query:storefront:forecast",
+        "compare_id": null, "deck_id": null, "equip_id": null,
+        "commerce": {
+          "product_id": "product:forecast-friend", "sku": "HCARD-AVATAR-FORECAST-FRIEND",
+          "offer_id": null, "cart_id": null, "order_id": null, "line_item_id": null, "entitlement_id": null
+        },
+        "ownership": {
+          "owner_actor_id": "party:the-hapa-protocol", "rights_owner_party_id": "party:the-hapa-protocol",
+          "brand_party_id": "party:the-hapa-protocol", "manufacturer_party_id": "party:the-hapa-protocol",
+          "distributor_party_id": "party:the-hapa-protocol", "seller_party_id": "party:the-hapa-protocol",
+          "customer_id": null
+        }
+      },
+      "truth": { "class": "derived", "observed_at": "2026-07-10T23:59:59.999Z", "completeness": "complete", "confidence": 1 },
+      "freshness": { "status": "fresh", "as_of": "2026-07-11T00:01:00.000Z", "policy_seconds": 86400 },
+      "privacy": {
+        "classification": "internal", "consent_basis": "legitimate_interest", "subject_key_mode": "none",
+        "suppressed": false, "suppressed_fields": [], "suppression_reason": null,
+        "unauthorized_values_materialized": false
+      },
+      "lineage": {
+        "source_refs": ["hapa://source/storefront"],
+        "upstream_event_ids": ["hapa://card-analytics/event/storefront-session-7/000042"],
+        "transform_ref": "hapa://transform/card-experience-daily-fact-v1",
+        "strategy_id": "hapa://strategy/card-experience-daily-fact", "strategy_version": "1.0.0",
+        "transformation_digest": "sha256:8efact", "ingest_receipt_ref": "hapa://receipt/card-fact/2026-07-10"
+      },
+      "delivery": {
+        "state": "accepted", "attempt_count": 1, "max_attempts": 5, "retryable": false,
+        "next_attempt_at": null, "last_error_code": null
+      },
+      "idempotency": {
+        "idempotency_key": "card-detail-views|2026-07-10|HCARD-AVATAR-FORECAST-FRIEND|storefront",
+        "dedupe_key": "sha256:card-detail-views:2026-07-10:HCARD-AVATAR-FORECAST-FRIEND:storefront",
+        "dedupe_algorithm": "sha256", "dedupe_version": 1,
+        "collision_policy": "quarantine_conflict_never_sum", "replay_safe": true
+      },
+      "payload": {
+        "payload_kind": "analytics_fact",
+        "fact_id": "hapa://card-analytics/fact/card-detail-views/2026-07-10/HCARD-AVATAR-FORECAST-FRIEND",
+        "metric_ref": "hapa://analytics/metric/card-detail-views",
+        "query_ref": "hapa://analytics/query/card-detail-engagement",
+        "result_cell_ref": "hapa://analytics/result-cell/card-detail-engagement/HCARD-AVATAR-FORECAST-FRIEND/2026-07-10",
+        "window_start": "2026-07-10T00:00:00.000Z", "window_end": "2026-07-10T23:59:59.999Z",
+        "value": 1, "unit": "views", "value_kind": "fact"
+      }
+    }
+  ]
+}

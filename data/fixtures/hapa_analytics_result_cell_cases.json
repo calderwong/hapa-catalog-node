@@ -1,0 +1,86 @@
+{
+  "contract": "hapa.analytics-result-cell-fixture.v1",
+  "as_of": "2026-07-10T20:00:00.000Z",
+  "metric_ref": "hapa://analytics/metric/net-revenue",
+  "coordinates": { "sku": "HCARD-001", "period": "2026-07-10" },
+  "contributions": [
+    {
+      "contribution_id": "production-actual",
+      "metric_ref": "hapa://analytics/metric/net-revenue",
+      "coordinates": { "sku": "HCARD-001", "period": "2026-07-10" },
+      "value": 1200,
+      "truth": { "kind": "production", "class": "production_evidence" },
+      "freshness": { "state": "fresh", "observed_at": "2026-07-10T19:00:00.000Z", "ingested_at": "2026-07-10T19:05:00.000Z", "max_age_seconds": 7200 },
+      "quality": { "status": "passed", "score": 0.98, "issue_codes": [] },
+      "confidence": { "eligible": true, "score": 0.96, "reason_codes": [] },
+      "completeness": "complete",
+      "lineage": [{ "source_ref": "hapa://orders/actual-1", "transform_ref": "hapa://transform/net-revenue-v1", "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+      "privacy": { "decision": "allow", "policy_ref": "hapa://policy/analytics-internal-v1" }
+    },
+    {
+      "contribution_id": "fixture-reference",
+      "metric_ref": "hapa://analytics/metric/net-revenue",
+      "coordinates": { "period": "2026-07-10", "sku": "HCARD-001" },
+      "value": 100,
+      "truth": { "kind": "fixture", "class": "fixture_proof" },
+      "freshness": { "state": "fresh", "observed_at": "2026-07-10T18:00:00.000Z", "ingested_at": "2026-07-10T18:01:00.000Z", "max_age_seconds": 10800 },
+      "quality": { "status": "warning", "score": 0.8, "issue_codes": ["fixture_not_production"] },
+      "confidence": { "eligible": false, "score": null, "reason_codes": ["fixture_not_confidence_eligible"] },
+      "completeness": "complete",
+      "lineage": [{ "source_ref": "hapa://fixture/reference-1", "transform_ref": "hapa://transform/net-revenue-v1", "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }],
+      "privacy": { "decision": "allow", "policy_ref": "hapa://policy/analytics-internal-v1" }
+    },
+    {
+      "contribution_id": "forecast-stale",
+      "metric_ref": "hapa://analytics/metric/net-revenue",
+      "coordinates": { "sku": "HCARD-001", "period": "2026-07-10" },
+      "value": 1450,
+      "truth": { "kind": "forecast", "class": "model_output" },
+      "freshness": { "state": "fresh", "observed_at": "2026-07-08T12:00:00.000Z", "ingested_at": "2026-07-08T12:05:00.000Z", "max_age_seconds": 3600 },
+      "quality": { "status": "warning", "score": 0.75, "issue_codes": ["forecast_outdated"] },
+      "confidence": { "eligible": true, "score": 0.7, "reason_codes": ["wide_interval"] },
+      "completeness": "complete",
+      "lineage": [{ "source_ref": "hapa://forecast/run-9", "transform_ref": "hapa://transform/net-revenue-forecast-v1", "fingerprint": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }],
+      "privacy": { "decision": "allow", "policy_ref": "hapa://policy/analytics-internal-v1" }
+    },
+    {
+      "contribution_id": "scenario-branch",
+      "metric_ref": "hapa://analytics/metric/net-revenue",
+      "coordinates": { "sku": "HCARD-001", "period": "2026-07-10" },
+      "value": 1600,
+      "truth": { "kind": "scenario", "class": "assumption" },
+      "freshness": { "state": "fresh", "observed_at": "2026-07-10T19:15:00.000Z", "ingested_at": "2026-07-10T19:16:00.000Z", "max_age_seconds": 7200 },
+      "quality": { "status": "passed", "score": 0.9, "issue_codes": [] },
+      "confidence": { "eligible": true, "score": 0.65, "reason_codes": ["scenario_assumptions"] },
+      "completeness": "complete",
+      "lineage": [{ "source_ref": "hapa://scenario/branch-4", "transform_ref": "hapa://transform/net-revenue-scenario-v1", "fingerprint": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }],
+      "privacy": { "decision": "allow", "policy_ref": "hapa://policy/analytics-internal-v1" }
+    },
+    {
+      "contribution_id": "missing-source",
+      "metric_ref": "hapa://analytics/metric/net-revenue",
+      "coordinates": { "sku": "HCARD-001", "period": "2026-07-10" },
+      "value": null,
+      "truth": { "kind": "missing", "class": "scaffold" },
+      "freshness": { "state": "fresh", "observed_at": "2026-07-10T19:30:00.000Z", "ingested_at": "2026-07-10T19:31:00.000Z", "max_age_seconds": 7200 },
+      "quality": { "status": "unknown", "score": null, "issue_codes": ["source_missing"] },
+      "confidence": { "eligible": false, "score": null, "reason_codes": ["source_missing"] },
+      "completeness": "missing",
+      "lineage": [{ "source_ref": "hapa://source/missing-orders", "transform_ref": "hapa://transform/net-revenue-v1", "fingerprint": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }],
+      "privacy": { "decision": "allow", "policy_ref": "hapa://policy/analytics-internal-v1" }
+    },
+    {
+      "contribution_id": "privacy-suppressed",
+      "metric_ref": "hapa://analytics/metric/net-revenue",
+      "coordinates": { "sku": "HCARD-001", "period": "2026-07-10" },
+      "value": 9999,
+      "truth": { "kind": "production", "class": "verified_fact" },
+      "freshness": { "state": "fresh", "observed_at": "2026-07-10T19:45:00.000Z", "ingested_at": "2026-07-10T19:46:00.000Z", "max_age_seconds": 7200 },
+      "quality": { "status": "passed", "score": 1, "issue_codes": [] },
+      "confidence": { "eligible": true, "score": 1, "reason_codes": [] },
+      "completeness": "complete",
+      "lineage": [{ "source_ref": "hapa://private/customer-order", "transform_ref": "hapa://transform/net-revenue-v1", "fingerprint": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" }],
+      "privacy": { "decision": "suppress", "policy_ref": "hapa://policy/customer-minimum-cohort-v1" }
+    }
+  ]
+}

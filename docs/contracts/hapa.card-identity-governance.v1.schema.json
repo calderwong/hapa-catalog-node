@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-identity-governance.v1.schema.json",
+  "title": "Hapa Card Identity Governance Decision v1",
+  "type": "object",
+  "required": ["id", "case_id", "sequence", "action", "actor", "reason", "evidence", "confidence", "source_versions", "impact_preview", "impact_digest", "reverses_decision_id", "compensating", "source_mutated", "created_at"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^identity-governance-decision:" },
+    "case_id": { "type": "string", "pattern": "^identity-case:" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "action": { "enum": ["link", "unlink", "same_as", "projection", "edition", "no_merge"] },
+    "actor": { "type": "string", "pattern": "^identity:" },
+    "reason": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "array", "minItems": 1 },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "source_versions": { "type": "object", "minProperties": 2 },
+    "impact_preview": { "type": "object" },
+    "impact_digest": { "type": "string", "minLength": 1 },
+    "reverses_decision_id": { "type": ["string", "null"] },
+    "compensating": { "type": "boolean" },
+    "source_mutated": { "const": false },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

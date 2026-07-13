@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.named-buyer-deck.v1.schema.json",
+  "title": "Hapa Named Buyer Deck v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_id", "record_kind", "deck_id", "name", "status", "current_revision_id", "revisions", "relations", "history", "provenance", "created_at", "updated_at", "effects"],
+  "properties": {
+    "contract_id": { "const": "hapa.named-buyer-deck.v1" },
+    "record_kind": { "const": "buyer_deck" },
+    "deck_id": { "type": "string", "pattern": "^buyer-deck:" },
+    "name": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["active", "archived"] },
+    "current_revision_id": { "type": "string", "pattern": "^deck-revision:" },
+    "revisions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/revision" } },
+    "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+    "history": { "type": "array", "minItems": 1, "items": { "type": "object" } },
+    "provenance": { "type": "object", "additionalProperties": false, "required": ["created_by", "evidence", "truth_class"], "properties": { "created_by": { "$ref": "#/$defs/actor" }, "evidence": { "$ref": "#/$defs/evidence" }, "truth_class": { "type": "string" } } },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "effects": { "$ref": "#/$defs/noEffects" }
+  },
+  "$defs": {
+    "actor": { "type": "object", "additionalProperties": false, "required": ["actor_id", "actor_type"], "properties": { "actor_id": { "type": "string" }, "actor_type": { "enum": ["human", "agent"] } } },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["ref", "truth_status", "observed_at"], "properties": { "ref": { "type": "string" }, "truth_status": { "type": "string" }, "observed_at": { "type": "string", "format": "date-time" } } } },
+    "entry": { "type": "object", "additionalProperties": false, "required": ["entry_id", "card_identity_id", "role", "order"], "properties": { "entry_id": { "type": "string", "pattern": "^deck-entry:" }, "card_identity_id": { "type": "string" }, "role": { "type": "string" }, "order": { "type": "integer", "minimum": 0 } } },
+    "zones": { "type": "object", "additionalProperties": false, "required": ["library", "active", "sideboard"], "properties": { "library": { "type": "array", "items": { "$ref": "#/$defs/entry" } }, "active": { "type": "array", "items": { "$ref": "#/$defs/entry" } }, "sideboard": { "type": "array", "items": { "$ref": "#/$defs/entry" } } } },
+    "revision": { "type": "object", "additionalProperties": false, "required": ["revision_id", "revision_number", "zones", "actor", "reason", "recorded_at", "restored_from_revision_id", "revision_checksum"], "properties": { "revision_id": { "type": "string" }, "revision_number": { "type": "integer", "minimum": 1 }, "zones": { "$ref": "#/$defs/zones" }, "actor": { "$ref": "#/$defs/actor" }, "reason": { "type": "string" }, "recorded_at": { "type": "string", "format": "date-time" }, "restored_from_revision_id": { "type": ["string", "null"] }, "revision_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" } } },
+    "relation": { "type": "object", "additionalProperties": false, "required": ["relation_id", "relation_type", "target_record_kind", "target_id", "evidence"], "properties": { "relation_id": { "type": "string" }, "relation_type": { "enum": ["cloned_from_buyer_deck", "seeded_from_source_forged_set", "seeded_from_source_run", "references_tarot_deck", "references_avatar_inventory", "references_equipped_loadout", "references_cart"] }, "target_record_kind": { "enum": ["buyer_deck", "source_forged_set", "source_run", "tarot_source_deck", "avatar_inventory", "equipped_loadout", "cart"] }, "target_id": { "type": "string" }, "evidence": { "$ref": "#/$defs/evidence" } } },
+    "noEffects": { "type": "object", "additionalProperties": false, "required": ["purchase_created", "source_mutated", "canon_asserted", "entitlement_created", "commerce_eligibility_changed", "external_writes"], "properties": { "purchase_created": { "const": false }, "source_mutated": { "const": false }, "canon_asserted": { "const": false }, "entitlement_created": { "const": false }, "commerce_eligibility_changed": { "const": false }, "external_writes": { "const": 0 } } }
+  }
+}

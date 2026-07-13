@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.avatar-node-media-lineage-projection.v1.schema.json",
+  "title": "Hapa Avatar Node Media Lineage Projection v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_id", "projection_id", "provider_id", "media_id", "card_ref", "media", "lineage", "export_provenance", "evidence", "audience", "source_mutated", "generation_invocations", "media_mutations", "external_writes"],
+  "properties": {
+    "contract_id": { "const": "hapa.avatar-node-media-lineage-projection.v1" },
+    "projection_id": { "type": "string", "pattern": "^avatar-media-projection:" },
+    "provider_id": { "const": "provider:hapa-avatar-node-media" },
+    "media_id": { "type": "string", "minLength": 1 },
+    "card_ref": { "type": "object", "additionalProperties": false, "required": ["provider_id", "source_id"], "properties": { "provider_id": { "type": "string" }, "source_id": { "type": "string" } } },
+    "media": { "type": "object", "additionalProperties": false, "required": ["media_id", "media_type", "mime_type", "public_url", "alt", "width", "height", "duration_seconds"], "properties": { "media_id": { "type": "string" }, "media_type": { "type": "string" }, "mime_type": { "type": ["string", "null"] }, "public_url": { "type": ["string", "null"] }, "alt": { "type": ["string", "null"] }, "width": { "type": ["number", "null"] }, "height": { "type": ["number", "null"] }, "duration_seconds": { "type": ["number", "null"] } } },
+    "lineage": { "type": "object", "additionalProperties": false, "required": ["variant", "parent_media_id", "variant_of_media_id", "parent_state", "variant_state", "evidence"], "properties": { "variant": { "type": "string" }, "parent_media_id": { "type": ["string", "null"] }, "variant_of_media_id": { "type": ["string", "null"] }, "parent_state": { "enum": ["root", "resolved", "unresolved"] }, "variant_state": { "enum": ["root", "resolved", "unresolved"] }, "evidence": { "$ref": "#/$defs/evidence" } } },
+    "export_provenance": { "type": "object", "additionalProperties": false, "required": ["provider_id", "export_id", "export_version", "exported_at", "artifact_checksum", "evidence"], "properties": { "provider_id": { "type": "string" }, "export_id": { "type": "string" }, "export_version": { "type": "string" }, "exported_at": { "type": "string", "format": "date-time" }, "artifact_checksum": { "type": "string" }, "evidence": { "$ref": "#/$defs/evidence" } } },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "audience": { "enum": ["buyer", "analytics"] },
+    "analytic_attributes": { "type": "object" },
+    "lineage_depth": { "type": ["integer", "null"] },
+    "source_mutated": { "const": false },
+    "generation_invocations": { "const": 0 },
+    "media_mutations": { "const": 0 },
+    "external_writes": { "const": 0 }
+  },
+  "$defs": {
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["ref", "truth_status", "observed_at"], "properties": { "ref": { "type": "string" }, "truth_status": { "type": "string" }, "observed_at": { "type": "string", "format": "date-time" } } } }
+  }
+}

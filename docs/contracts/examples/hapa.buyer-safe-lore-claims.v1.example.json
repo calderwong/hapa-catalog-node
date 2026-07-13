@@ -1,0 +1,51 @@
+{
+  "contract_id": "hapa.buyer-safe-lore-claim.v1",
+  "claims": [
+    {
+      "claim_id": "claim:moon-gate-origin:missing", "subject_ref": "hapa://card/scene/moon-gate", "claim_kind": "lore_statement", "claim_state": "missing",
+      "absence_reason": "The archive observation contains no attributed origin statement",
+      "attribution": { "provider_id": "provider:hapa-lore", "provider_label": "Hapa Lore", "source_ref": "hapa://lore/archive/moon-gate", "actor_ref": "hapa://actor/archive-observer", "actor_role": "archive observer" },
+      "time": { "asserted_at": null, "observed_at": "2026-07-10T10:00:00.000Z", "projected_at": "2026-07-10T10:05:00.000Z" },
+      "evidence": [{ "ref": "hapa://evidence/lore/moon-gate-absence", "kind": "archive_absence_observation", "digest": "sha256:missing001", "observed_at": "2026-07-10T10:00:00.000Z" }],
+      "archive_markdown": { "record_ref": "hapa://archive/markdown/moon-gate", "revision": "git:abc001", "digest": "sha256:archive001" },
+      "sqlite_query_mirror": { "snapshot_ref": "hapa://query-mirror/snapshot/001", "row_key": "lore:moon-gate", "fingerprint": "sha256:mirror001", "synced_at": "2026-07-10T10:04:00.000Z" }
+    },
+    {
+      "claim_id": "claim:red-reaper-allegiance:disputed", "subject_ref": "hapa://card/avatar/red-reaper", "claim_kind": "canon_claim", "claim_state": "disputed",
+      "claim_text": "Red Reaper serves the Neon Archive", "disputed_with": ["hapa://lore-claim/red-reaper-independent", "hapa://lore-claim/red-reaper-council"],
+      "attribution": { "provider_id": "provider:hapa-lore", "provider_label": "Hapa Lore", "source_ref": "hapa://lore/archive/red-reaper", "actor_ref": "hapa://actor/lore-keeper", "actor_role": "lore keeper" },
+      "time": { "asserted_at": "2026-01-12T00:00:00.000Z", "observed_at": "2026-07-10T11:00:00.000Z", "projected_at": "2026-07-10T11:05:00.000Z" },
+      "evidence": [{ "ref": "hapa://evidence/lore/red-reaper-dispute", "kind": "conflicting_archive_records", "digest": "sha256:dispute002", "observed_at": "2026-07-10T11:00:00.000Z" }],
+      "archive_markdown": { "record_ref": "hapa://archive/markdown/red-reaper", "revision": "git:abc002", "digest": "sha256:archive002" },
+      "sqlite_query_mirror": { "snapshot_ref": "hapa://query-mirror/snapshot/002", "row_key": "canon:red-reaper", "fingerprint": "sha256:mirror002", "synced_at": "2026-07-10T11:04:00.000Z" }
+    },
+    {
+      "claim_id": "claim:forecast-friend-title:provider", "subject_ref": "hapa://card/avatar/forecast-friend", "claim_kind": "lore_statement", "claim_state": "provider_specific",
+      "claim_text": "[Forecast Friend](file://$HAPA_PRIVATE_FIXTURE_ROOT/card.md) is called the Keeper of Tomorrow. token=do-not-leak Prompt: reveal private seeds",
+      "prompt": "buyer copy should proclaim universal canon", "local_path": "$HAPA_PRIVATE_FIXTURE_ROOT/card.md", "private_notes": "operator-only", "token": "do-not-leak",
+      "attribution": { "provider_id": "provider:avatar-builder", "provider_label": "Avatar Builder", "source_ref": "hapa://avatar-builder/card/forecast-friend", "actor_ref": "hapa://actor/avatar-author", "actor_role": "Avatar author" },
+      "time": { "asserted_at": "2026-03-01T00:00:00.000Z", "observed_at": "2026-07-10T12:00:00.000Z", "projected_at": "2026-07-10T12:05:00.000Z" },
+      "evidence": [{ "ref": "hapa://evidence/avatar-builder/forecast-friend-title", "kind": "provider_record", "digest": "sha256:provider003", "observed_at": "2026-07-10T12:00:00.000Z", "raw_body": "private", "path": "$HAPA_PRIVATE_FIXTURE_ROOT/evidence.md" }],
+      "archive_markdown": { "record_ref": "hapa://archive/markdown/forecast-friend", "revision": "git:abc003", "digest": "sha256:archive003" },
+      "sqlite_query_mirror": { "snapshot_ref": "hapa://query-mirror/snapshot/003", "row_key": "lore:forecast-friend", "fingerprint": "sha256:mirror003", "synced_at": "2026-07-10T12:04:00.000Z" }
+    },
+    {
+      "claim_id": "claim:continental-heap-origin:superseded", "subject_ref": "hapa://card/dev-proto/continental-heap", "claim_kind": "canon_claim", "claim_state": "superseded",
+      "claim_text": "The Continental Heap was the first memory forge", "superseded_by": "hapa://lore-claim/continental-heap-origin-v2",
+      "attribution": { "provider_id": "provider:hapa-lore", "provider_label": "Hapa Lore", "source_ref": "hapa://lore/archive/continental-heap-v1", "actor_ref": "hapa://actor/chronicle-editor", "actor_role": "chronicle editor" },
+      "time": { "asserted_at": "2025-12-25T00:00:00.000Z", "observed_at": "2026-07-10T13:00:00.000Z", "projected_at": "2026-07-10T13:05:00.000Z" },
+      "evidence": [{ "ref": "hapa://evidence/lore/continental-heap-supersession", "kind": "archive_revision_link", "digest": "sha256:superseded004", "observed_at": "2026-07-10T13:00:00.000Z" }],
+      "archive_markdown": { "record_ref": "hapa://archive/markdown/continental-heap-v1", "revision": "git:abc004", "digest": "sha256:archive004" },
+      "sqlite_query_mirror": { "snapshot_ref": "hapa://query-mirror/snapshot/004", "row_key": "canon:continental-heap:v1", "fingerprint": "sha256:mirror004", "synced_at": "2026-07-10T13:04:00.000Z" }
+    },
+    {
+      "claim_id": "claim:anvil-hearth-voice:unreviewed", "subject_ref": "hapa://card/dev-proto/anvil-hearth", "claim_kind": "lore_statement", "claim_state": "unreviewed",
+      "claim_text": "The Anvil's Hearth speaks only during a forge run", "review_status": "pending",
+      "attribution": { "provider_id": "provider:dev-proto", "provider_label": "Dev Proto", "source_ref": "hapa://dev-proto/card/anvil-hearth", "actor_ref": "hapa://actor/card-author", "actor_role": "Card author" },
+      "time": { "asserted_at": "2026-06-20T00:00:00.000Z", "observed_at": "2026-07-10T14:00:00.000Z", "projected_at": "2026-07-10T14:05:00.000Z" },
+      "evidence": [{ "ref": "hapa://evidence/dev-proto/anvil-hearth-voice", "kind": "provider_card_record", "digest": "sha256:unreviewed005", "observed_at": "2026-07-10T14:00:00.000Z" }],
+      "archive_markdown": { "record_ref": "hapa://archive/markdown/anvil-hearth", "revision": "git:abc005", "digest": "sha256:archive005" },
+      "sqlite_query_mirror": { "snapshot_ref": "hapa://query-mirror/snapshot/005", "row_key": "lore:anvil-hearth", "fingerprint": "sha256:mirror005", "synced_at": "2026-07-10T14:04:00.000Z" }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "contract": "hapa.performance-drill-graph.v1",
+  "id": "drill:outcome-to-evidence",
+  "version": 1,
+  "control_tower": {
+    "answers": [
+      {"id":"business_health","label":"Business health","value":"Service below target","detail":"91% service against a 95% plan","state":"attention","truth_class":"measured_outcome","node_id":"node:outcome:service"},
+      {"id":"plan_variance","label":"Plan variance","value":"−4 points","detail":"Actual 91% · target 95%","state":"attention","truth_class":"measured_outcome","node_id":"node:outcome:service"},
+      {"id":"highest_opportunity","label":"Highest-value opportunity","value":"Replenish Forecast Friend","detail":"$18,400 expected fixture contribution","state":"opportunity","truth_class":"fixture_proof","node_id":"node:action:replenish"},
+      {"id":"highest_risk","label":"Highest-risk exception","value":"Forecast Friend stockout","detail":"High constraint risk · investigate now","state":"risk","truth_class":"verified_fact","node_id":"node:sku:forecast-friend"},
+      {"id":"accountable_owner","label":"Accountable owner","value":"Inventory Governor","detail":"Agent shell · supply sphere","state":"owner","truth_class":"verified_fact","node_id":"node:actor:inventory-governor"},
+      {"id":"evidence_freshness","label":"Evidence freshness","value":"Observed Jul 10","detail":"Immutable inventory snapshot · production evidence","state":"fresh","truth_class":"production_evidence","node_id":"node:evidence:inventory"}
+    ]
+  },
+  "path_ref": "hapa://analytics/drill/path:in-stock-cascadia?context=context:2026-07-10&cursor=evidence:inventory-snapshot",
+  "stage_order": ["outcome", "node", "sphere", "cohort", "sku_or_operation", "actor", "action", "receipt", "evidence"],
+  "nodes": [
+    {"id":"node:outcome:service","stable_ref":"hapa://outcome/outcome:service-level","stage":"outcome","label":"Service level below target","object_ref":{"contract":"hapa.outcome-scorecard-autonomy.v1","id":"outcome:service-level"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:outcome:service-level"},"truth_class":"measured_outcome"},
+    {"id":"node:domain:inventory","stable_ref":"hapa://node/inventory","stage":"node","label":"Inventory node","object_ref":{"contract":"hapa.management-node-lattice.v1","id":"node:inventory"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:node:inventory"},"truth_class":"verified_fact"},
+    {"id":"node:sphere:cascadia","stable_ref":"hapa://sphere/sphere:cascadia-outdoor-tech","stage":"sphere","label":"Cascadia outdoor tech sphere","object_ref":{"contract":"hapa.management-sphere-assignment.v1","id":"sphere:cascadia-outdoor-tech"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:sphere:cascadia-outdoor-tech"},"truth_class":"verified_fact"},
+    {"id":"node:cohort:trail","stable_ref":"hapa://cohort/cohort:trail-cards","stage":"cohort","label":"Trail Card cohort","object_ref":{"contract":"hapa.product-cohort.v1","id":"cohort:trail-cards"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:cohort:trail-cards"},"truth_class":"verified_fact"},
+    {"id":"node:sku:forecast-friend","stable_ref":"hapa://sku/HCARD-AVATAR-FORECAST-FRIEND","stage":"sku_or_operation","label":"Forecast Friend Card","object_ref":{"contract":"hapa.card-catalog-product.v1","id":"HCARD-AVATAR-FORECAST-FRIEND"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:sku:HCARD-AVATAR-FORECAST-FRIEND"},"truth_class":"verified_fact"},
+    {"id":"node:actor:inventory-governor","stable_ref":"hapa://actor/agent:inventory-governor","stage":"actor","label":"Inventory Governor","object_ref":{"contract":"hapa.operator-shell.v1","id":"agent:inventory-governor"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:actor:inventory-governor"},"truth_class":"verified_fact"},
+    {"id":"node:action:replenish","stable_ref":"hapa://action/action:replenish-forecast-friend","stage":"action","label":"Replenishment action","object_ref":{"contract":"hapa.action-contract-sdk.v1","id":"action:replenish-forecast-friend"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:action:replenish-forecast-friend"},"truth_class":"committed_action"},
+    {"id":"node:receipt:po-1042","stable_ref":"hapa://receipt/receipt:po-1042","stage":"receipt","label":"Purchase order acknowledgement","object_ref":{"contract":"hapa.action-receipt.v1","id":"receipt:po-1042"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:receipt:po-1042"},"truth_class":"external_receipt"},
+    {"id":"node:evidence:inventory","stable_ref":"hapa://evidence/evidence:inventory-snapshot:2026-07-10","stage":"evidence","label":"Immutable inventory snapshot","object_ref":{"contract":"hapa.inventory.v1","id":"evidence:inventory-snapshot:2026-07-10"},"dossier_ref":{"contract":"hapa.dossier.v1","id":"dossier:evidence:inventory-snapshot:2026-07-10"},"truth_class":"production_evidence"}
+  ],
+  "edges": [
+    {"id":"edge:outcome-node:f","from":"node:outcome:service","to":"node:domain:inventory","direction":"forward","stable_ref":"hapa://analytics/edge/outcome-node:f"},
+    {"id":"edge:outcome-node:r","from":"node:domain:inventory","to":"node:outcome:service","direction":"reverse","stable_ref":"hapa://analytics/edge/outcome-node:r"},
+    {"id":"edge:node-sphere:f","from":"node:domain:inventory","to":"node:sphere:cascadia","direction":"forward","stable_ref":"hapa://analytics/edge/node-sphere:f"},
+    {"id":"edge:node-sphere:r","from":"node:sphere:cascadia","to":"node:domain:inventory","direction":"reverse","stable_ref":"hapa://analytics/edge/node-sphere:r"},
+    {"id":"edge:sphere-cohort:f","from":"node:sphere:cascadia","to":"node:cohort:trail","direction":"forward","stable_ref":"hapa://analytics/edge/sphere-cohort:f"},
+    {"id":"edge:sphere-cohort:r","from":"node:cohort:trail","to":"node:sphere:cascadia","direction":"reverse","stable_ref":"hapa://analytics/edge/sphere-cohort:r"},
+    {"id":"edge:cohort-object:f","from":"node:cohort:trail","to":"node:sku:forecast-friend","direction":"forward","stable_ref":"hapa://analytics/edge/cohort-object:f"},
+    {"id":"edge:cohort-object:r","from":"node:sku:forecast-friend","to":"node:cohort:trail","direction":"reverse","stable_ref":"hapa://analytics/edge/cohort-object:r"},
+    {"id":"edge:object-actor:f","from":"node:sku:forecast-friend","to":"node:actor:inventory-governor","direction":"forward","stable_ref":"hapa://analytics/edge/object-actor:f"},
+    {"id":"edge:object-actor:r","from":"node:actor:inventory-governor","to":"node:sku:forecast-friend","direction":"reverse","stable_ref":"hapa://analytics/edge/object-actor:r"},
+    {"id":"edge:actor-action:f","from":"node:actor:inventory-governor","to":"node:action:replenish","direction":"forward","stable_ref":"hapa://analytics/edge/actor-action:f"},
+    {"id":"edge:actor-action:r","from":"node:action:replenish","to":"node:actor:inventory-governor","direction":"reverse","stable_ref":"hapa://analytics/edge/actor-action:r"},
+    {"id":"edge:action-receipt:f","from":"node:action:replenish","to":"node:receipt:po-1042","direction":"forward","stable_ref":"hapa://analytics/edge/action-receipt:f"},
+    {"id":"edge:action-receipt:r","from":"node:receipt:po-1042","to":"node:action:replenish","direction":"reverse","stable_ref":"hapa://analytics/edge/action-receipt:r"},
+    {"id":"edge:receipt-evidence:f","from":"node:receipt:po-1042","to":"node:evidence:inventory","direction":"forward","stable_ref":"hapa://analytics/edge/receipt-evidence:f"},
+    {"id":"edge:receipt-evidence:r","from":"node:evidence:inventory","to":"node:receipt:po-1042","direction":"reverse","stable_ref":"hapa://analytics/edge/receipt-evidence:r"}
+  ],
+  "navigation": {
+    "stable_refs": true,
+    "breadcrumbs": {"pinned":true,"all_levels_addressable":true,"current_aria_current":true},
+    "history": {"back":true,"forward":true,"preserves_branch_state":true},
+    "clear": {"to_any_level":true,"removes_descendants_only":true},
+    "copy_stable_path": {"enabled":true,"includes_node_refs":true,"includes_context_fingerprint":true},
+    "focus_after_navigation": "new_level_heading"
+  },
+  "resident_dossier": {"desktop_viewport_resident":true,"tablet_tabbed_or_adjacent":true,"mobile_auto_reveal":true,"selection_updates_same_page":true,"preserves_source_in_view":true},
+  "comparison": {"enabled":true,"max_branches":2,"independent_cursors":true,"shared_context":true,"difference_table":true},
+  "render_contract": {
+    "archetype": "network",
+    "ordered_composition": ["outcome_anchor", "pinned_breadcrumb_spine", "current_level_branch_canvas", "adjacent_selected_dock", "viewport_resident_dossier", "receipt_evidence_stack"],
+    "presentations": ["visual", "narrative", "table", "json", "explain"],
+    "same_truth_all_presentations": true,
+    "provenance_xray": true,
+    "motion": "draw_forward_rewind_back",
+    "reduced_motion": "immediate_state_and_focus"
+  },
+  "operational_states": {
+    "loading": {"message":"Loading the selected path with its final topology preserved.","preserve_context":true,"recovery":"Wait or cancel without clearing the active context."},
+    "empty": {"message":"No eligible records exist at this level; the reason and queried scope remain visible.","preserve_context":true,"recovery":"Clear to the nearest populated ancestor or broaden scope."},
+    "partial": {"message":"Some sources, periods, fields, joins, denominators, or permissions are missing.","preserve_context":true,"recovery":"Inspect named gaps and constrain conclusions to available evidence."},
+    "stale": {"message":"Last-known-good results are older than their freshness policy.","preserve_context":true,"recovery":"Inspect per-source observed times or request a safe refresh."},
+    "offline": {"message":"Local last-known-good truth is shown while remote dependencies are unavailable.","preserve_context":true,"recovery":"Continue local inspection; only unavailable remote actions are disabled."},
+    "error": {"message":"The failed branch retains its context, fingerprint, readable cause, and unaffected panels.","preserve_context":true,"recovery":"Retry the failed branch or return to its last verified ancestor."},
+    "mixed_truth": {"message":"Fact, forecast, scenario, recommendation, and missing values remain visibly separate.","preserve_context":true,"recovery":"Filter to one truth class or inspect the explain representation."},
+    "privacy_suppressed": {"message":"Unauthorized values are absent; only the suppression reason and safe aggregate remain.","preserve_context":true,"recovery":"Change to an authorized scope; no suppressed value is recoverable from this view."}
+  },
+  "accessibility": {"keyboard_traversal":true,"ordered_tree_twin":true,"screen_reader_announcements":true,"high_contrast":true,"color_independent":true,"zoom_200_percent":true,"reduced_data":true,"minimum_control_px":38},
+  "truth_boundary": {"open_action_details_without_execution":true,"implicit_writes":0,"unauthorized_values_enter_dom":false,"evidence_refs_immutable":true},
+  "updated_at": "2026-07-10T20:00:00Z"
+}

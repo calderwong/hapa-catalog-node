@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>.hapaCatalog · Operations Transit Board</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/operations-transit-board.css">
+</head>
+<body>
+<main>
+<header class="mast">
+<div>
+<span>HCAT-622 · OPERATIONAL RELATIONSHIP LANGUAGE</span>
+<h1>Operations Transit Board</h1>
+<p>Networks, flows, geography, time, capacity, and provenance share stable nodes, typed edges, and an ordered evidence twin.</p>
+</div>
+<dl>
+<div>
+<dt>Nodes</dt>
+<dd>6</dd>
+</div>
+<div>
+<dt>Edges</dt>
+<dd>5</dd>
+</div>
+<div>
+<dt>Writes</dt>
+<dd>0</dd>
+</div>
+</dl>
+</header>
+<article class="transit" data-mode="capacity" data-ripple="hub">
+<header class="scope">
+<div>
+<span>MODE + SCOPE STRIP</span>
+<h2>Where is supply constrained, and what does it affect?</h2>
+<p>West network · Throughput units · Facility × day · production truth</p>
+</div>
+<aside>
+<i>
+</i>
+<strong>1 active constraint</strong>
+<small>Las Vegas Hub · 120 / 100 units · blocked</small>
+</aside>
+</header>
+<nav class="modes" aria-label="Relationship view modes">
+<button data-mode="map">Map</button>
+<button data-mode="flow">Flow</button>
+<button data-mode="network">Network</button>
+<button data-mode="gantt">Gantt</button>
+<button data-mode="scatter">Scatter</button>
+<button data-mode="treemap">Treemap</button>
+<button data-mode="capacity" aria-pressed="true">Capacity</button>
+<span>Pan/zoom 100% · Day · units</span>
+</nav>
+<section class="readouts">
+<article>
+<span>THROUGHPUT</span>
+<strong>170</strong>
+<small>units / day · production</small>
+</article>
+<article>
+<span>BOTTLENECK</span>
+<strong class="bad">120%</strong>
+<small>Las Vegas Hub utilization</small>
+</article>
+<article>
+<span>AT-RISK FLOW</span>
+<strong>40</strong>
+<small>units to Retail West</small>
+</article>
+<article>
+<span>UNPLACED</span>
+<strong>1</strong>
+<small>missing verified coordinates</small>
+</article>
+</section>
+<section class="canvas" aria-label="Operational relationship canvas">
+<svg viewBox="0 0 1100 470" role="img" aria-labelledby="network-title network-desc">
+<title id="network-title">West supply network constraint ripple</title>
+<desc id="network-desc">Los Angeles plant feeds a blocked Las Vegas hub. The hub affects Retail West and Ecommerce West. Exact node and edge controls follow.</desc>
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+<path d="M0 0L10 3L0 6Z"/>
+</marker>
+</defs>
+<path class="edge upstream selected" data-edge-path="plant-hub" d="M190 235C300 235 330 235 445 235"/>
+<path class="edge downstream blocked" data-edge-path="hub-retail" d="M605 220C710 150 760 120 900 120"/>
+<path class="edge downstream" data-edge-path="hub-ecom" d="M605 250C730 330 770 350 900 350"/>
+<path class="edge secondary" data-edge-path="supplier-plant" d="M55 90C95 130 120 170 150 210"/>
+<path class="edge secondary" data-edge-path="port-plant" d="M55 380C100 340 120 300 150 255"/>
+<g class="packets" aria-hidden="true">
+<circle r="5">
+<animateMotion dur="1.8s" repeatCount="3" path="M190 235C300 235 330 235 445 235"/>
+</circle>
+<circle r="5">
+<animateMotion dur="2.2s" repeatCount="2" path="M605 250C730 330 770 350 900 350"/>
+</circle>
+</g>
+</svg>
+<div class="node-controls" role="group" aria-label="Network nodes; arrows traverse; U traces upstream; D traces downstream; Enter selects; Escape resets">
+<button class="node cause" style="--x:4%;--y:12%" data-node="supplier|Pacific Supplier|Upstream cause|60 / 80 units|cell:node:supplier|evidence:supplier">Supplier</button>
+<button class="node cause" style="--x:4%;--y:78%" data-node="port|Long Beach Port|Upstream cause|110 / 140 units|cell:node:port|evidence:port">Port</button>
+<button class="node cause" style="--x:14%;--y:48%" data-node="plant|Los Angeles Plant|Upstream cause|70 / 100 units|cell:node:plant|evidence:plant">LA Plant</button>
+<button class="node blocked selected" style="--x:43%;--y:48%" data-node="hub|Las Vegas Hub|Blocked constraint|120 / 100 units · 120%|cell:node:hub|evidence:hub">LV Hub <b>!</b>
+</button>
+<button class="node consequence" style="--x:84%;--y:21%" data-node="retail|Retail West|Downstream consequence|40 units at risk|cell:node:retail|evidence:retail">Retail West</button>
+<button class="node consequence" style="--x:84%;--y:72%" data-node="ecom|Ecommerce West|Downstream consequence|55 units delayed|cell:node:ecom|evidence:ecom">Ecom West</button>
+</div>
+<div class="capacity-lanes" aria-hidden="true">
+<i style="--x:19%;--fill:70%">
+</i>
+<i class="blocked" style="--x:50%;--fill:100%">
+</i>
+<i style="--x:89%;--fill:40%">
+</i>
+</div>
+</section>
+<section class="legend">
+<span>
+<i class="healthy">
+</i>Healthy node</span>
+<span>
+<i class="cause">
+</i>Upstream cause</span>
+<span>
+<i class="blocked">
+</i>Blocked · hold</span>
+<span>
+<i class="consequence">
+</i>Downstream consequence</span>
+<span>
+<i class="flow">
+</i>Typed flow arrow</span>
+</section>
+<section class="dock" aria-live="polite">
+<div>
+<span>SELECTED NODE</span>
+<strong data-label>Las Vegas Hub</strong>
+<small data-role>Blocked constraint · production</small>
+</div>
+<div>
+<span>CAPACITY / FLOW</span>
+<strong data-value>120 / 100 units · 120%</strong>
+<small>Warning threshold 90% · blocked above 100%</small>
+</div>
+<div>
+<span>STABLE NODE + EVIDENCE</span>
+<code data-ref>cell:node:hub</code>
+<small data-evidence>evidence:hub</small>
+</div>
+<button data-upstream>Trace upstream</button>
+<button data-downstream>Trace downstream</button>
+</section>
+<section class="constraint-queue">
+<header>
+<span>CONSTRAINT QUEUE</span>
+<strong>1 blocked · 2 upstream causes · 2 downstream consequences</strong>
+</header>
+<div>
+<article>
+<b>01 · BLOCKED</b>
+<strong>Las Vegas Hub over capacity by 20 units</strong>
+<small>Cause refs: LA Plant ← Supplier + Port</small>
+</article>
+<article>
+<b>02 · CONSEQUENCE</b>
+<strong>Retail West flow capped at 40 units</strong>
+<small>Downstream refs remain selectable</small>
+</article>
+<article>
+<b>03 · UNPLACED</b>
+<strong>Overflow staging area lacks verified coordinates</strong>
+<small>hapa://facility/overflow · evidence retained</small>
+</article>
+</div>
+</section>
+<nav class="twins" role="tablist">
+<button role="tab" data-face="narrative" aria-selected="true">Narrative</button>
+<button role="tab" data-face="table">Node / edge table</button>
+<button role="tab" data-face="json">JSON</button>
+<button role="tab" data-face="explain">Explain</button>
+</nav>
+<section class="twin">
+<div>
+<h3>Las Vegas Hub is the functional constraint.</h3>
+<p>Pacific Supplier, Long Beach Port, and LA Plant are upstream. Retail West and Ecommerce West are downstream. The hub is 20 units over capacity; 95 units of downstream demand are exposed. One facility stays explicitly unplaced.</p>
+</div>
+</section>
+<footer class="seal">
+<span>RESULT SEAL · THROUGHPUT UNITS · FACILITY × DAY · PRODUCTION</span>
+<code>sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee</code>
+<strong>7 primitives · 6 stable nodes · 5 typed edges · ordered twin · 0 writes</strong>
+</footer>
+</article>
+<section class="primitive-deck">
+<span>REUSABLE OPERATIONAL PRIMITIVES</span>
+<div>
+<article>
+<b>GANTT</b>
+<strong>When and what depends?</strong>
+</article>
+<article>
+<b>SANKEY</b>
+<strong>Where does supply flow?</strong>
+</article>
+<article>
+<b>NODE GRAPH</b>
+<strong>What causes what?</strong>
+</article>
+<article>
+<b>FACILITY MAP</b>
+<strong>Where is it?</strong>
+</article>
+<article>
+<b>SCATTER / BUBBLE</b>
+<strong>Which constraints cluster?</strong>
+</article>
+<article>
+<b>TREEMAP</b>
+<strong>Where is capacity held?</strong>
+</article>
+<article>
+<b>CAPACITY</b>
+<strong>What is constrained?</strong>
+</article>
+</div>
+</section>
+<details class="states">
+<summary>Operational states · loading / empty / partial / stale / offline / error / mixed truth / privacy suppressed</summary>
+<p>Unplaced records and blocked edges never disappear. Reduced motion removes packets while arrowheads, thickness, state icons, text, ordered list, and table preserve meaning.</p>
+</details>
+<p id="status" class="sr" role="status" aria-live="polite">Transit Board ready. Las Vegas Hub selected.</p>
+</main>
+<script src="/web/operations-transit-board.js">
+</script>
+<script>document.querySelector('.transit').onclick=null;</script>
+</body>
+</html>

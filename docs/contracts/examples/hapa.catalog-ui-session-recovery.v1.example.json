@@ -1,0 +1,11 @@
+{
+  "contract": "hapa.catalog-ui-session-recovery.v1",
+  "scope": "first_party_loopback_ui",
+  "states": ["connecting", "signed_in", "reconnecting", "signing_out", "signed_out", "error"],
+  "trigger": "typed_auth_stage_401",
+  "bootstrap_singleflight": true,
+  "max_request_replays": 1,
+  "explicit_sign_out_requires_explicit_reconnect": true,
+  "retries_ambiguous_failures": false,
+  "external_writes": 0
+}

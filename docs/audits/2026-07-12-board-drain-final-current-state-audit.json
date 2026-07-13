@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "status": "verified_local_completion",
+  "contract_id": "hapa.catalog.board-drain-final-current-state-audit.v1",
+  "observed_at": "2026-07-13T01:39:49Z",
+  "project_id": "hapa-app-hapa-catalog-node",
+  "board": {
+    "tasks": 712,
+    "done": 712,
+    "backlog": 0,
+    "ready": 0,
+    "in_progress": 0,
+    "review": 0,
+    "blocked": 0,
+    "dependency_edges": 656,
+    "dependency_issues": 0
+  },
+  "surface_census": {
+    "api_routes": 488,
+    "cli_commands": 283,
+    "ui_views": 22,
+    "storefront_universes": 11,
+    "manifest_contracts": 24,
+    "contract_artifacts": 86,
+    "narrative_documents": 233
+  },
+  "verification": {
+    "node_tests": { "passed": 661, "failed": 0 },
+    "browser_e2e": "pass",
+    "runtime_surface_certification": "pass",
+    "board_drain": "pass",
+    "pages": "pass",
+    "documentation": "pass_after_canonical_regeneration",
+    "repository_readiness": "pass",
+    "git_diff_check": "pass",
+    "security_vulnerabilities": 0
+  },
+  "fingerprints": {
+    "generated_surfaces_verification": "npm run docs:check",
+    "prior_closure_receipt_sha256": "534f6da183aaed112a5fe1818836f7f9ed682a5ab4afbbdc5959e20dc48c6427"
+  },
+  "effects": {
+    "external_writes": 0,
+    "source_mutation": false,
+    "git_stage_operations": 0,
+    "git_commits": 0,
+    "git_pushes": 0
+  },
+  "publication_boundary": "Maintainer review, staging, commit, push, and remote CI remain separate explicit actions outside this Board Drain objective."
+}

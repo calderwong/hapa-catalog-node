@@ -1,0 +1,257 @@
+{
+  "contract_id": "hapa.certified-metric-library.v1",
+  "common": {
+    "version": "1.0.0",
+    "certifier_ref": "hapa://agent/metric-council",
+    "certified_at": "2026-07-10T16:00:00.000Z",
+    "source_ref": "hapa://fixture/hcat-609-certified-metrics",
+    "created_at": "2026-07-10T15:00:00.000Z",
+    "updated_at": "2026-07-10T16:00:00.000Z",
+    "null_behavior": { "input_null": "reject", "empty_set": "null" },
+    "sensitivity": { "class": "internal", "reason": "Certified operating metrics are internal decision-support data." },
+    "truth": { "class": "fixture_proof", "completeness": "complete", "confidence": 1 },
+    "freshness": { "status": "fresh", "as_of": "2026-07-10T16:00:00.000Z", "policy_seconds": 86400 }
+  },
+  "entries": [
+    {
+      "formula_key": "net_revenue", "formula_example": "sum([100,50]) - sum([10,0]) = 140",
+      "metric": {
+        "id": "net-revenue", "name": "Net revenue", "description": "Recognized revenue less acknowledged refunds.", "question_aliases": ["How much revenue did we retain?"], "domain": "revenue_margin",
+        "expression": "sum(revenue) - sum(refunds)", "aggregation": "sum", "numerator": { "expression": "sum(revenue) - sum(refunds)", "semantic_role": "net_value" }, "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+        "additivity": { "classification": "additive", "across_dimensions": ["product", "channel", "time"], "across_time": true, "reason": "Currency facts sum across the declared recognition dimensions." }, "entity_grain": "commerce_order_line", "time_grain": "day",
+        "null_behavior": { "input_null": "reject", "empty_set": "zero" }, "zero_behavior": { "meaning": "Recognized revenue and refunds net to zero.", "denominator_zero": "unsupported" }, "unit": { "code": "USD", "kind": "currency" }, "format": { "style": "currency", "decimals": 2, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Order lines retain product identity." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Order lines retain channel identity." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "incompatible", "reason": "Revenue recognition is not allocated to fulfillment location." }],
+        "owner": { "identity_ref": "hapa://agent/commerce-steward", "team": "finance" }, "usage_lineage": ["hapa://analytics/query/revenue-margin"]
+      },
+      "test_vectors": [{ "name": "recognized revenue", "input": { "revenue": [100, 50], "refunds": [10, 0] }, "expected": 140 }, { "name": "zero activity", "input": { "revenue": [], "refunds": [] }, "expected": 0 }]
+    },
+    {
+      "formula_key": "gross_margin", "formula_example": "sum([100,50]) - sum([60,20]) = 70",
+      "metric": {
+        "id": "gross-margin", "name": "Gross margin", "description": "Net revenue less recognized cost of goods sold.", "question_aliases": ["How much gross profit did we create?"], "domain": "revenue_margin",
+        "expression": "sum(net_revenue) - sum(cogs)", "aggregation": "sum", "numerator": { "expression": "sum(net_revenue) - sum(cogs)", "semantic_role": "gross_profit" }, "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+        "additivity": { "classification": "additive", "across_dimensions": ["product", "channel", "time"], "across_time": true, "reason": "Recognized net revenue and COGS share allocation." }, "entity_grain": "commerce_order_line", "time_grain": "day",
+        "null_behavior": { "input_null": "reject", "empty_set": "zero" }, "zero_behavior": { "meaning": "Net revenue exactly equals COGS.", "denominator_zero": "unsupported" }, "unit": { "code": "USD", "kind": "currency" }, "format": { "style": "currency", "decimals": 2, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Revenue and COGS share product allocation." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Revenue and COGS share channel allocation." }, { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "requires_filter", "reason": "Cohort requires an authorized customer join." }],
+        "owner": { "identity_ref": "hapa://agent/margin-governor", "team": "finance" }, "usage_lineage": ["hapa://analytics/query/revenue-margin"]
+      },
+      "test_vectors": [{ "name": "positive margin", "input": { "net_revenue": [100, 50], "cogs": [60, 20] }, "expected": 70 }, { "name": "break even", "input": { "net_revenue": [50], "cogs": [50] }, "expected": 0 }]
+    },
+    {
+      "formula_key": "conversion_rate", "formula_example": "25 orders / 100 sessions = 0.25",
+      "metric": {
+        "id": "session-conversion-rate", "name": "Session conversion rate", "description": "Acknowledged orders divided by eligible storefront sessions.", "question_aliases": ["What share of sessions convert?"], "domain": "funnel_customer_marketing",
+        "expression": "count_distinct(order_id) / count_distinct(eligible_session_id)", "aggregation": "ratio", "numerator": { "expression": "count_distinct(order_id)", "semantic_role": "orders" }, "denominator": { "expression": "count_distinct(eligible_session_id)", "semantic_role": "eligible_sessions" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["channel", "geography"], "across_time": false, "reason": "Conversion must be recomputed from distinct operands." }, "entity_grain": "storefront_session", "time_grain": "day",
+        "zero_behavior": { "meaning": "Eligible sessions occurred with no acknowledged orders.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Sessions and orders share channel attribution." }, { "dimension_ref": "hapa://analytics/dimension/geography", "status": "compatible", "reason": "Eligible session geography is retained." }, { "dimension_ref": "hapa://analytics/dimension/product", "status": "incompatible", "reason": "A session can span products before conversion." }],
+        "owner": { "identity_ref": "hapa://agent/growth-analyst", "team": "growth" }, "usage_lineage": ["hapa://analytics/query/funnel"]
+      },
+      "test_vectors": [{ "name": "quarter converts", "input": { "orders": 25, "sessions": 100 }, "expected": 0.25 }, { "name": "no eligible sessions", "input": { "orders": 0, "sessions": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "repeat_customer_rate", "formula_example": "2 repeat customers / 8 customers = 0.25",
+      "metric": {
+        "id": "repeat-customer-rate", "name": "Repeat customer rate", "description": "Customers with a prior acknowledged order divided by eligible customers.", "question_aliases": ["How many customers return?"], "domain": "funnel_customer_marketing",
+        "expression": "count_distinct(repeat_customer_id) / count_distinct(customer_id)", "aggregation": "ratio", "numerator": { "expression": "count_distinct(repeat_customer_id)", "semantic_role": "repeat_customers" }, "denominator": { "expression": "count_distinct(customer_id)", "semantic_role": "eligible_customers" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["customer_cohort", "channel"], "across_time": false, "reason": "Distinct customer ratios require operand recomputation." }, "entity_grain": "customer_period", "time_grain": "month",
+        "zero_behavior": { "meaning": "Eligible customers exist but none returned.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "compatible", "reason": "Cohort is defined on the customer-period grain." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "requires_filter", "reason": "A customer may span channels; attribution policy is required." }, { "dimension_ref": "hapa://analytics/dimension/product", "status": "incompatible", "reason": "Customer return is not product-additive." }],
+        "owner": { "identity_ref": "hapa://agent/customer-steward", "team": "customer" }, "sensitivity": { "class": "restricted", "reason": "Customer behavior requires cohort privacy controls." }, "usage_lineage": ["hapa://analytics/query/customer-health"]
+      },
+      "test_vectors": [{ "name": "repeat customers", "input": { "repeat_customers": 2, "customers": 8 }, "expected": 0.25 }, { "name": "empty cohort", "input": { "repeat_customers": 0, "customers": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "marketing_roas", "formula_example": "500 attributed revenue / 100 spend = 5",
+      "metric": {
+        "id": "marketing-roas", "name": "Marketing return on ad spend", "description": "Attributed net revenue divided by governed marketing spend.", "question_aliases": ["What return did marketing spend create?"], "domain": "funnel_customer_marketing",
+        "expression": "sum(attributed_net_revenue) / sum(marketing_spend)", "aggregation": "ratio", "numerator": { "expression": "sum(attributed_net_revenue)", "semantic_role": "attributed_revenue" }, "denominator": { "expression": "sum(marketing_spend)", "semantic_role": "spend" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["channel", "campaign"], "across_time": false, "reason": "ROAS must be recomputed from additive operands." }, "entity_grain": "marketing_campaign_period", "time_grain": "week",
+        "zero_behavior": { "meaning": "Spend occurred without attributed revenue.", "denominator_zero": "null" }, "unit": { "code": "ratio", "kind": "ratio" }, "format": { "style": "decimal", "decimals": 2, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Spend and attribution share channel." }, { "dimension_ref": "hapa://analytics/dimension/product", "status": "requires_filter", "reason": "Product allocation requires a campaign attribution rule." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "incompatible", "reason": "Marketing facts do not carry fulfillment location." }],
+        "owner": { "identity_ref": "hapa://agent/marketing-governor", "team": "marketing" }, "usage_lineage": ["hapa://analytics/query/marketing-efficiency"]
+      },
+      "test_vectors": [{ "name": "five times return", "input": { "attributed_revenue": 500, "spend": 100 }, "expected": 5 }, { "name": "no spend", "input": { "attributed_revenue": 0, "spend": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "customer_acquisition_cost", "formula_example": "100 spend / 4 new customers = 25",
+      "metric": {
+        "id": "customer-acquisition-cost", "name": "Customer acquisition cost", "description": "Governed acquisition spend divided by newly acquired customers.", "question_aliases": ["What does a new customer cost?"], "domain": "funnel_customer_marketing",
+        "expression": "sum(acquisition_spend) / count_distinct(new_customer_id)", "aggregation": "ratio", "numerator": { "expression": "sum(acquisition_spend)", "semantic_role": "acquisition_spend" }, "denominator": { "expression": "count_distinct(new_customer_id)", "semantic_role": "new_customers" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["channel", "customer_cohort"], "across_time": false, "reason": "CAC must be recomputed from spend and distinct customers." }, "entity_grain": "acquisition_cohort_period", "time_grain": "month",
+        "zero_behavior": { "meaning": "No acquisition spend for the cohort.", "denominator_zero": "null" }, "unit": { "code": "USD/customer", "kind": "currency" }, "format": { "style": "currency", "decimals": 2, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Spend and acquisition are attributed by channel." }, { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "compatible", "reason": "Acquisition cohort is the metric grain." }, { "dimension_ref": "hapa://analytics/dimension/product", "status": "incompatible", "reason": "New-customer identity is not product additive." }],
+        "owner": { "identity_ref": "hapa://agent/growth-analyst", "team": "growth" }, "sensitivity": { "class": "restricted", "reason": "Customer acquisition requires cohort privacy controls." }, "usage_lineage": ["hapa://analytics/query/marketing-efficiency"]
+      },
+      "test_vectors": [{ "name": "four customers", "input": { "spend": 100, "new_customers": 4 }, "expected": 25 }, { "name": "no customers", "input": { "spend": 100, "new_customers": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "available_units", "formula_example": "last([10@10:00,7@11:00]).available = 7",
+      "metric": {
+        "id": "available-units", "name": "Available units", "description": "Latest sellable units after reservations at an as-of instant.", "question_aliases": ["What can we sell now?"], "domain": "inventory_purchasing_logistics",
+        "expression": "last_value(inventory_snapshot.available)", "aggregation": "last_value", "numerator": { "expression": "last_value(inventory_snapshot.available)", "semantic_role": "latest_balance" }, "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+        "additivity": { "classification": "semi_additive", "across_dimensions": ["product", "location"], "across_time": false, "reason": "Balances add across locations but never across observation time." }, "entity_grain": "inventory_snapshot", "time_grain": "instant",
+        "zero_behavior": { "meaning": "Authoritative zero sellable units.", "denominator_zero": "unsupported" }, "unit": { "code": "units", "kind": "count" }, "format": { "style": "integer", "decimals": 0, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Product is part of snapshot grain." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Location is part of snapshot grain." }, { "dimension_ref": "hapa://analytics/dimension/time", "status": "requires_filter", "reason": "Exactly one as-of instant must be selected." }],
+        "owner": { "identity_ref": "hapa://agent/inventory-governor", "team": "supply" }, "sensitivity": { "class": "restricted", "reason": "Exact stock exposes operating capacity." }, "usage_lineage": ["hapa://analytics/query/inventory-health"]
+      },
+      "test_vectors": [{ "name": "latest snapshot", "input": { "snapshots": [{ "observed_at": "2026-07-10T10:00:00Z", "available": 10 }, { "observed_at": "2026-07-10T11:00:00Z", "available": 7 }] }, "expected": 7 }, { "name": "no snapshot", "input": { "snapshots": [] }, "expected": null }]
+    },
+    {
+      "formula_key": "inventory_turns", "formula_example": "600 COGS / 200 average inventory cost = 3",
+      "metric": {
+        "id": "inventory-turns", "name": "Inventory turns", "description": "Recognized COGS divided by average inventory cost.", "question_aliases": ["How quickly does inventory turn?"], "domain": "inventory_purchasing_logistics",
+        "expression": "sum(cogs) / average(inventory_cost)", "aggregation": "ratio", "numerator": { "expression": "sum(cogs)", "semantic_role": "recognized_cogs" }, "denominator": { "expression": "average(inventory_cost)", "semantic_role": "average_inventory_cost" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "location"], "across_time": false, "reason": "Turns require recomputation from flow and average balance." }, "entity_grain": "product_location_period", "time_grain": "month",
+        "zero_behavior": { "meaning": "No recognized COGS when inventory cost exists.", "denominator_zero": "null" }, "unit": { "code": "turns", "kind": "ratio" }, "format": { "style": "decimal", "decimals": 2, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Both operands share product." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Both operands share location." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "incompatible", "reason": "Inventory cost is not natively allocated by sales channel." }],
+        "owner": { "identity_ref": "hapa://agent/inventory-governor", "team": "supply" }, "usage_lineage": ["hapa://analytics/query/inventory-health"]
+      },
+      "test_vectors": [{ "name": "three turns", "input": { "cogs": 600, "average_inventory_cost": 200 }, "expected": 3 }, { "name": "zero inventory", "input": { "cogs": 0, "average_inventory_cost": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "purchase_order_fill_rate", "formula_example": "90 received / 100 ordered = 0.9",
+      "metric": {
+        "id": "purchase-order-fill-rate", "name": "Purchase-order fill rate", "description": "Accepted received units divided by acknowledged ordered units.", "question_aliases": ["Are suppliers filling our orders?"], "domain": "inventory_purchasing_logistics",
+        "expression": "sum(received_units) / sum(ordered_units)", "aggregation": "ratio", "numerator": { "expression": "sum(received_units)", "semantic_role": "received_units" }, "denominator": { "expression": "sum(ordered_units)", "semantic_role": "ordered_units" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["supplier", "product"], "across_time": false, "reason": "Fill rate must be recomputed from additive unit operands." }, "entity_grain": "purchase_order_line", "time_grain": "week",
+        "zero_behavior": { "meaning": "Ordered units exist with no accepted receipts.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/supplier", "status": "compatible", "reason": "Purchase-order lines retain supplier." }, { "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Purchase-order lines retain product." }, { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "incompatible", "reason": "Supplier receipts have no customer identity." }],
+        "owner": { "identity_ref": "hapa://agent/purchasing-steward", "team": "purchasing" }, "usage_lineage": ["hapa://analytics/query/purchasing-health"]
+      },
+      "test_vectors": [{ "name": "ninety percent", "input": { "received_units": 90, "ordered_units": 100 }, "expected": 0.9 }, { "name": "no orders", "input": { "received_units": 0, "ordered_units": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "on_time_delivery_rate", "formula_example": "8 on-time deliveries / 10 deliveries = 0.8",
+      "metric": {
+        "id": "on-time-delivery-rate", "name": "On-time delivery rate", "description": "Delivered shipments meeting promise divided by delivered shipments.", "question_aliases": ["Are shipments arriving on time?"], "domain": "inventory_purchasing_logistics",
+        "expression": "count(on_time_delivery) / count(delivery)", "aggregation": "ratio", "numerator": { "expression": "count(on_time_delivery)", "semantic_role": "on_time_deliveries" }, "denominator": { "expression": "count(delivery)", "semantic_role": "deliveries" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["geography", "location"], "across_time": false, "reason": "Delivery rate requires count recomputation." }, "entity_grain": "shipment_delivery", "time_grain": "week",
+        "zero_behavior": { "meaning": "Deliveries occurred and none met promise.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/geography", "status": "compatible", "reason": "Delivery destination retains geography." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Shipment origin retains location." }, { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "requires_filter", "reason": "Cohort use requires privacy-safe order linkage." }],
+        "owner": { "identity_ref": "hapa://agent/logistics-steward", "team": "logistics" }, "usage_lineage": ["hapa://analytics/query/logistics-health"]
+      },
+      "test_vectors": [{ "name": "eighty percent", "input": { "on_time_deliveries": 8, "deliveries": 10 }, "expected": 0.8 }, { "name": "no deliveries", "input": { "on_time_deliveries": 0, "deliveries": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "manufacturing_yield", "formula_example": "95 good units / 100 total units = 0.95",
+      "metric": {
+        "id": "manufacturing-yield", "name": "Manufacturing yield", "description": "Accepted good units divided by completed production units.", "question_aliases": ["What share of production passes?"], "domain": "manufacturing",
+        "expression": "sum(good_units) / sum(total_units)", "aggregation": "ratio", "numerator": { "expression": "sum(good_units)", "semantic_role": "good_units" }, "denominator": { "expression": "sum(total_units)", "semantic_role": "completed_units" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "location"], "across_time": false, "reason": "Yield must be recomputed from unit operands." }, "entity_grain": "production_order", "time_grain": "day",
+        "zero_behavior": { "meaning": "Production completed with no accepted good units.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Production order retains product." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Production order retains manufacturing location." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "incompatible", "reason": "Manufacturing output precedes channel allocation." }],
+        "owner": { "identity_ref": "hapa://agent/manufacturing-governor", "team": "manufacturing" }, "usage_lineage": ["hapa://analytics/query/manufacturing-health"]
+      },
+      "test_vectors": [{ "name": "ninety-five percent", "input": { "good_units": 95, "total_units": 100 }, "expected": 0.95 }, { "name": "no production", "input": { "good_units": 0, "total_units": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "schedule_attainment", "formula_example": "9 on-time orders / 10 planned orders = 0.9",
+      "metric": {
+        "id": "production-schedule-attainment", "name": "Production schedule attainment", "description": "Production orders completed on schedule divided by planned orders due.", "question_aliases": ["Are we meeting the production plan?"], "domain": "manufacturing",
+        "expression": "count(completed_on_time) / count(planned_due)", "aggregation": "ratio", "numerator": { "expression": "count(completed_on_time)", "semantic_role": "completed_on_time" }, "denominator": { "expression": "count(planned_due)", "semantic_role": "planned_orders" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "location"], "across_time": false, "reason": "Attainment must be recomputed from order counts." }, "entity_grain": "production_order", "time_grain": "week",
+        "zero_behavior": { "meaning": "Planned orders were due and none completed on schedule.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Plan and completion share product." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Plan and completion share location." }, { "dimension_ref": "hapa://analytics/dimension/supplier", "status": "requires_filter", "reason": "Supplier attribution requires an outsourced-work-order filter." }],
+        "owner": { "identity_ref": "hapa://agent/production-planner", "team": "manufacturing" }, "usage_lineage": ["hapa://analytics/query/manufacturing-health"]
+      },
+      "test_vectors": [{ "name": "ninety percent", "input": { "completed_on_time": 9, "planned_orders": 10 }, "expected": 0.9 }, { "name": "no planned work", "input": { "completed_on_time": 0, "planned_orders": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "reseller_contribution_margin", "formula_example": "200 - 100 - 20 - 10 = 70",
+      "metric": {
+        "id": "reseller-contribution-margin", "name": "Reseller contribution margin", "description": "Resale revenue less acquisition, marketplace, and fulfillment cost.", "question_aliases": ["What value did this resale contribute?"], "domain": "reseller_economics",
+        "expression": "resale_revenue - acquisition_cost - marketplace_fees - fulfillment_cost", "aggregation": "sum", "numerator": { "expression": "resale_revenue - acquisition_cost - marketplace_fees - fulfillment_cost", "semantic_role": "contribution" }, "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+        "additivity": { "classification": "additive", "across_dimensions": ["product", "channel", "party"], "across_time": true, "reason": "Captured currency components sum over resale lines." }, "entity_grain": "reseller_order_line", "time_grain": "day",
+        "zero_behavior": { "meaning": "Resale revenue exactly covers captured costs.", "denominator_zero": "unsupported" }, "unit": { "code": "USD", "kind": "currency" }, "format": { "style": "currency", "decimals": 2, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Resale line retains product." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Resale line retains marketplace channel." }, { "dimension_ref": "hapa://analytics/dimension/party", "status": "compatible", "reason": "Resale line retains seller party." }],
+        "owner": { "identity_ref": "hapa://agent/reseller-governor", "team": "reseller" }, "usage_lineage": ["hapa://analytics/query/reseller-economics"]
+      },
+      "test_vectors": [{ "name": "positive contribution", "input": { "resale_revenue": 200, "acquisition_cost": 100, "marketplace_fees": 20, "fulfillment_cost": 10 }, "expected": 70 }, { "name": "zero line", "input": { "resale_revenue": 0, "acquisition_cost": 0, "marketplace_fees": 0, "fulfillment_cost": 0 }, "expected": 0 }]
+    },
+    {
+      "formula_key": "reseller_sell_through", "formula_example": "60 sold / (40 opening + 80 received) = 0.5",
+      "metric": {
+        "id": "reseller-sell-through", "name": "Reseller sell-through", "description": "Units sold divided by opening plus received resale inventory.", "question_aliases": ["How much resale inventory sold?"], "domain": "reseller_economics",
+        "expression": "sum(sold_units) / (opening_units + sum(received_units))", "aggregation": "ratio", "numerator": { "expression": "sum(sold_units)", "semantic_role": "sold_units" }, "denominator": { "expression": "opening_units + sum(received_units)", "semantic_role": "available_to_sell" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "channel"], "across_time": false, "reason": "Sell-through must be recomputed from flow and opening balance." }, "entity_grain": "reseller_product_period", "time_grain": "month",
+        "zero_behavior": { "meaning": "Resale inventory was available but none sold.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Both operands share product." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Both operands share reseller channel." }, { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "incompatible", "reason": "Opening inventory has no customer cohort." }],
+        "owner": { "identity_ref": "hapa://agent/reseller-governor", "team": "reseller" }, "usage_lineage": ["hapa://analytics/query/reseller-economics"]
+      },
+      "test_vectors": [{ "name": "half sold", "input": { "sold_units": 60, "opening_units": 40, "received_units": 80 }, "expected": 0.5 }, { "name": "no inventory", "input": { "sold_units": 0, "opening_units": 0, "received_units": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "catalog_completeness", "formula_example": "90 complete fields / 100 eligible fields = 0.9",
+      "metric": {
+        "id": "catalog-completeness", "name": "Catalog completeness", "description": "Complete governed required fields divided by eligible required fields.", "question_aliases": ["How complete is the catalog?"], "domain": "catalog_quality",
+        "expression": "sum(complete_required_fields) / sum(eligible_required_fields)", "aggregation": "ratio", "numerator": { "expression": "sum(complete_required_fields)", "semantic_role": "complete_fields" }, "denominator": { "expression": "sum(eligible_required_fields)", "semantic_role": "eligible_fields" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "supplier"], "across_time": false, "reason": "Completeness must be recomputed from field counts." }, "entity_grain": "catalog_product_snapshot", "time_grain": "day",
+        "zero_behavior": { "meaning": "Eligible fields exist and none are complete.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Completeness is computed per product snapshot." }, { "dimension_ref": "hapa://analytics/dimension/supplier", "status": "compatible", "reason": "Source supplier is retained for governed fields." }, { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "incompatible", "reason": "Catalog fields have no customer cohort." }],
+        "owner": { "identity_ref": "hapa://agent/catalog-steward", "team": "catalog" }, "usage_lineage": ["hapa://analytics/query/catalog-quality"]
+      },
+      "test_vectors": [{ "name": "ninety percent", "input": { "complete_required_fields": 90, "eligible_required_fields": 100 }, "expected": 0.9 }, { "name": "not applicable", "input": { "complete_required_fields": 0, "eligible_required_fields": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "media_readiness_rate", "formula_example": "8 ready media / 10 required media = 0.8",
+      "metric": {
+        "id": "media-readiness-rate", "name": "Media readiness rate", "description": "Buyer-ready media units divided by governed required media units.", "question_aliases": ["Are product media ready?"], "domain": "catalog_quality",
+        "expression": "sum(ready_media) / sum(required_media)", "aggregation": "ratio", "numerator": { "expression": "sum(ready_media)", "semantic_role": "ready_media" }, "denominator": { "expression": "sum(required_media)", "semantic_role": "required_media" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "channel"], "across_time": false, "reason": "Readiness must be recomputed from media counts." }, "entity_grain": "catalog_media_snapshot", "time_grain": "day",
+        "zero_behavior": { "meaning": "Required media exist and none are buyer-ready.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Media units retain product." }, { "dimension_ref": "hapa://analytics/dimension/channel", "status": "requires_filter", "reason": "Channel-specific readiness requires a publication target." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "incompatible", "reason": "Digital media readiness has no physical location." }],
+        "owner": { "identity_ref": "hapa://agent/media-steward", "team": "catalog" }, "usage_lineage": ["hapa://analytics/query/catalog-quality"]
+      },
+      "test_vectors": [{ "name": "eighty percent", "input": { "ready_media": 8, "required_media": 10 }, "expected": 0.8 }, { "name": "no requirement", "input": { "ready_media": 0, "required_media": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "forecast_accuracy_wape", "formula_example": "1 - (|100-90|+|50-60|)/(100+50) = 0.8666667",
+      "metric": {
+        "id": "forecast-accuracy-wape", "name": "Forecast accuracy (WAPE)", "description": "One minus weighted absolute percentage error over actual units.", "question_aliases": ["How accurate is the forecast?"], "domain": "forecasts",
+        "expression": "1 - sum(abs(actual - forecast)) / sum(abs(actual))", "aggregation": "weighted_average", "numerator": { "expression": "sum(abs(actual - forecast))", "semantic_role": "absolute_error" }, "denominator": { "expression": "sum(abs(actual))", "semantic_role": "actual_scale" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "location", "scenario"], "across_time": false, "reason": "Accuracy must be recomputed from weighted errors." }, "entity_grain": "forecast_actual_pair", "time_grain": "week",
+        "zero_behavior": { "meaning": "Forecast error equals actual scale.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Forecast and actual share product." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Forecast and actual share location." }, { "dimension_ref": "hapa://analytics/dimension/scenario", "status": "requires_filter", "reason": "Exactly one forecast scenario must be selected." }],
+        "owner": { "identity_ref": "hapa://agent/forecast-friend", "team": "planning" }, "usage_lineage": ["hapa://analytics/query/forecast-quality"]
+      },
+      "test_vectors": [{ "name": "weighted accuracy", "input": { "rows": [{ "actual": 100, "forecast": 90 }, { "actual": 50, "forecast": 60 }] }, "expected": 0.8666666666666667, "tolerance": 1e-12 }, { "name": "zero actual scale", "input": { "rows": [{ "actual": 0, "forecast": 0 }] }, "expected": null }]
+    },
+    {
+      "formula_key": "forecast_bias", "formula_example": "((90-100)+(60-50))/(100+50) = 0",
+      "metric": {
+        "id": "forecast-bias", "name": "Forecast bias", "description": "Signed forecast error divided by actual units.", "question_aliases": ["Is the forecast consistently high or low?"], "domain": "forecasts",
+        "expression": "sum(forecast - actual) / sum(actual)", "aggregation": "weighted_average", "numerator": { "expression": "sum(forecast - actual)", "semantic_role": "signed_error" }, "denominator": { "expression": "sum(actual)", "semantic_role": "actual_units" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["product", "location", "scenario"], "across_time": false, "reason": "Bias must be recomputed from signed errors and actual scale." }, "entity_grain": "forecast_actual_pair", "time_grain": "week",
+        "zero_behavior": { "meaning": "Positive and negative signed errors net to zero.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "signed_percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Forecast and actual share product." }, { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Forecast and actual share location." }, { "dimension_ref": "hapa://analytics/dimension/scenario", "status": "requires_filter", "reason": "Exactly one forecast scenario must be selected." }],
+        "owner": { "identity_ref": "hapa://agent/forecast-friend", "team": "planning" }, "usage_lineage": ["hapa://analytics/query/forecast-quality"]
+      },
+      "test_vectors": [{ "name": "balanced bias", "input": { "rows": [{ "actual": 100, "forecast": 90 }, { "actual": 50, "forecast": 60 }] }, "expected": 0 }, { "name": "twenty percent high", "input": { "rows": [{ "actual": 100, "forecast": 120 }] }, "expected": 0.2 }]
+    },
+    {
+      "formula_key": "agent_action_success_rate", "formula_example": "8 successful actions / 10 acknowledged actions = 0.8",
+      "metric": {
+        "id": "agent-action-success-rate", "name": "Agent action success rate", "description": "Successful governed action outcomes divided by acknowledged action runs.", "question_aliases": ["How reliably does the agent complete actions?"], "domain": "agent_performance",
+        "expression": "count(successful_action) / count(acknowledged_action)", "aggregation": "ratio", "numerator": { "expression": "count(successful_action)", "semantic_role": "successful_actions" }, "denominator": { "expression": "count(acknowledged_action)", "semantic_role": "acknowledged_actions" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["agent", "sphere"], "across_time": false, "reason": "Success rate must be recomputed from action counts." }, "entity_grain": "agent_action", "time_grain": "week",
+        "zero_behavior": { "meaning": "Acknowledged actions exist and none succeeded.", "denominator_zero": "null" }, "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/agent", "status": "compatible", "reason": "Action fact retains accountable agent." }, { "dimension_ref": "hapa://analytics/dimension/sphere", "status": "compatible", "reason": "Action fact retains management sphere." }, { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "incompatible", "reason": "Action success is evaluated independently of customer identity." }],
+        "owner": { "identity_ref": "hapa://agent/agent-operations-steward", "team": "agent_operations" }, "usage_lineage": ["hapa://analytics/query/agent-performance"]
+      },
+      "test_vectors": [{ "name": "eighty percent", "input": { "successful_actions": 8, "acknowledged_actions": 10 }, "expected": 0.8 }, { "name": "no actions", "input": { "successful_actions": 0, "acknowledged_actions": 0 }, "expected": null }]
+    },
+    {
+      "formula_key": "agent_realized_roi", "formula_example": "(150 realized - 50 cost) / 50 cost = 2",
+      "metric": {
+        "id": "agent-realized-roi", "name": "Agent realized ROI", "description": "Realized attributable value net of governed agent cost divided by cost.", "question_aliases": ["Did the agent create value after cost?"], "domain": "agent_performance",
+        "expression": "(sum(realized_value) - sum(agent_cost)) / sum(agent_cost)", "aggregation": "ratio", "numerator": { "expression": "sum(realized_value) - sum(agent_cost)", "semantic_role": "net_realized_value" }, "denominator": { "expression": "sum(agent_cost)", "semantic_role": "governed_agent_cost" },
+        "additivity": { "classification": "non_additive", "across_dimensions": ["agent", "sphere"], "across_time": false, "reason": "ROI must be recomputed from realized value and cost." }, "entity_grain": "agent_outcome", "time_grain": "month",
+        "zero_behavior": { "meaning": "Realized value exactly equals governed cost.", "denominator_zero": "null" }, "unit": { "code": "ratio", "kind": "ratio" }, "format": { "style": "signed_decimal", "decimals": 2, "scale": 1 },
+        "dimensions": [{ "dimension_ref": "hapa://analytics/dimension/agent", "status": "compatible", "reason": "Outcome and cost retain accountable agent." }, { "dimension_ref": "hapa://analytics/dimension/sphere", "status": "compatible", "reason": "Outcome and cost retain management sphere." }, { "dimension_ref": "hapa://analytics/dimension/truth-class", "status": "requires_filter", "reason": "ROI comparison must not mix fixture, forecast, and realized truth." }],
+        "owner": { "identity_ref": "hapa://agent/agent-operations-steward", "team": "agent_operations" }, "sensitivity": { "class": "restricted", "reason": "Agent economics can expose operating strategy and spend." }, "usage_lineage": ["hapa://analytics/query/agent-performance"]
+      },
+      "test_vectors": [{ "name": "two times ROI", "input": { "realized_value": 150, "cost": 50 }, "expected": 2 }, { "name": "no governed cost", "input": { "realized_value": 0, "cost": 0 }, "expected": null }]
+    }
+  ]
+}

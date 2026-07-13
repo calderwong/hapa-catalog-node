@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { startServer } from '../src/server.mjs';
 import { readRecordsFromFile } from '../src/catalog-core.mjs';
 
-async function makeServer() {
+async function makeServer(overrides = {}) {
   const temp = mkdtempSync(join(tmpdir(), 'hapa-catalog-api-'));
   const boardLogPath = join(temp, 'events.ndjson');
   writeFileSync(boardLogPath, [
@@ -47,13 +47,19 @@ async function makeServer() {
     dataDir: temp,
     artifactDir: join(temp, 'artifacts'),
     token: 'test-token',
+    authCredentials: [
+      { token: 'test-token', identityId: 'local_operator' },
+      { token: 'supplier-token', identityId: 'supplier_demo' }
+    ],
     port: 0,
-    boardLogPath
+    boardLogPath,
+    enableLegacyDrain: true,
+    ...overrides
   });
 }
 
-function auth() {
-  return { Authorization: 'Bearer test-token' };
+function auth(token = 'test-token') {
+  return { Authorization: `Bearer ${token}` };
 }
 
 function marketHtmlFixture() {
@@ -103,14 +109,552 @@ test('serves Hapa health and token-gated API surfaces', async () => {
     assert.equal(capabilities.endpoints.demo_catalog_import, '/v1/fixtures/demo-catalog-100/import');
     assert.ok(capabilities.supported_operations.includes('fixture.demo_catalog.read'));
     assert.ok(capabilities.supported_operations.includes('fixture.demo_catalog.import'));
-    assert.ok(capabilities.supported_operations.includes('next_cycle.review_alpha.run'));
-    assert.ok(capabilities.supported_operations.includes('next_cycle.review_next.run'));
-    assert.ok(capabilities.supported_operations.includes('next_cycle.review_operating.run'));
-    assert.ok(capabilities.supported_operations.includes('next_cycle.parity_docs_ui.run'));
+    assert.ok(capabilities.supported_operations.includes('truth.readiness.read'));
+    assert.equal(capabilities.supported_operations.some(operation => operation.startsWith('next_cycle.') && operation.endsWith('.run')), false);
+    assert.equal(capabilities.evidence_policy.evidence.scaffold.excluded_from_readiness, true);
 
     const board = await fetch(`${handle.url}/v1/kanban-board`, { headers: auth() }).then(res => res.json());
     assert.equal(board.ok, true);
     assert.equal(board.board.summary.done, 1);
+
+    const analyticsContext = await fetch(`${handle.url}/v1/analytics/context?role=distributor&sku=HCARD-001&currency=USD`, { headers: auth() }).then(res => res.json());
+    assert.equal(analyticsContext.contract_id, 'hapa.analytics-context.v1');
+    assert.equal(analyticsContext.context.role, 'distributor');
+    assert.equal(analyticsContext.context.sku, 'HCARD-001');
+    assert.deepEqual(analyticsContext.effects, { permission: 'none', truth: 'none', authority: 'none' });
+    const metricCodex = await fetch(`${handle.url}/v1/analytics/metrics?q=revenue`, { headers: auth() }).then(res => res.json());
+    assert.equal(metricCodex.contract_id, 'hapa.metric-codex-read-model.v1');
+    assert.equal(metricCodex.selected.name, 'Net revenue');
+    assert.ok(metricCodex.compatibility.dimensions.some(dimension => dimension.valid));
+    assert.ok(metricCodex.compatibility.dimensions.some(dimension => !dimension.valid && dimension.reason));
+    assert.equal(metricCodex.registry_mutations, 0);
+    const lifecyclePreview = await fetch(`${handle.url}/v1/analytics/metrics/lifecycle-preview?metric_id=${encodeURIComponent(metricCodex.selected.id)}&version=${metricCodex.selected.version}&to_state=deprecated&authorized=true`, { headers: auth() }).then(res => res.json());
+    assert.equal(lifecyclePreview.authorized, true);
+    assert.deepEqual({ mutations:lifecyclePreview.registry_mutations,writes:lifecyclePreview.external_writes }, { mutations:0,writes:0 });
+  } finally {
+    handle.server.close();
+    handle.core.close();
+  }
+});
+
+test('serves Operator Shell contract scope hierarchy and shell APIs', async () => {
+  const handle = await makeServer();
+  try {
+    const contract = await fetch(`${handle.url}/v1/operator-shells/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(contract.contract, 'hapa.operator-shell.v1');
+
+    const scopeResponse = await fetch(`${handle.url}/v1/business-scopes`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: 'brand-api-demo',
+        dimension: 'brand',
+        scope_key: 'api-demo',
+        name: 'API Demo Brand',
+        effective_from: '2026-01-01T00:00:00.000Z'
+      })
+    });
+    assert.equal(scopeResponse.status, 200);
+
+    const shellResponse = await fetch(`${handle.url}/v1/operator-shells`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: 'shell-api-demo',
+        registry_agent_id: 'agent-api-demo',
+        name: 'Brand Keeper',
+        archetype: 'brand',
+        mission: 'Own the API Demo Brand commercial outcome.',
+        autonomy_mode: 'recommend',
+        scope_selectors: { scope_ids: ['brand-api-demo'] }
+      })
+    });
+    assert.equal(shellResponse.status, 200);
+    const shell = await shellResponse.json();
+    assert.equal(shell.shell.registry_agent_id, 'agent-api-demo');
+    assert.equal(shell.resolved_scope.intersection_key, 'brand:api-demo');
+
+    const resolved = await fetch(`${handle.url}/v1/operator-shells/shell-api-demo/scope`, { headers: auth() }).then(res => res.json());
+    assert.equal(resolved.resolved_scope.scopes[0].id, 'brand-api-demo');
+    const list = await fetch(`${handle.url}/v1/operator-shells?archetype=brand`, { headers: auth() }).then(res => res.json());
+    assert.equal(list.shells.length, 1);
+    const paused = await fetch(`${handle.url}/v1/operator-shells/shell-api-demo/lifecycle`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'paused', reason: 'API lifecycle proof' })
+    }).then(res => res.json());
+    assert.equal(paused.shell.status, 'paused');
+    const history = await fetch(`${handle.url}/v1/operator-shells/shell-api-demo/history`, { headers: auth() }).then(res => res.json());
+    assert.equal(history.history.length, 2);
+    const lattice = await fetch(`${handle.url}/v1/operator-shells/lattice`, { headers: auth() }).then(res => res.json());
+    assert.equal(lattice.summary.active_shells, 0);
+    const demo = await fetch(`${handle.url}/v1/demo/agent-native/seed`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ include_catalog: false })
+    }).then(res => res.json());
+    assert.equal(demo.truth_class, 'fixture_proof');
+    assert.equal(demo.shells.length, 8);
+    assert.equal(demo.commercial.records.length, 9);
+    const registryContract = await fetch(`${handle.url}/v1/agent-registry-projections/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(registryContract.contract, 'hapa.registry-business-capability.v1');
+    const registryProjection = await fetch(`${handle.url}/v1/agent-registry-projections/agent-demo-cascadia`, { headers: auth() }).then(res => res.json());
+    assert.equal(registryProjection.projection.agent_id, 'agent-demo-cascadia');
+    assert.equal(registryProjection.projection.shell_refs[0].shell_id, 'shell-demo-cascadia');
+    assert.equal(JSON.stringify(registryProjection).includes('memory_refs'), false);
+    const registrySearch = await fetch(`${handle.url}/v1/agent-registry-projections?capability=forecast.run`, { headers: auth() }).then(res => res.json());
+    assert.ok(registrySearch.projections.length >= 3);
+    const registryOffline = await fetch(`${handle.url}/v1/agent-registry-discovery?q=cascadia`, { headers: auth() }).then(res => res.json());
+    assert.equal(registryOffline.registry_status, 'offline');
+    assert.equal(registryOffline.results[0].agent_id, 'agent-demo-cascadia');
+    const commercialContract = await fetch(`${handle.url}/v1/commercial-records/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(commercialContract.contract, 'hapa.commercial-decision.v1');
+    const opportunities = await fetch(`${handle.url}/v1/commercial-records?record_type=opportunity`, { headers: auth() }).then(res => res.json());
+    assert.equal(opportunities.records.length, 3);
+    assert.equal(demo.authority_capital.rules.length, 11);
+    assert.equal(demo.authority_capital.accounts.length, 15);
+    assert.equal(demo.retail_adapters.profiles.length, 4);
+    assert.equal(demo.retail_adapters.external_writes, 0);
+    assert.equal(demo.sourcing.event.award.supplier_id, 'supplier-boreal');
+    assert.equal(demo.marketplace.rejected_unsigned.error_code, 'package_validation_failed');
+    const adapterContract = await fetch(`${handle.url}/v1/retail-adapters/contract`, { headers: auth() }).then(res => res.json());
+    assert.deepEqual(adapterContract.families, ['inventory', 'commerce', 'media', 'logistics']);
+    const adapterProfiles = await fetch(`${handle.url}/v1/retail-adapters/profiles`, { headers: auth() }).then(res => res.json());
+    assert.equal(adapterProfiles.profiles.length, 4);
+    const logisticsExceptions = await fetch(`${handle.url}/v1/logistics-exceptions`, { headers: auth() }).then(res => res.json());
+    assert.equal(logisticsExceptions.exceptions.length, 5);
+    const sourcingEvents = await fetch(`${handle.url}/v1/sourcing/events`, { headers: auth() }).then(res => res.json());
+    assert.equal(sourcingEvents.events[0].external_supplier_contacts, 0);
+    const marketplaceInstalls = await fetch(`${handle.url}/v1/shell-marketplace/installs?shell_id=shell-demo-cascadia`, { headers: auth() }).then(res => res.json());
+    assert.equal(marketplaceInstalls.installs[0].package_version, '1.1.0');
+    assert.equal(marketplaceInstalls.installs[0].action_authority, 'none');
+    const a2aCardResponse = await fetch(`${handle.url}/v1/a2a/agents/agent-demo-cascadia/agent-card`, { headers: auth() });
+    assert.equal(a2aCardResponse.status, 200);
+    assert.match(a2aCardResponse.headers.get('content-type'), /application\/a2a\+json/);
+    const a2aCard = await a2aCardResponse.json();
+    assert.equal(a2aCard.supportedInterfaces[0].protocolVersion, '1.0');
+    const a2aTasksResponse = await fetch(`${handle.url}/v1/a2a/tasks`, { headers: { ...auth(), 'A2A-Version': '1.0' } });
+    assert.equal(a2aTasksResponse.status, 200);
+    const a2aTasks = await a2aTasksResponse.json();
+    assert.deepEqual(a2aTasks.tasks.map(task => task.status.state).sort(), ['TASK_STATE_CANCELED', 'TASK_STATE_COMPLETED', 'TASK_STATE_COMPLETED', 'TASK_STATE_FAILED', 'TASK_STATE_WORKING']);
+    const completedTask = a2aTasks.tasks.find(task => task.status.state === 'TASK_STATE_COMPLETED' && task.delegation.targetAgentId === 'agent-demo-cascadia');
+    const a2aTask = await fetch(`${handle.url}/v1/a2a/tasks/${completedTask.id}`, { headers: { ...auth(), 'A2A-Version': '1.0' } }).then(res => res.json());
+    assert.equal(a2aTask.artifacts[0].metadata.provenance.targetAgentId, 'agent-demo-cascadia');
+    const a2aUpdates = await fetch(`${handle.url}/v1/a2a/tasks/${completedTask.id}/updates?afterSequence=1`, { headers: { ...auth(), 'A2A-Version': '1.0' } }).then(res => res.json());
+    assert.ok(a2aUpdates.updates.some(update => update.metadata.eventType === 'TaskArtifactUpdateEvent'));
+    const unsupportedA2A = await fetch(`${handle.url}/v1/a2a/tasks`, { headers: { ...auth(), 'A2A-Version': '9.9' } });
+    assert.equal(unsupportedA2A.status, 400);
+    assert.equal((await unsupportedA2A.json()).error.code, 'VersionNotSupportedError');
+    const federationContract = await fetch(`${handle.url}/v1/federation/contract`, { headers: auth() }).then(res => res.json());
+    assert.deepEqual(federationContract.tenant_boundaries, ['identity', 'memory', 'signals', 'budgets', 'proposals', 'actions', 'outcomes']);
+    const federationTenants = await fetch(`${handle.url}/v1/federation/tenants`, { headers: auth() }).then(res => res.json());
+    assert.equal(federationTenants.tenants.length, 4);
+    const federationArtifacts = await fetch(`${handle.url}/v1/federation/artifacts`, { headers: auth() }).then(res => res.json());
+    assert.equal(federationArtifacts.artifacts.length, 4);
+    assert.ok(federationArtifacts.artifacts.every(artifact => artifact.signature.verified && artifact.provenance.agreementId));
+    const federationBudgets = await fetch(`${handle.url}/v1/federation/budgets`, { headers: auth() }).then(res => res.json());
+    assert.equal(federationBudgets.budgets[0].remaining, 12000);
+    const federationActions = await fetch(`${handle.url}/v1/federation/actions`, { headers: auth() }).then(res => res.json());
+    assert.equal(federationActions.actions[0].reconciliation.variance, 0);
+    assert.equal(federationActions.actions[0].external_writes, 0);
+    const economicsContract = await fetch(`${handle.url}/v1/agent-economics/contract`, { headers: auth() }).then(res => res.json());
+    assert.deepEqual(economicsContract.cost_types, ['compute', 'model', 'data', 'tool', 'adapter', 'human_review']);
+    const economicCosts = await fetch(`${handle.url}/v1/agent-economics/costs`, { headers: auth() }).then(res => res.json());
+    assert.equal(economicCosts.costs.length, 8);
+    const economicScorecards = await fetch(`${handle.url}/v1/agent-economics/scorecards`, { headers: auth() }).then(res => res.json());
+    assert.equal(economicScorecards.scorecards.length, 2);
+    assert.ok(economicScorecards.scorecards.some(card => card.flags.some(flag => flag.code === 'uneconomic')));
+    const retirements = await fetch(`${handle.url}/v1/agent-economics/retirements`, { headers: auth() }).then(res => res.json());
+    assert.equal(retirements.retirements[0].status, 'completed');
+    assert.equal(retirements.retirements[0].memory_transfer.raw_memory_transferred, false);
+    assert.equal(retirements.retirements[0].budget_release.total_uncommitted_released, 55000);
+    const authorityContract = await fetch(`${handle.url}/v1/agent-authority/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(authorityContract.contract, 'hapa.agent-authority-capital.v1');
+    const apiRule = await fetch(`${handle.url}/v1/agent-authority/rules`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shell_id: 'shell-api-demo', action_type: 'catalog.publish', mode: 'execute_bounded', scope_keys: ['brand:api-demo'], thresholds: { max_amount: 100, max_units: 10 } })
+    }).then(res => res.json());
+    assert.equal(apiRule.rule.mode, 'execute_bounded');
+    const apiBudget = await fetch(`${handle.url}/v1/agent-budgets`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'budget-api-demo', shell_id: 'shell-api-demo', budget_type: 'content', currency: 'USD', period_start: '2026-07-01T00:00:00.000Z', period_end: '2026-10-01T00:00:00.000Z', allocated_amount: 100 })
+    }).then(res => res.json());
+    assert.equal(apiBudget.account.balances.remaining, 100);
+    const apiReservation = await fetch(`${handle.url}/v1/agent-budgets/transactions`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account_id: 'budget-api-demo', entry_type: 'reservation', amount: 60, idempotency_key: 'api-reservation-1' })
+    }).then(res => res.json());
+    assert.equal(apiReservation.account.balances.remaining, 40);
+    const apiEvaluation = await fetch(`${handle.url}/v1/agent-authority/evaluate`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shell_id: 'shell-api-demo', action_type: 'catalog.publish', scope_key: 'brand:api-demo', amount: 50, units: 12, account_id: 'budget-api-demo' })
+    }).then(res => res.json());
+    assert.equal(apiEvaluation.disposition, 'review_required');
+    assert.equal(apiEvaluation.project_blocker, false);
+    assert.ok(apiEvaluation.violations.some(violation => violation.code === 'volume_threshold'));
+    assert.equal(demo.signals.definitions.length, 5);
+    assert.equal(demo.signals.subscriptions.length, 8);
+    const signalContract = await fetch(`${handle.url}/v1/signals/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(signalContract.contract, 'hapa.signal-registry.v1');
+    const demoDeliveries = await fetch(`${handle.url}/v1/signal-deliveries?shell_id=shell-demo-cascadia`, { headers: auth() }).then(res => res.json());
+    assert.equal(demoDeliveries.deliveries.length, 2);
+    assert.equal(demoDeliveries.deliveries.every(delivery => delivery.truth_class === 'fixture_proof'), true);
+    assert.equal(demoDeliveries.deliveries.every(delivery => delivery.production_credit === false), true);
+    const apiSignal = await fetch(`${handle.url}/v1/signals`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'signal-api-demo', name: 'API signal', signal_type: 'market', provider: 'API Provider', entitlement: { license: 'test' }, grain: { time: 'day', dimensions: ['brand'] }, coverage: { scope_keys: ['brand:api-demo'] }, freshness_sla_seconds: 3600, quality: { score: 0.95 }, cost: { currency: 'USD', amount: 1 }, truth_class: 'live_integration', source: { acknowledgement: 'api-ack' } })
+    }).then(res => res.json());
+    assert.equal(apiSignal.signal.provider, 'API Provider');
+    const apiObservation = await fetch(`${handle.url}/v1/signal-observations`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ signal_id: 'signal-api-demo', scope_key: 'brand:api-demo', value: { index: 1.2 }, quality: { score: 0.95 }, lineage: { source_event_id: 'api-event' }, idempotency_key: 'api-observation-1' })
+    }).then(res => res.json());
+    assert.equal(apiObservation.created, true);
+    const apiSubscription = await fetch(`${handle.url}/v1/signal-subscriptions`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shell_id: 'shell-api-demo', signal_id: 'signal-api-demo', scope_filters: { include_scope_keys: ['brand:api-demo'] }, min_quality_score: 0.9, max_age_seconds: 3600 })
+    }).then(res => res.json());
+    assert.equal(apiSubscription.subscription.shell_id, 'shell-api-demo');
+    const apiDelivery = await fetch(`${handle.url}/v1/signal-deliveries?shell_id=shell-api-demo`, { headers: auth() }).then(res => res.json());
+    assert.equal(apiDelivery.deliveries.length, 1);
+    assert.equal(apiDelivery.deliveries[0].warning_count, 0);
+    assert.equal(demo.autonomy.programs.length, 2);
+    assert.equal(demo.autonomy.runs.length, 2);
+    const autonomyContract = await fetch(`${handle.url}/v1/autonomy/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(autonomyContract.contract, 'hapa.staged-autonomy.v1');
+    const apiProgram = await fetch(`${handle.url}/v1/autonomy/programs`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'autonomy-api-demo', shell_id: 'shell-api-demo', action_type: 'catalog.publish', scope_keys: ['brand:api-demo'], thresholds: { max_units: 10 }, evidence_gate: { recommend: { min_replays: 1, min_policy_pass_rate: 1, min_direction_accuracy: 1, allowed_truth_classes: ['fixture_proof'] } } })
+    }).then(res => res.json());
+    assert.equal(apiProgram.program.stage, 'shadow');
+    const apiReplay = await fetch(`${handle.url}/v1/autonomy/replays`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ program_id: 'autonomy-api-demo', as_of: '2026-06-01T00:00:00.000Z', snapshot: { page_count: 6 }, recommendation: { publish: 4 }, expected_value: { amount: 100 }, policy_checks: [{ key: 'claims', passed: true }], actual_outcome: { amount: 90 }, counterfactual_limitations: ['Concurrent media'], truth_class: 'fixture_proof', idempotency_key: 'autonomy-api-replay-1' })
+    }).then(res => res.json());
+    assert.equal(apiReplay.run.external_writes, 0);
+    const apiPromotion = await fetch(`${handle.url}/v1/autonomy/programs/autonomy-api-demo/stage`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stage: 'recommend', reason: 'API fixture replay proves recommendation shape' })
+    }).then(res => res.json());
+    assert.equal(apiPromotion.program.stage, 'recommend');
+    assert.equal(demo.market_intelligence.facts.length, 16);
+    assert.equal(demo.market_intelligence.briefings.length, 2);
+    const intelligenceContract = await fetch(`${handle.url}/v1/market-intelligence/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(intelligenceContract.contract, 'hapa.market-intelligence.v1');
+    const apiFact = await fetch(`${handle.url}/v1/market-facts`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'market-fact-api-demo', shell_id: 'shell-api-demo', geography_scope_key: 'geography:api-west', fact_type: 'velocity', subject_key: 'api-brand', value: 1.2, unit: 'index', source_provider: 'API Provider', source_signal_id: 'signal-api-demo', observed_at: '2026-07-01T00:00:00.000Z', coverage: { geography: 'api-west' }, confidence: 0.9, entitlement: { license: 'test', usage_boundary: 'API test' }, truth_class: 'live_integration', provenance: { source_event_id: 'api-market-event' }, idempotency_key: 'market-fact-api-1' })
+    }).then(res => res.json());
+    assert.equal(apiFact.fact.source_provider, 'API Provider');
+    const apiThesis = await fetch(`${handle.url}/v1/market-theses`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'market-thesis-api-demo-v1', shell_id: 'shell-api-demo', geography_scope_key: 'geography:api-west', status: 'active', title: 'API market thesis', thesis: { summary: 'API velocity is rising.' }, evidence_fact_ids: ['market-fact-api-demo'], assumptions: ['Fixture geography'], author_agent_id: 'agent-api-demo', source: { truth_class: 'human_review' } })
+    }).then(res => res.json());
+    assert.equal(apiThesis.thesis.version, 1);
+    const apiBriefing = await fetch(`${handle.url}/v1/market-briefings?shell_id=shell-api-demo`, { headers: auth() }).then(res => res.json());
+    assert.equal(apiBriefing.briefings[0].latest_thesis.id, 'market-thesis-api-demo-v1');
+    assert.equal(apiBriefing.briefings[0].facts.length, 1);
+    assert.equal(demo.shell_forecasting.runs.length, 3);
+    assert.equal(demo.shell_forecasting.production_accuracy_credit, false);
+    const forecastContract = await fetch(`${handle.url}/v1/shell-forecasts/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(forecastContract.contract, 'hapa.shell-forecast-opportunity.v1');
+    const apiForecast = await fetch(`${handle.url}/v1/shell-forecasts`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: 'shell-forecast-api-demo-v1', shell_id: 'shell-api-demo', truth_class: 'live_integration',
+        baseline_units: 10, growth_rate: 0.05, volatility: 0.2, period_count: 4,
+        on_hand: 18, on_order: 4, unit_cost: 12, price: 30, actual_share: 0.08, target_share: 0.1, market_size: 100000,
+        methodology: { key: 'api-driver-test', version: '1.0.0' }, assumptions: ['API test input'],
+        drivers: [{ key: 'api_signal', impact_rate: 0.1, evidence_ref: 'signal-api-demo' }], source: { acknowledgement: 'api-ack' }
+      })
+    }).then(res => res.json());
+    assert.equal(apiForecast.run.scope_key, 'brand:api-demo');
+    assert.equal(apiForecast.run.truth_class, 'live_integration');
+    assert.ok(apiForecast.opportunities.length >= 1);
+    const apiForecastDetail = await fetch(`${handle.url}/v1/shell-forecasts/shell-forecast-api-demo-v1`, { headers: auth() }).then(res => res.json());
+    assert.equal(apiForecastDetail.run.drivers[0].key, 'api_signal');
+    const apiBacktest = await fetch(`${handle.url}/v1/shell-forecast-backtests`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ forecast_run_id: 'shell-forecast-api-demo-v1', as_of: '2026-08-01T00:00:00.000Z', actual: { series: [11, 12, 13, 14] }, limitations: ['API test fixture'], truth_class: 'fixture_proof' })
+    }).then(res => res.json());
+    assert.equal(apiBacktest.production_accuracy_credit, false);
+    assert.ok(apiBacktest.backtest.metrics.mae >= 0);
+    const shellOpportunities = await fetch(`${handle.url}/v1/shell-opportunities?shell_id=shell-api-demo`, { headers: auth() }).then(res => res.json());
+    assert.ok(shellOpportunities.opportunities.length >= 1);
+    assert.equal(demo.governed_actions.runs.length, 6);
+    const actionSdk = await fetch(`${handle.url}/v1/action-contracts/sdk`, { headers: auth() }).then(res => res.json());
+    assert.equal(actionSdk.contract, 'hapa.action-contract-sdk.v1');
+    assert.equal(actionSdk.external_writes_in_reference_sandbox, 0);
+    const actionContract = await fetch(`${handle.url}/v1/action-contracts`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'action-contract-api-demo', version: 1, action_type: 'catalog.publish', provider_family: 'commerce', input_schema: { type: 'object', required: ['sku'] }, output_schema: { type: 'object' }, permissions: { required_scopes: ['catalog:write'] }, risk: { level: 'low' }, idempotency: { required: true }, timeout_ms: 5000, preconditions: [{ key: 'sku', path: 'sku', operator: 'exists' }], reversible: true, rollback: { action: 'catalog.unpublish' }, source: { truth_class: 'live_integration' } })
+    }).then(res => res.json());
+    assert.equal(actionContract.contract.provider_family, 'commerce');
+    const actionRun = await fetch(`${handle.url}/v1/action-runs`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'action-run-api-demo', contract_id: 'action-contract-api-demo', shell_id: 'shell-api-demo', scope_key: 'brand:api-demo', mode: 'reference_execute', idempotency_key: 'api-action-1', credential_ref: 'provider-config:commerce-demo', input: { sku: 'API-DEMO' }, permission_context: { scopes: ['catalog:write'] }, reference_scenario: 'partial', provider_identity: 'commerce-demo', provider_reference: 'commerce:publish:1' })
+    }).then(res => res.json());
+    assert.equal(actionRun.run.status, 'partial');
+    assert.equal(actionRun.run.external_writes, 0);
+    const duplicateActionRun = await fetch(`${handle.url}/v1/action-runs`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contract_id: 'action-contract-api-demo', shell_id: 'shell-api-demo', scope_key: 'brand:api-demo', mode: 'reference_execute', idempotency_key: 'api-action-1', input: { sku: 'API-DEMO' }, permission_context: { scopes: ['catalog:write'] } })
+    }).then(res => res.json());
+    assert.equal(duplicateActionRun.duplicate, true);
+    const actionRollback = await fetch(`${handle.url}/v1/action-runs/action-run-api-demo/rollback`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: 'API rollback proof' })
+    }).then(res => res.json());
+    assert.equal(actionRollback.run.status, 'rolled_back');
+    const actionReceipts = await fetch(`${handle.url}/v1/action-receipts?run_id=action-run-api-demo`, { headers: auth() }).then(res => res.json());
+    assert.equal(actionReceipts.receipts.length, 2);
+    assert.equal(demo.inventory_purchasing.plans.length, 2);
+    const planContract = await fetch(`${handle.url}/v1/inventory-purchase-plans/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(planContract.contract, 'hapa.inventory-purchasing-plan.v1');
+    const apiPlan = await fetch(`${handle.url}/v1/inventory-purchase-plans`, {
+      method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'inventory-plan-api-demo-v1', forecast_run_id: 'shell-forecast-api-demo-v1', budget_account_id: 'budget-api-demo', reserve_budget: true, constraints: { target_service_level: 0.95, margin_rate: 0.6, carrying_cost_rate: 0.2, lead_time_days: 21, moq: 6, case_pack: 6, shelf_life_days: 365, supplier_risk: 0.2, available_transfer_units: 5, transfer_cost_per_unit: 2, unit_cost: 1, price: 30 }, assumptions: ['API plan fixture'], truth_class: 'fixture_proof' })
+    }).then(res => res.json());
+    assert.equal(apiPlan.plan.reservation.reserved, true);
+    assert.equal(apiPlan.plan.reservation.external_writes, 0);
+    assert.equal(apiPlan.plan.options.length, 4);
+    const planDetail = await fetch(`${handle.url}/v1/inventory-purchase-plans/inventory-plan-api-demo-v1`, { headers: auth() }).then(res => res.json());
+    assert.equal(planDetail.plan.lineage.forecast_run_id, 'shell-forecast-api-demo-v1');
+    assert.equal(demo.proposal_packs.packs.length, 5);
+    const proposalPackContract = await fetch(`${handle.url}/v1/commercial-proposal-packs/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(proposalPackContract.contract, 'hapa.commercial-proposal-pack.v1');
+    const proposalPacks = await fetch(`${handle.url}/v1/commercial-proposal-packs?proposal_type=media`, { headers: auth() }).then(res => res.json());
+    assert.equal(proposalPacks.packs.length, 1);
+    assert.equal(proposalPacks.packs[0].budget.external_writes, 0);
+    assert.equal(demo.councils.sessions.length, 1);
+    const councilContract = await fetch(`${handle.url}/v1/agent-councils/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(councilContract.contract, 'hapa.agent-council.v1');
+    const councilSessions = await fetch(`${handle.url}/v1/agent-council-sessions?council_id=council-demo-atlas-portfolio`, { headers: auth() }).then(res => res.json());
+    assert.equal(councilSessions.sessions[0].child_proposals.length, 5);
+    assert.equal(councilSessions.sessions[0].conflicts.length, 5);
+    assert.equal(demo.capital_allocation.scenarios.length, 2);
+    const allocationContract = await fetch(`${handle.url}/v1/capital-allocation/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(allocationContract.contract, 'hapa.capital-allocation-scenario.v1');
+    const allocationScenarios = await fetch(`${handle.url}/v1/capital-allocation/scenarios?council_session_id=council-session-demo-atlas-q3-v1`, { headers: auth() }).then(res => res.json());
+    assert.equal(allocationScenarios.scenarios.length, 2);
+    assert.ok(allocationScenarios.scenarios.every(scenario => scenario.summary.unused_budget >= 0));
+    assert.equal(demo.outcomes_scorecards.outcomes.length, 2);
+    const outcomeContract = await fetch(`${handle.url}/v1/outcomes/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(outcomeContract.contract, 'hapa.outcome-scorecard-autonomy.v1');
+    const scorecards = await fetch(`${handle.url}/v1/agent-scorecards?shell_id=shell-demo-cascadia`, { headers: auth() }).then(res => res.json());
+    assert.equal(scorecards.scorecards.length, 1);
+    assert.ok(scorecards.scorecards[0].metrics.net_value > 0);
+    const autonomyEvaluations = await fetch(`${handle.url}/v1/earned-autonomy/evaluations?program_id=autonomy-demo-cascadia-transfer`, { headers: auth() }).then(res => res.json());
+    assert.equal(autonomyEvaluations.evaluations[0].decision.project_blocker, false);
+    assert.equal(demo.daily_briefs.briefs.length, 4);
+    const briefContract = await fetch(`${handle.url}/v1/agent-daily-briefs/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(briefContract.contract, 'hapa.agent-daily-brief.v1');
+    const atlasBriefs = await fetch(`${handle.url}/v1/agent-daily-briefs?shell_id=shell-demo-atlas`, { headers: auth() }).then(res => res.json());
+    assert.equal(atlasBriefs.briefs[0].child_summary.dissent.length, 1);
+    assert.equal(atlasBriefs.briefs[0].child_summary.child_records_preserved, true);
+    const evidenceExplain = await fetch(`${handle.url}/v1/evidence/explain?entity_type=outcome&id=outcome-demo-transfer-success-v1`, { headers: auth() }).then(res => res.json());
+    assert.equal(evidenceExplain.claim_class, 'measured_outcome');
+    assert.equal(evidenceExplain.truth_class, 'fixture_proof');
+    assert.equal(evidenceExplain.redaction.secrets, 'removed');
+    assert.equal(demo.action_inbox.items.length, 3);
+    const inboxContract = await fetch(`${handle.url}/v1/action-inbox/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(inboxContract.contract, 'hapa.action-inbox.v1');
+    const inboxItems = await fetch(`${handle.url}/v1/action-inbox?urgency=critical&status=undone`, { headers: auth() }).then(res => res.json());
+    assert.equal(inboxItems.items.length, 1);
+    const batchPreview = await fetch(`${handle.url}/v1/action-inbox/batch-preview`, { method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' }, body: JSON.stringify({ item_ids: demo.action_inbox.items.map(item => item.id) }) }).then(res => res.json());
+    assert.equal(batchPreview.combined_spend, 42204);
+    assert.equal(batchPreview.conflicts.length, 2);
+    assert.equal(demo.notifications.digests.length, 4);
+    const notificationContract = await fetch(`${handle.url}/v1/notifications/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(notificationContract.contract, 'hapa.agent-notification-ritual.v1');
+    const suppressedDigests = await fetch(`${handle.url}/v1/agent-digests?status=suppressed`, { headers: auth() }).then(res => res.json());
+    assert.equal(suppressedDigests.digests.length, 1);
+    const goldenPath = await fetch(`${handle.url}/v1/demo/agent-native/golden-path`, { headers: auth() }).then(res => res.json());
+    assert.equal(goldenPath.steps.length, 10);
+    assert.equal(goldenPath.external_writes, 0);
+    assert.equal(goldenPath.truth_class, 'fixture_proof');
+  } finally {
+    handle.server.close();
+    handle.core.close();
+  }
+});
+
+test('bootstraps a short-lived same-origin loopback session without exposing bearer credentials', async () => {
+  const handle = await makeServer();
+  try {
+    const headers = {
+      Origin: handle.url,
+      'Sec-Fetch-Site': 'same-origin',
+      'X-Hapa-Bootstrap': 'first-party-ui-v1'
+    };
+    const response = await fetch(`${handle.url}/auth/bootstrap`, { method: 'POST', headers });
+    assert.equal(response.status, 200);
+    const cookie = response.headers.get('set-cookie') || '';
+    const payload = await response.json();
+    assert.equal(payload.ok, true);
+    assert.equal(payload.identity, 'local_operator');
+    assert.equal(payload.auth_method, 'same_origin_session');
+    assert.equal(payload.session_scoped, true);
+    assert.match(cookie, /^hapa_catalog_session=/);
+    assert.match(cookie, /HttpOnly/i);
+    assert.match(cookie, /SameSite=Strict/i);
+    assert.match(cookie, /Max-Age=1800/i);
+    assert.equal(`${JSON.stringify(payload)}${cookie}`.includes('test-token'), false);
+
+    const cookiePair = cookie.split(';')[0];
+    const session = await fetch(`${handle.url}/auth/session`, { headers: { Cookie: cookiePair } }).then(result => result.json());
+    assert.equal(session.identity, 'local_operator');
+    assert.equal(session.auth_method, 'same_origin_session');
+    const summary = await fetch(`${handle.url}/v1/summary`, { headers: { Cookie: cookiePair } });
+    assert.equal(summary.status, 200);
+
+    await new Promise(resolve => setTimeout(resolve, 5));
+    const renewedResponse = await fetch(`${handle.url}/auth/bootstrap`, { method: 'POST', headers: { ...headers, Cookie: cookiePair } });
+    const renewedCookie = renewedResponse.headers.get('set-cookie') || '';
+    const renewed = await renewedResponse.json();
+    assert.equal(renewedResponse.status, 200);
+    assert.equal(renewedCookie.split(';')[0], cookiePair);
+    assert.ok(new Date(renewed.expires_at).getTime() > new Date(payload.expires_at).getTime());
+
+    const deniedOrigin = await fetch(`${handle.url}/auth/bootstrap`, {
+      method: 'POST',
+      headers: { ...headers, Origin: 'http://example.test' }
+    });
+    assert.equal(deniedOrigin.status, 403);
+
+    await fetch(`${handle.url}/auth/session`, { method: 'DELETE', headers: { Cookie: cookiePair } });
+    const signedOut = await fetch(`${handle.url}/v1/summary`, { headers: { Cookie: cookiePair } });
+    assert.equal(signedOut.status, 401);
+    const replacementResponse = await fetch(`${handle.url}/auth/bootstrap`, { method: 'POST', headers: { ...headers, Cookie: cookiePair } });
+    const replacementCookie = (replacementResponse.headers.get('set-cookie') || '').split(';')[0];
+    assert.equal(replacementResponse.status, 200);
+    assert.notEqual(replacementCookie, cookiePair);
+    assert.equal((await fetch(`${handle.url}/v1/summary`, { headers: { Cookie: replacementCookie } })).status, 200);
+  } finally {
+    handle.server.closeAllConnections?.();
+    handle.server.close();
+    handle.core.close();
+  }
+
+  const exposed = await makeServer({ host: '0.0.0.0' });
+  try {
+    const response = await fetch(`${exposed.url}/auth/bootstrap`, {
+      method: 'POST',
+      headers: {
+        Origin: exposed.url,
+        'Sec-Fetch-Site': 'same-origin',
+        'X-Hapa-Bootstrap': 'first-party-ui-v1'
+      }
+    });
+    assert.equal(response.status, 403);
+  } finally {
+    exposed.server.closeAllConnections?.();
+    exposed.server.close();
+    exposed.core.close();
+  }
+});
+
+test('returns conflict without writes when the synthetic roadmap generator is frozen', async () => {
+  const handle = await makeServer({ enableLegacyDrain: false });
+  try {
+    const before = await fetch(`${handle.url}/v1/summary`, { headers: auth() }).then(response => response.json());
+    const response = await fetch(`${handle.url}/v1/next-cycle/run`, {
+      method: 'POST',
+      headers: { ...auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phase: 'all', actor: 'api-test' })
+    });
+    assert.equal(response.status, 409);
+    const payload = await response.json();
+    assert.equal(payload.error_code, 'synthetic_roadmap_frozen');
+    const after = await fetch(`${handle.url}/v1/summary`, { headers: auth() }).then(result => result.json());
+    assert.equal(after.summary.next_cycle_artifacts, before.summary.next_cycle_artifacts);
+    assert.equal(after.summary.next_cycle_test_runs, before.summary.next_cycle_test_runs);
+    assert.equal(after.readiness.synthetic_roadmap.frozen, true);
+  } finally {
+    handle.server.closeAllConnections?.();
+    handle.server.close();
+    handle.core.close();
+  }
+});
+
+test('confines public static assets to the canonical web directory', async () => {
+  const handle = await makeServer();
+  try {
+    const app = await fetch(`${handle.url}/web/app.js`);
+    assert.equal(app.status, 200);
+    assert.match(app.headers.get('content-type') || '', /javascript/);
+
+    for (const path of [
+      '/web/%2e%2e%2f.node_token',
+      '/web/%2e%2e%2fdata%2fhapa-catalog.db',
+      '/web/%2e%2e%2fsrc%2fserver.mjs',
+      '/web/%252e%252e%252f.node_token'
+    ]) {
+      const response = await fetch(`${handle.url}${path}`);
+      assert.equal(response.status, 404, `Traversal path must be rejected: ${path}`);
+      const payload = await response.json();
+      assert.equal(payload.error_code, 'file_not_found');
+      assert.equal(payload.message, 'Static asset not found.');
+      assert.equal(JSON.stringify(payload).includes(process.cwd()), false);
+    }
+  } finally {
+    handle.server.close();
+    handle.core.close();
+  }
+});
+
+test('binds authorization and audit actor to the bearer credential identity', async () => {
+  const handle = await makeServer();
+  try {
+    const records = readRecordsFromFile('data/fixtures/sample_catalog.csv');
+    const spoofHeaders = {
+      ...auth('supplier-token'),
+      'Content-Type': 'application/json',
+      'x-hapa-identity': 'local_operator'
+    };
+    const denied = await fetch(`${handle.url}/v1/import-batches`, {
+      method: 'POST',
+      headers: spoofHeaders,
+      body: JSON.stringify({ identity: 'local_operator', actor: 'local_operator', source: 'spoof-attempt', records })
+    });
+    assert.equal(denied.status, 403);
+    const denial = await denied.json();
+    assert.equal(denial.identity, 'supplier_demo');
+    assert.equal(denial.scope, 'catalog:write');
+
+    const supplierDraft = await fetch(`${handle.url}/v1/import-batches`, {
+      method: 'POST',
+      headers: spoofHeaders,
+      body: JSON.stringify({ identity: 'local_operator', actor: 'local_operator', source: 'supplier-draft', dry_run: true, records })
+    }).then(response => response.json());
+    assert.equal(supplierDraft.ok, true);
+    assert.equal(supplierDraft.totals.dry_run, true);
+
+    const operatorCommit = await fetch(`${handle.url}/v1/import-batches`, {
+      method: 'POST',
+      headers: {
+        ...auth('test-token'),
+        'Content-Type': 'application/json',
+        'x-hapa-identity': 'supplier_demo'
+      },
+      body: JSON.stringify({ identity: 'supplier_demo', actor: 'supplier_demo', source: 'operator-commit', records })
+    }).then(response => response.json());
+    assert.equal(operatorCommit.ok, true);
+
+    const audit = await fetch(`${handle.url}/v1/audit-events?limit=100`, { headers: auth() }).then(response => response.json());
+    const deniedAudit = audit.audit_events.find(event => event.action === 'auth.denied');
+    const supplierAudit = audit.audit_events.find(event => event.action === 'catalog.import.dry_run');
+    const operatorAudit = audit.audit_events.find(event => event.action === 'catalog.import.commit');
+    assert.equal(deniedAudit.actor, 'supplier_demo');
+    assert.equal(deniedAudit.payload.asserted_identity, 'local_operator');
+    assert.equal(supplierAudit.actor, 'supplier_demo');
+    assert.equal(operatorAudit.actor, 'local_operator');
   } finally {
     handle.server.close();
     handle.core.close();
@@ -536,14 +1080,14 @@ test('serves mapping workbench, digital product, and scoped authorization APIs',
 
     const denied = await fetch(`${handle.url}/v1/import-batches`, {
       method: 'POST',
-      headers: { ...auth(), 'Content-Type': 'application/json', 'X-Hapa-Identity': 'supplier_demo' },
+      headers: { ...auth('supplier-token'), 'Content-Type': 'application/json', 'X-Hapa-Identity': 'local_operator' },
       body: JSON.stringify({ source: 'api-denied', records: sourceRows, mapping_id: 'mapping-api-supplier' })
     });
     assert.equal(denied.status, 403);
 
     const dryRun = await fetch(`${handle.url}/v1/import-batches`, {
       method: 'POST',
-      headers: { ...auth(), 'Content-Type': 'application/json', 'X-Hapa-Identity': 'supplier_demo' },
+      headers: { ...auth('supplier-token'), 'Content-Type': 'application/json', 'X-Hapa-Identity': 'local_operator' },
       body: JSON.stringify({ source: 'api-dry-run', dry_run: true, records: sourceRows, mapping_id: 'mapping-api-supplier' })
     }).then(res => res.json());
     assert.equal(dryRun.ok, true);
@@ -646,9 +1190,34 @@ test('serves MDM, forecast quality, connector, and performance APIs', async () =
 test('serves Hapa card placement, decision context, and process run APIs', async () => {
   const handle = await makeServer();
   try {
+    const titleCollision = handle.core.importRecords([{
+      sku: 'API-GOVERNANCE-TITLE-COLLISION',
+      name: 'Forecasting Friend Avatar'
+    }], { source: 'api-governance-title-collision-fixture', actor: 'api-test' });
+    assert.equal(titleCollision.ok, true);
+
     const cards = await fetch(`${handle.url}/v1/hapa-cards`, { headers: auth() }).then(res => res.json());
     assert.equal(cards.ok, true);
     assert.ok(cards.cards.some(card => card.id === 'card-avatar-forecast-friend'));
+    const forecastFriend = cards.cards.find(card => card.id === 'card-avatar-forecast-friend');
+    assert.equal(forecastFriend.product_identity.contract_id, 'hapa.specialized-card-product-identity.v1');
+    assert.equal(forecastFriend.product_identity.identity_class, 'specialized_hapa_card_product');
+    assert.equal(forecastFriend.product_identity.card_id, forecastFriend.id);
+    assert.equal(forecastFriend.product_identity.card_kind, 'avatar');
+    assert.equal(forecastFriend.product_identity.source_node, 'hapa-avatar-node');
+    assert.equal(forecastFriend.product_identity.card_ref, 'avatar://forecast-friend');
+    assert.deepEqual(forecastFriend.product_identity.governance_identity, {
+      local_id: 'governance-card/card-avatar-forecast-friend',
+      distinct_from_commerce_product: true
+    });
+    assert.deepEqual(forecastFriend.product_identity.commerce, {
+      link_state: 'unlinked',
+      projection_state: 'not_projected',
+      product_id: null,
+      sku: null
+    });
+    assert.equal(forecastFriend.product_identity.primary_media, null);
+    assert.doesNotMatch(JSON.stringify(forecastFriend.product_identity), /source_path|resolved_path|preview_path|poster_path|\/Users\//);
 
     const created = await fetch(`${handle.url}/v1/hapa-cards`, {
       method: 'POST',
@@ -658,6 +1227,8 @@ test('serves Hapa card placement, decision context, and process run APIs', async
         card_kind: 'avatar',
         name: 'API Demand Owner Avatar',
         owner_identity_id: 'local_operator',
+        source_node: 'hapa-avatar-node',
+        card_ref: 'avatar://api-demand-owner',
         skills: ['forecasting', 'demand owner'],
         context: { voice: 'API-created demand owner.', checks: ['trend', 'actuals'] },
         tags: ['avatar', 'forecasting'],
@@ -665,6 +1236,10 @@ test('serves Hapa card placement, decision context, and process run APIs', async
       })
     }).then(res => res.json());
     assert.equal(created.ok, true);
+    assert.equal(created.card.product_identity.card_id, created.card.id);
+    assert.equal(created.card.product_identity.source_node, 'hapa-avatar-node');
+    assert.equal(created.card.product_identity.card_ref, 'avatar://api-demand-owner');
+    assert.equal(created.card.product_identity.primary_media, null);
 
     const placement = await fetch(`${handle.url}/v1/hapa-card-placements`, {
       method: 'POST',
@@ -681,10 +1256,14 @@ test('serves Hapa card placement, decision context, and process run APIs', async
       })
     }).then(res => res.json());
     assert.equal(placement.ok, true);
+    assert.equal(placement.placement.card.product_identity.card_id, created.card.id);
+    assert.equal(placement.placement.card.product_identity.commerce.link_state, 'unlinked');
 
     const context = await fetch(`${handle.url}/v1/hapa-decision-context?process_key=forecast.cycle`, { headers: auth() }).then(res => res.json());
     assert.equal(context.ok, true);
     assert.ok(context.cards.some(card => card.id === 'card-avatar-api-demand-owner'));
+    assert.equal(context.cards.find(card => card.id === 'card-avatar-api-demand-owner').product_identity.primary_media, null);
+    assert.ok(context.context_bundle.routed_cards.every(card => card.product_identity?.commerce.projection_state === 'not_projected'));
     assert.ok(context.context_bundle.required_reviews.some(card => card.card_id === 'card-avatar-forecast-friend'));
 
     const decision = await fetch(`${handle.url}/v1/hapa-decisions/run`, {
@@ -694,6 +1273,7 @@ test('serves Hapa card placement, decision context, and process run APIs', async
     }).then(res => res.json());
     assert.equal(decision.ok, true);
     assert.ok(decision.result.routed_cards.some(card => card.card_id === 'card-avatar-api-demand-owner'));
+    assert.equal(decision.result.routed_cards.find(card => card.card_id === 'card-avatar-api-demand-owner').product_identity.primary_media, null);
 
     const runs = await fetch(`${handle.url}/v1/hapa-decisions/runs?process_key=forecast.cycle`, { headers: auth() }).then(res => res.json());
     assert.equal(runs.runs.length >= 1, true);
@@ -1147,6 +1727,55 @@ test('serves parity docs UI drain and fixture evidence over API', async () => {
     assert.equal(ops.summary.next_cycle_test_runs, 5);
     assert.ok(ops.summary.skus >= 100);
     assert.ok(ops.summary.release_gate_evaluations >= 1);
+  } finally {
+    handle.server.close();
+    handle.core.close();
+  }
+});
+
+test('serves lovable agent workspaces and governed controls over API', async () => {
+  const handle = await makeServer();
+  const jsonHeaders = { ...auth(), 'Content-Type': 'application/json' };
+  try {
+    const seeded = await fetch(`${handle.url}/v1/demo/agent-native/seed`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ actor: 'api-lovable-test' }) }).then(res => res.json());
+    assert.equal(seeded.lovable_workspaces.external_writes, 0);
+
+    const contract = await fetch(`${handle.url}/v1/lovable-workspaces/contract`, { headers: auth() }).then(res => res.json());
+    assert.equal(contract.contract, 'hapa.lovable-agent-workspaces.v1');
+    const identity = await fetch(`${handle.url}/v1/agent-identity-scope-map`, { headers: auth() }).then(res => res.json());
+    assert.equal(identity.cards.length, 8);
+
+    const room = await fetch(`${handle.url}/v1/agent-operating-rooms/shell-demo-cascadia`, { headers: auth() }).then(res => res.json());
+    assert.ok(room.evidence_lanes.recommendations.length >= 1);
+    const compared = await fetch(`${handle.url}/v1/agent-operating-rooms/shell-demo-cascadia/control`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ action: 'compare', shell_ids: ['shell-demo-beacon'] }) }).then(res => res.json());
+    assert.equal(compared.comparison.length, 2);
+
+    const onboarding = await fetch(`${handle.url}/v1/onboarding/plans`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ id: 'onboarding-api-empty-v1', mode: 'empty', business_name: 'API Outdoor Co.' }) }).then(res => res.json());
+    assert.equal(onboarding.plan.blueprint.credentials_required, false);
+    const committed = await fetch(`${handle.url}/v1/onboarding/plans/${onboarding.plan.id}/commit`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ as_of: '2026-07-09T15:00:00.000Z' }) }).then(res => res.json());
+    assert.equal(committed.plan.status, 'committed');
+    assert.ok(committed.first_daily_brief.statements);
+
+    const council = await fetch(`${handle.url}/v1/council-decision-rooms/council-session-demo-atlas-q3-v1`, { headers: auth() }).then(res => res.json());
+    assert.equal(council.room.comparison.length, 5);
+    const branch = await fetch(`${handle.url}/v1/council-decision-rooms/council-session-demo-atlas-q3-v1/scenarios`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ id: 'allocation-api-branch-v1', parent_scenario_id: 'allocation-demo-atlas-q3-base-v1', hard_constraints: { budget: 15000 } }) }).then(res => res.json());
+    assert.equal(branch.scenario.parent_scenario_id, 'allocation-demo-atlas-q3-base-v1');
+    assert.ok(branch.diff);
+
+    const cockpit = await fetch(`${handle.url}/v1/budget-spend-cockpit`, { headers: auth() }).then(res => res.json());
+    assert.ok(cockpit.rows.length >= 8);
+    assert.equal(cockpit.authority_changed, false);
+    const reallocation = await fetch(`${handle.url}/v1/budget-spend-cockpit/reallocations`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ id: 'budget-api-preview-v1', source_account_id: 'budget-demo-beacon-inventory_otb', target_account_id: 'budget-demo-cascadia-inventory_otb', amount: 100 }) }).then(res => res.json());
+    assert.equal(reallocation.scenario.preview.commit_allowed, true);
+
+    const scenario = await fetch(`${handle.url}/v1/scenario-sandbox`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ id: 'sandbox-api-branch-v1', parent_scenario_id: 'sandbox-demo-northstar-demand-media-v1', name: 'API price branch', levers: { price: 0.05, demand: -0.02 } }) }).then(res => res.json());
+    assert.notEqual(scenario.comparison.delta.contribution, 0);
+    const promoted = await fetch(`${handle.url}/v1/scenario-sandbox/${scenario.scenario.id}/promote`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify({}) }).then(res => res.json());
+    assert.equal(promoted.scenario.proposal_set.gates.authority_evaluation, 'required');
+
+    const stories = await fetch(`${handle.url}/v1/business-outcome-stories`, { headers: auth() }).then(res => res.json());
+    assert.ok(stories.stories.some(story => story.timeline.some(event => event.stage === 'outcome')));
+    assert.ok(stories.stories.every(story => story.synthetic_demo === true));
   } finally {
     handle.server.close();
     handle.core.close();

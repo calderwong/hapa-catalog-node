@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.performance-drill-graph.v1.schema.json",
+  "title": "Hapa Performance Drill Graph v1",
+  "type": "object",
+  "required": ["contract", "id", "version", "path_ref", "stage_order", "nodes", "edges", "navigation", "resident_dossier", "comparison", "render_contract", "operational_states", "accessibility", "truth_boundary", "updated_at"],
+  "properties": {
+    "contract": { "const": "hapa.performance-drill-graph.v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "path_ref": { "type": "string", "pattern": "^hapa://analytics/drill/" },
+    "stage_order": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/stage" }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 9,
+      "items": {
+        "type": "object",
+        "required": ["id", "stable_ref", "stage", "label", "object_ref", "dossier_ref", "truth_class"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "stable_ref": { "type": "string", "pattern": "^hapa://" },
+          "stage": { "$ref": "#/$defs/stage" },
+          "label": { "type": "string", "minLength": 1 },
+          "object_ref": { "$ref": "#/$defs/objectRef" },
+          "dossier_ref": { "$ref": "#/$defs/objectRef" },
+          "truth_class": { "enum": ["verified_fact", "assumption", "agent_recommendation", "committed_action", "external_receipt", "measured_outcome", "fixture_proof", "scaffold", "live_integration", "production_evidence", "mixed"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 16,
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to", "direction", "stable_ref"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "direction": { "enum": ["forward", "reverse"] },
+          "stable_ref": { "type": "string", "pattern": "^hapa://" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "required": ["stable_refs", "breadcrumbs", "history", "clear", "copy_stable_path", "focus_after_navigation"],
+      "properties": {
+        "stable_refs": { "const": true },
+        "breadcrumbs": { "type": "object", "required": ["pinned", "all_levels_addressable", "current_aria_current"], "properties": { "pinned": { "const": true }, "all_levels_addressable": { "const": true }, "current_aria_current": { "const": true } }, "additionalProperties": false },
+        "history": { "type": "object", "required": ["back", "forward", "preserves_branch_state"], "properties": { "back": { "const": true }, "forward": { "const": true }, "preserves_branch_state": { "const": true } }, "additionalProperties": false },
+        "clear": { "type": "object", "required": ["to_any_level", "removes_descendants_only"], "properties": { "to_any_level": { "const": true }, "removes_descendants_only": { "const": true } }, "additionalProperties": false },
+        "copy_stable_path": { "type": "object", "required": ["enabled", "includes_node_refs", "includes_context_fingerprint"], "properties": { "enabled": { "const": true }, "includes_node_refs": { "const": true }, "includes_context_fingerprint": { "const": true } }, "additionalProperties": false },
+        "focus_after_navigation": { "enum": ["new_level_heading", "selected_node"] }
+      },
+      "additionalProperties": false
+    },
+    "resident_dossier": {
+      "type": "object",
+      "required": ["desktop_viewport_resident", "tablet_tabbed_or_adjacent", "mobile_auto_reveal", "selection_updates_same_page", "preserves_source_in_view"],
+      "properties": {
+        "desktop_viewport_resident": { "const": true },
+        "tablet_tabbed_or_adjacent": { "const": true },
+        "mobile_auto_reveal": { "const": true },
+        "selection_updates_same_page": { "const": true },
+        "preserves_source_in_view": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "required": ["enabled", "max_branches", "independent_cursors", "shared_context", "difference_table"],
+      "properties": {
+        "enabled": { "const": true },
+        "max_branches": { "const": 2 },
+        "independent_cursors": { "const": true },
+        "shared_context": { "const": true },
+        "difference_table": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "render_contract": {
+      "type": "object",
+      "required": ["archetype", "ordered_composition", "presentations", "same_truth_all_presentations", "provenance_xray", "motion", "reduced_motion"],
+      "properties": {
+        "archetype": { "const": "network" },
+        "ordered_composition": { "type": "array", "minItems": 6, "items": { "type": "string", "minLength": 1 } },
+        "presentations": { "type": "array", "minItems": 5, "uniqueItems": true, "items": { "enum": ["visual", "narrative", "table", "json", "explain"] } },
+        "same_truth_all_presentations": { "const": true },
+        "provenance_xray": { "const": true },
+        "motion": { "enum": ["draw_forward_rewind_back", "none"] },
+        "reduced_motion": { "const": "immediate_state_and_focus" }
+      },
+      "additionalProperties": false
+    },
+    "operational_states": {
+      "type": "object",
+      "required": ["loading", "empty", "partial", "stale", "offline", "error", "mixed_truth", "privacy_suppressed"],
+      "additionalProperties": { "$ref": "#/$defs/stateBehavior" },
+      "properties": {
+        "loading": { "$ref": "#/$defs/stateBehavior" }, "empty": { "$ref": "#/$defs/stateBehavior" }, "partial": { "$ref": "#/$defs/stateBehavior" }, "stale": { "$ref": "#/$defs/stateBehavior" }, "offline": { "$ref": "#/$defs/stateBehavior" }, "error": { "$ref": "#/$defs/stateBehavior" }, "mixed_truth": { "$ref": "#/$defs/stateBehavior" }, "privacy_suppressed": { "$ref": "#/$defs/stateBehavior" }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "required": ["keyboard_traversal", "ordered_tree_twin", "screen_reader_announcements", "high_contrast", "color_independent", "zoom_200_percent", "reduced_data", "minimum_control_px"],
+      "properties": {
+        "keyboard_traversal": { "const": true }, "ordered_tree_twin": { "const": true }, "screen_reader_announcements": { "const": true }, "high_contrast": { "const": true }, "color_independent": { "const": true }, "zoom_200_percent": { "const": true }, "reduced_data": { "const": true }, "minimum_control_px": { "type": "integer", "minimum": 38 }
+      },
+      "additionalProperties": false
+    },
+    "truth_boundary": {
+      "type": "object",
+      "required": ["open_action_details_without_execution", "implicit_writes", "unauthorized_values_enter_dom", "evidence_refs_immutable"],
+      "properties": {
+        "open_action_details_without_execution": { "const": true },
+        "implicit_writes": { "const": 0 },
+        "unauthorized_values_enter_dom": { "const": false },
+        "evidence_refs_immutable": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "stage": { "enum": ["outcome", "node", "sphere", "cohort", "sku_or_operation", "actor", "action", "receipt", "evidence"] },
+    "objectRef": { "type": "object", "required": ["contract", "id"], "properties": { "contract": { "type": "string", "minLength": 1 }, "id": { "type": "string", "minLength": 1 } }, "additionalProperties": false },
+    "stateBehavior": { "type": "object", "required": ["message", "preserve_context", "recovery"], "properties": { "message": { "type": "string", "minLength": 1 }, "preserve_context": { "type": "boolean" }, "recovery": { "type": "string", "minLength": 1 } }, "additionalProperties": false }
+  },
+  "additionalProperties": false
+}

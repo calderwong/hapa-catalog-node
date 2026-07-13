@@ -1,0 +1,356 @@
+:root {
+  color-scheme: dark;
+  --bg: #030710;
+  --panel: #0a1321;
+  --line: #244158;
+  --cyan: #22eaff;
+  --lime: #b7ff58;
+  --human: #ffb14f;
+  --agent: #b68aff;
+  --text: #eefaff;
+  --muted: #8fa8b8;
+  font:
+    15px/1.45 Inter,
+    system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 75% 0, #17213e, transparent 42%), var(--bg);
+  color: var(--text);
+}
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: #0c1928;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 0.55rem;
+}
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #ffe16b;
+  outline-offset: 2px;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: white;
+  color: black;
+  padding: 0.6rem;
+}
+.mast {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem clamp(1rem, 4vw, 4rem);
+  border-bottom: 1px solid var(--line);
+}
+.mast span,
+.braid span,
+#dossier > span,
+.assignment span,
+.footer span {
+  color: var(--cyan);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+.mast h1 {
+  font-size: clamp(2.3rem, 6vw, 5rem);
+  line-height: 0.92;
+  margin: 0.35rem 0;
+}
+.mast p,
+.mast small {
+  color: var(--muted);
+}
+.mast aside {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  max-width: 22rem;
+}
+main {
+  padding: 1.2rem clamp(1rem, 4vw, 4rem) 5rem;
+}
+.selector {
+  display: flex;
+  gap: 0.8rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.selector label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: min(28rem, 70vw);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 0.7fr);
+  gap: 1rem;
+  align-items: start;
+}
+.identity,
+.snapshot,
+.braid,
+#dossier,
+.assignment,
+.footer article,
+#twin {
+  background: linear-gradient(145deg, #0b1726, #07101b);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1rem;
+}
+.identity {
+  border-left: 4px solid var(--lime);
+}
+.identity h2 {
+  margin: 0.2rem 0;
+}
+.identity code {
+  word-break: break-all;
+  color: var(--muted);
+}
+.snapshot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+.cell {
+  position: relative;
+  text-align: left;
+  min-height: 10rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: #07111d;
+}
+.cell strong,
+.cell small,
+.cell code {
+  display: block;
+}
+.cell strong {
+  font-size: 1.6rem;
+  color: var(--lime);
+}
+.cell small {
+  color: var(--muted);
+}
+.cell.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 24px #22eaff55;
+}
+.cell.active::after {
+  content: "CITATION FOCUS";
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
+  color: var(--cyan);
+  font-size: 0.65rem;
+}
+.braid {
+  margin-top: 1rem;
+}
+.braid article {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  margin: 0.6rem 0;
+  border-left: 3px solid var(--human);
+  background: #07101a;
+}
+.braid article[data-speaker="agent"] {
+  border-color: var(--agent);
+}
+.braid article i {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--human);
+  color: #111;
+  font-style: normal;
+  font-weight: bold;
+}
+.braid article[data-speaker="agent"] i {
+  background: var(--agent);
+}
+.braid article p {
+  margin: 0.2rem 0;
+}
+.braid small {
+  color: var(--muted);
+}
+#reply {
+  display: grid;
+  grid-template-columns: 10rem 1fr auto;
+  gap: 0.6rem;
+  align-items: end;
+}
+#reply label {
+  display: grid;
+  gap: 0.2rem;
+}
+textarea {
+  min-height: 5rem;
+}
+#dossier {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+#dossier dl div {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+#dossier dt {
+  color: var(--muted);
+}
+#dossier dd {
+  margin: 0;
+  word-break: break-word;
+}
+.assignment {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+.assignment div {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.footer button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0.45rem 0;
+}
+.faces {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  overflow: auto;
+}
+.faces [aria-selected="true"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+#twin {
+  margin-top: 0.5rem;
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.55rem;
+  border-bottom: 1px solid var(--line);
+}
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+dialog {
+  background: #07111d;
+  color: var(--text);
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  max-width: 35rem;
+}
+#status {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  background: #12304a;
+  padding: 0.7rem;
+  border-radius: 8px;
+  opacity: 0;
+}
+#status.show {
+  opacity: 1;
+}
+@media (max-width: 850px) {
+  .mast {
+    display: grid;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  #dossier {
+    position: relative;
+    max-height: none;
+  }
+  .assignment {
+    display: grid;
+  }
+  .footer {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .snapshot {
+    grid-template-columns: 1fr;
+  }
+  .selector {
+    display: grid;
+  }
+  .selector > * {
+    width: 100%;
+  }
+  #reply {
+    grid-template-columns: 1fr;
+  }
+  .mast h1 {
+    font-size: 2.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  * {
+    box-shadow: none !important;
+  }
+  .cell.active {
+    outline: 4px solid Highlight;
+  }
+}

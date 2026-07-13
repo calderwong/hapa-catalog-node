@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.lovable-agent-workspaces.v1.schema.json",
+  "title": "Hapa Lovable Agent Workspaces v1",
+  "type": "object",
+  "required": ["contract", "workspaces", "operating_room_controls", "claim_classes", "design_semantics", "safety"],
+  "properties": {
+    "contract": { "const": "hapa.lovable-agent-workspaces.v1" },
+    "workspaces": {
+      "type": "array",
+      "items": { "enum": ["agent_operating_room", "guided_onboarding", "identity_scope_map", "council_decision_room", "budget_spend_cockpit", "scenario_sandbox", "business_outcome_story"] },
+      "minItems": 7,
+      "uniqueItems": true
+    },
+    "operating_room_controls": {
+      "type": "array",
+      "items": { "enum": ["compare", "constrain", "approve", "pause", "resume", "replay", "clone", "reassign", "retire"] },
+      "uniqueItems": true
+    },
+    "claim_classes": {
+      "type": "array",
+      "items": { "enum": ["verified_fact", "assumption", "agent_recommendation", "committed_action", "external_receipt", "measured_outcome"] },
+      "uniqueItems": true
+    },
+    "design_semantics": {
+      "type": "object",
+      "required": ["hue", "motion", "intensity"],
+      "properties": {
+        "hue": { "const": "identity" },
+        "motion": { "const": "activity" },
+        "intensity": { "const": "priority" }
+      },
+      "additionalProperties": false
+    },
+    "safety": {
+      "type": "object",
+      "required": ["external_writes_default", "authority_bypass", "budget_reallocation_requires_explicit_commit", "human_gate_project_blocker"],
+      "properties": {
+        "external_writes_default": { "const": 0 },
+        "authority_bypass": { "const": false },
+        "budget_reallocation_requires_explicit_commit": { "const": true },
+        "human_gate_project_blocker": { "const": false }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

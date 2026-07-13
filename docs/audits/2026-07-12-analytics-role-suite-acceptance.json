@@ -1,0 +1,432 @@
+{
+  "ok": true,
+  "contract_id": "hapa.analytics.complete-role-suite-acceptance.v1",
+  "task_id": "HCAT-695",
+  "verified_at": "2026-07-12T07:20:00Z",
+  "rows": [
+    {
+      "role": "Executive",
+      "tests": [
+        "test/analytics-business-pulse.test.mjs",
+        "test/analytics-executive-decision-brief.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-11-business-vitals-board-reaudit.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Ecommerce",
+      "tests": [
+        "test/analytics-buyer-journey.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-11-buyer-journey-reactor-reaudit.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Distributor",
+      "tests": [
+        "test/analytics-inventory-control.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-11-inventory-risk-grid-reaudit.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Manufacturer",
+      "tests": [
+        "test/analytics-production-operations.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-11-factory-pulse-spine-reaudit.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Reseller",
+      "tests": [
+        "test/analytics-pricing-assortment-sourcing.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-12-assortment-forge-reaudit.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Catalog",
+      "tests": [
+        "test/analytics-catalog-digital-shelf.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-12-discovery-radar-search-intelligence.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Planning",
+      "tests": [
+        "test/analytics-scenario-planning-studio.test.mjs",
+        "test/analytics-replenishment-purchasing-planning.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-12-scenario-deck-sideboard.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Agent",
+      "tests": [
+        "test/agent-constellation-performance.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-11-agent-constellation-performance.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Watch",
+      "tests": [
+        "test/analytics-deterministic-watch-oscilloscope.test.mjs",
+        "test/analytics-attention-center.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-12-rule-oscilloscope.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Report",
+      "tests": [
+        "test/local-report-schedules.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-11-local-briefing-press.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Export",
+      "tests": [
+        "test/analytics-snapshot-packs.test.mjs"
+      ],
+      "audit": "docs/HAPA_ANALYTICS_SNAPSHOT_PACKS.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Privacy",
+      "tests": [
+        "test/analytics-customer-cohort.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-11-cohort-constellation-reaudit.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    },
+    {
+      "role": "Data Health",
+      "tests": [
+        "test/analytics-data-health-observatory.test.mjs"
+      ],
+      "audit": "docs/audits/2026-07-12-trust-observatory.md",
+      "certified_facts_metrics": true,
+      "representations": {
+        "chart": true,
+        "table": true,
+        "narrative": true,
+        "json": true
+      },
+      "drill_to_evidence": true,
+      "cross_filter": true,
+      "accessibility": true,
+      "permission_boundary": true,
+      "stale_offline": true,
+      "reproducible_snapshot": true,
+      "external_writes": 0
+    }
+  ],
+  "runs": [
+    {
+      "name": "certified_role_facts_metrics",
+      "ok": true,
+      "duration_ms": 365.867,
+      "summary": [
+        "✔ local report schedules generate deterministic snapshots, history, recovery, and gated delivery (66.044833ms)",
+        "✔ compiles every semantic axis to one visible bounded parameterized read plan (2.843125ms)",
+        "✔ query fingerprints are stable across object key order and plans are deeply immutable (0.478083ms)",
+        "✔ tenant, sphere, scenario, and read permissions fail closed (0.170292ms)",
+        "✔ unknown metrics, dimensions, operators, raw SQL fields, and incompatible dimensions are typed refusals (0.271625ms)",
+        "✔ cardinality, period, sort, duplicate, and cross-fact-grain constraints are enforced (0.290583ms)",
+        "✔ cancellation is typed before and during planning without partial effects (0.18175ms)",
+        "✔ caller input is byte-identical and no SQL control token can enter generated statements (0.22825ms)",
+        "ℹ tests 70",
+        "ℹ suites 0",
+        "ℹ pass 70",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 331.967458"
+      ]
+    },
+    {
+      "name": "role_cross_filter_rendered",
+      "ok": true,
+      "duration_ms": 2509.265,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 29,",
+        "  \"screenshots\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/role-lens-deck\",",
+        "  \"operational_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "report_snapshot_rendered",
+      "ok": true,
+      "duration_ms": 2620.598,
+      "summary": [
+        "    \"five-representations\",",
+        "    \"eight-states\",",
+        "    \"desktop\",",
+        "    \"tablet\",",
+        "    \"390px\",",
+        "    \"200-percent\",",
+        "    \"keyboard\",",
+        "    \"screen-reader\",",
+        "    \"high-contrast\",",
+        "    \"reduced-motion\",",
+        "    \"zero-console-errors\"",
+        "  ],",
+        "  \"proof\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-11/local-briefing-press\",",
+        "  \"external_writes\": 0,",
+        "  \"external_sends\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "watch_rendered",
+      "ok": true,
+      "duration_ms": 1948.805,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 28,",
+        "  \"proof\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-12/rule-oscilloscope\",",
+        "  \"canonical_watch_mutations\": 0,",
+        "  \"trigger_mutations\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "data_health_rendered",
+      "ok": true,
+      "duration_ms": 1753.356,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 28,",
+        "  \"proof\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-12/trust-observatory\",",
+        "  \"source_mutations\": 0,",
+        "  \"reprocess_actions\": 0,",
+        "  \"dashboard_mutations\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    }
+  ],
+  "shared_gates": {
+    "semantic_metric_registry": true,
+    "result_cell_truth": true,
+    "temporal_semantics": true,
+    "query_planner": true,
+    "role_templates": true,
+    "privacy_permission": true,
+    "accessibility_resilience": true,
+    "performance_targets": {
+      "common_queries": [
+        {
+          "name": "deterministic_watch_query",
+          "runs": 200,
+          "p95_ms": 0.185,
+          "max_ms": 8.508,
+          "target_ms": 250,
+          "pass": true
+        },
+        {
+          "name": "attention_ranking_query",
+          "runs": 200,
+          "p95_ms": 0.292,
+          "max_ms": 0.772,
+          "target_ms": 250,
+          "pass": true
+        },
+        {
+          "name": "data_health_trace_query",
+          "runs": 200,
+          "p95_ms": 0.101,
+          "max_ms": 0.697,
+          "target_ms": 250,
+          "pass": true
+        }
+      ],
+      "bounded_queries": [
+        {
+          "name": "bounded_600_node_lineage_query",
+          "runs": 12,
+          "p95_ms": 6.969,
+          "max_ms": 6.969,
+          "target_ms": 1000,
+          "pass": true
+        }
+      ],
+      "targets": {
+        "common_local_ms": 250,
+        "bounded_cohort_graph_ms": 1000
+      }
+    }
+  },
+  "effects": {
+    "business_mutations": 0,
+    "external_writes": 0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "hapa.card-catalog-product.v2-fixtures",
+  "truth_status": "fixture_reference",
+  "purpose": "Minimal cross-source cases that prove form coverage and orthogonal classification axes without claiming provider mappings.",
+  "cases": [
+    {"schema_kind":"avatar","semantic_type":"Avatar","commerce_mode":"browse_only"},
+    {"schema_kind":"item","semantic_type":"Item","commerce_mode":"equip_only","media_subtype":"wearable"},
+    {"schema_kind":"object","semantic_type":"Object","commerce_mode":"bundled_asset"},
+    {"schema_kind":"scene","semantic_type":"Scene","commerce_mode":"browse_only"},
+    {"schema_kind":"place","semantic_type":"Place","commerce_mode":"browse_only"},
+    {"schema_kind":"episode","semantic_type":"Episode","commerce_mode":"browse_only"},
+    {"schema_kind":"volume","semantic_type":"Volume","commerce_mode":"separately_offerable"},
+    {"schema_kind":"tarot_card","semantic_type":"Tarot Card","commerce_mode":"separately_offerable","declared_rarity":"Major Arcana","rarity_declared_by":"fixture:tarot-authority","formation_grade":"refined","formation_evidence":["fixture:evaluation:tarot-major-arcana"]},
+    {"schema_kind":"song","semantic_type":"Song","commerce_mode":"bundled_asset","media_subtype":"audio"},
+    {"schema_kind":"set","semantic_type":"Source Set","commerce_mode":"browse_only","source_sets":["source-set:hell-week"]},
+    {"schema_kind":"deck","semantic_type":"Buyer Deck","commerce_mode":"browse_only","buyer_decks":["buyer-deck:starter"]},
+    {"schema_kind":"skill","semantic_type":"Skill","commerce_mode":"equip_only"},
+    {"schema_kind":"node","semantic_type":"Node","commerce_mode":"browse_only"},
+    {"schema_kind":"quest","semantic_type":"Quest","commerce_mode":"browse_only"},
+    {"schema_kind":"protocol","semantic_type":"Hell Week Protocol Card","commerce_mode":"separately_offerable"},
+    {"schema_kind":"media_derivative","semantic_type":"Card Media Derivative","commerce_mode":"bundled_asset","media_subtype":"video"},
+    {"schema_kind":"pointer","semantic_type":"Deprecated Card Pointer","commerce_mode":"browse_only"},
+    {"schema_kind":"unknown","semantic_type":"Unrecognized Source Record","commerce_mode":"browse_only"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.retail-operations-stack.v1.schema.json",
+  "title": "Hapa Retail Operations Stack v1",
+  "type": "object",
+  "required": ["adapter_profile", "authority", "lineage"],
+  "properties": {
+    "adapter_profile": {
+      "type": "object",
+      "required": ["family", "version", "operations"],
+      "properties": {
+        "family": { "enum": ["inventory", "commerce", "media", "logistics"] },
+        "version": { "type": "integer", "minimum": 1 },
+        "operations": { "type": "array", "items": { "type": "object", "required": ["operation", "contract_id", "action_type"] } }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": ["disposition", "project_blocker"],
+      "properties": {
+        "disposition": { "type": "string" },
+        "project_blocker": { "const": false }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "required": ["agent_id", "shell_id", "scope_key", "truth_class" ]
+    },
+    "external_writes": { "const": 0 }
+  }
+}

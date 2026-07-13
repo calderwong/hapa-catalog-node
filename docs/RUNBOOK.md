@@ -1,5 +1,7 @@
 # .hapaCatalog Runbook
 
+Set `$HAPA_CATALOG_ROOT` to this checkout and `$HAPA_CATALOG_STATE_ROOT` to external mutable state. Keep databases, tokens, logs, imports, caches, generated projections, and raw verification artifacts outside Git.
+
 ## Install
 
 ```bash
@@ -10,10 +12,16 @@ npm install
 
 ```bash
 npm test
+npm run docs:surfaces
+npm run docs:check
+npm run repo:check
+npm run web:e2e
 npm run desktop:smoke
 npm run performance:smoke
 NODE_NO_WARNINGS=1 node bin/hapa-catalog.mjs self-test
 ```
+
+The verification layers are distinct: Node unit/API integration, Playwright-driven rendered Chrome workflows, actual Electron main-process/`BrowserWindow` launch, performance smoke, and the CLI self-test. Browser and Electron failures print a redacted temporary artifact path for diagnosis.
 
 ## Start Web/API
 
@@ -24,10 +32,28 @@ HAPA_CATALOG_TOKEN=test-token npm start
 Open:
 
 ```text
-http://127.0.0.1:8768
+http://127.0.0.1:8770
 ```
 
-Paste `test-token` into the web UI bearer token field for local testing.
+The first-party UI signs in automatically as the primary credential-bound identity through an HttpOnly same-origin loopback session. Protected features share one recovery protocol: an expired or lost session reconnects once and resumes the rejected request; concurrent failures share the handshake. Connection loss never becomes false zero/empty data, and ambiguous failures are not replayed. Use Sign Out to suppress automatic recovery across reload and Reconnect to resume explicitly. `test-token` remains available to CLI/API callers but is never entered into or displayed by the UI. See [Hapa UI Session Recovery Protocol](HAPA_UI_SESSION_RECOVERY_PROTOCOL.md).
+
+## Persistent macOS Service
+
+The owned LaunchAgent template is `ops/ai.hapa.catalog.plist`. Render it with local source, state, and Node paths; the generated plist lives outside the repository.
+
+```bash
+npm run launch-agent:install
+plutil -lint "$HOME/Library/LaunchAgents/ai.hapa.catalog.plist"
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/ai.hapa.catalog.plist"
+launchctl kickstart -k "gui/$(id -u)/ai.hapa.catalog"
+```
+
+Inspect or stop it with:
+
+```bash
+launchctl print "gui/$(id -u)/ai.hapa.catalog"
+launchctl bootout "gui/$(id -u)/ai.hapa.catalog"
+```
 
 ## Start Desktop
 
@@ -36,6 +62,8 @@ npm run desktop
 ```
 
 The desktop wrapper starts the loopback server and loads the same web operator UI.
+
+Browser and Electron session recovery are intentionally identical. `npm run multiverse:web-smoke`, `npm run web:e2e`, and `npm run desktop:smoke` cover pending-auth rendering, dropped-session singleflight recovery, protected mutation recovery, explicit sign-out persistence, and the Electron path.
 
 ## Sample Import
 
@@ -60,7 +88,7 @@ node bin/hapa-catalog.mjs forecast run --sku ALPHA-RING-9 --location main-bin
 node bin/hapa-catalog.mjs forecast dashboard --increment weeks --granularity category --sort-by supply_time_units
 node bin/hapa-catalog.mjs forecast assumptions
 node bin/hapa-catalog.mjs forecast purchase-orders --sku ALPHA-RING-9
-node bin/hapa-catalog.mjs forecast override --sku ALPHA-RING-9 --bucket-start 2026-07-19 --metric projected_units --value 42 --reason-code pilot_adjustment --rationale "Design partner expects promo lift"
+node bin/hapa-catalog.mjs forecast override --sku ALPHA-RING-9 --bucket-start 2026-07-19 --field projected_units --value 42 --reason-code pilot_adjustment --rationale "Design partner expects promo lift"
 node bin/hapa-catalog.mjs forecast experiment --sku ALPHA-RING-9 --methods baseline seasonal promotion --assumption-set-id assumption-seasonal-promo
 node bin/hapa-catalog.mjs forecast subscriber-payload --increment weeks --granularity sku
 ```
@@ -83,12 +111,12 @@ node bin/hapa-catalog.mjs forecast quality
 Canonical board:
 
 ```text
-/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/hapa-overwatch-kanban/data/hapa-app-hapa-catalog-node/events.ndjson
+$HAPA_OVERWATCH_KANBAN_ROOT/data/hapa-app-hapa-catalog-node/events.ndjson
 ```
 
-The board endpoint and web Board tab reconstruct cards from the append-only event log. The MVP drain should show all HCAT cards in Done after the verification checkpoint is appended.
+The board endpoint and web Board tab reconstruct cards from the append-only event log. Each drain is a bounded immutable tranche: later cards do not retroactively reopen an earlier release receipt.
 
-## Parity Drain
+## Historical Parity Drain
 
 ```bash
 node bin/hapa-catalog.mjs next-cycle run --phase parity-docs-ui --actor cli
@@ -96,7 +124,7 @@ node bin/hapa-catalog.mjs next-cycle artifacts --phase "Phase 49"
 node bin/hapa-catalog.mjs next-cycle tests --status passed
 ```
 
-Use the web/desktop Ops `Parity` action for the same drain from the operator console. Review `docs/OPERATOR_GUIDE.md`, `docs/SCREENSHOT_CHECKLIST.md`, and `docs/RELEASE_HANDOFF.md` before moving HCAT-260 through HCAT-284 to Done.
+This command documents the historical HCAT-260..284 scaffold and is frozen unless `HAPA_CATALOG_ENABLE_LEGACY_DRAIN=1` is explicitly set for controlled migration tests. Current work is coordinated directly through the append-only board and verified with the source-backed documentation/repository gates.
 
 ## GitHub Pages Demo
 

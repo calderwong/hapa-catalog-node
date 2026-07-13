@@ -1,0 +1,49 @@
+{
+  "schema_version": "hapa.card-multiverse-census.v1",
+  "observed_at": "2026-07-11T22:44:00.000Z",
+  "truth_class": "verified_read_only_source_census",
+  "ok": true,
+  "adapter_version": "hapa.card-multiverse-census.v1",
+  "providers": [
+    {"id":"avatar_builder_avatar","role":"authority","schema":"hapa.avatar-store.v1","sha256":"7e57391f0742077293610400e6481b99de6f858ad04f857ab8b8e1de706d60d7","bytes":313646907},
+    {"id":"avatar_builder_item","role":"authority","schema":"hapa.item-manager-store.v1","sha256":"70949baecbaf06fb6c3020f62c526a59b854b0b8e2e11fccba97706ce756005a","bytes":74018686},
+    {"id":"avatar_builder_inventory","role":"authority","schema":"hapa.inventory-store.v1","sha256":"9127dc966a192d314776dda82a273fdf5af07a2b649422ad63bec683c4e1b7ab","bytes":2570097},
+    {"id":"avatar_builder_scene","role":"authority","schema":"hapa.scene-graph.v1","sha256":"581e3b0af99a4fcf8778814d258d99252a743d53c55db4c9c5899cd9f955d4b4","bytes":97482242},
+    {"id":"avatar_builder_tarot","role":"authority","schema":"hapa.tarot-library.v1","sha256":"24d55da7ef772a7ccf7f5ff4899386de81f84fc9e75ca2bdb0115b0602985864","bytes":5986705},
+    {"id":"avatar_builder_song","role":"authority","schema":"hapa.songs.store.v1","sha256":"071e099cefae8355c4343684d6f6c52f82b96a53f1091b5277d5a99da57b1e25","bytes":12202030},
+    {"id":"avatar_builder_media_library","role":"enrichment_index","schema":"hapa.system-media-library.v1","sha256":"6f81db2f70a900f46e50531dd2fd033879d50972f04b11b2de748b0f5dd53ebe","bytes":131985357},
+    {"id":"dev_proto_wiki_cards","role":"accepted_mirror","schema":"hapa_dev_proto_card_markdown","sha256":"9c5d778158dabfdb3e987df8b787a11f619d168989942e3d2ced81cea1268678","bytes":12659055,"records":1947},
+    {"id":"dev_proto_wiki_media","role":"accepted_mirror","schema":"hapa_dev_proto_media_markdown","sha256":"ba9c4d3c50a32865e07da21994b841c69e1206c90015889969013f2274338709","bytes":3855166,"records":1765},
+    {"id":"dev_proto_wiki_runs","role":"accepted_mirror","schema":"hapa_dev_proto_run_markdown","sha256":"83d95ebeea966d3c697d476b904ba11e8dca8964528fc4a083cb1be39829be15","bytes":52453,"records":6},
+    {"id":"dev_proto_live_sqlite","role":"rebuildable_projection","schema":"sqlite-user-0:projection-2","sha256":"ebd50db4c32d1173d4150db982873b203cc3981314f29357d666a231a86b7ff2","bytes":70627328}
+  ],
+  "avatar_builder": {
+    "avatars":{"cards":74,"teams":10,"minds":74,"character_sheets":61,"assets":6152,"image":2743,"video":3408,"model":1,"parent_asset_links":2510,"derived_assets":1455,"video_branch_links":2377},
+    "items":{"cards":1438,"kinds":9,"card_types":31,"media_assets":2371,"history_events":9344,"source_refs":5858,"connection_references":25113},
+    "inventory":{"avatar_inventories":74,"hardpoint_families":6,"library_entries":3900,"deck_entries":2271,"card_state_events":4490,"deck_states":2258,"equipped_states":2232,"referenced_item_cards":1399,"inventories_with_contract_drift":64},
+    "world":{"places":74,"place_card_records":74,"distinct_place_card_ids":69,"scenes":224,"episodes":119,"volumes":6,"timelines":2,"assets":4956,"media_slots":8143},
+    "tarot":{"cards":195,"decks":1,"sets":1,"spreads":0,"assets":367,"deck_linked":176,"set_linked":186,"avatar_links":314},
+    "songs":{"cards":79,"distinct_ids":79},
+    "media_library":{"records":2565,"relationships":2088}
+  },
+  "dev_proto": {
+    "wiki_records":1947,"full_cards":1941,"pointers":6,"semantic_types":34,"topics":14,"runs":6,"parent_artifacts":5,
+    "duplicate_title_editions":{"groups":34,"records":78,"digest":"78ce3ce1e2112c3d5d4c69c920719590d5a9379ec2391f783bb11a13eb3abe3f"},
+    "media":{"records":1765,"image":1764,"video":1,"orphans":2,"orphan_digest":"5903e825be60a003905daa0b63455cb0546306832f48b51e4d887bc9b00f98f5"}
+  },
+  "dev_projection": {
+    "active_rows":14098,"image_rows":6093,"video_rows":6100,"parent_links":9663,"resolved_parents":9592,"unresolved_parents":71,"set_memberships":207,"set_rows":4,"projection_version":"2","checkpoint":"10169","consistent_read":true
+  },
+  "identity": {
+    "explicit_builder_records":1860,"distinct_builder_ids":1679,
+    "item_tarot_shared":{"count":176,"digest":"e1e6d6e5251c0ba30cf13c3e614a48d1c1b7423ab168f2d5813554b7ce249203"},
+    "duplicate_place_card_ids":{"groups":5,"records":10,"digest":"e4c37d0929784ec5f579c478623fc4e017d218350424790fd0429edb032b13b4"},
+    "wiki_sqlite_overlap":{"count":1941,"digest":"ca0431043a0d884771754a1420691df506a538d8b58969515c85f1468f7b9cfb"},
+    "builder_sqlite_overlap":{"count":0,"digest":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},
+    "matching_rule":"exact_ids_only_no_title_guessing"
+  },
+  "drift":{"baseline":"2026-07-10-card-multiverse-audit","count_checks":36,"count_matches":36,"count_drifts":0,"fingerprint_checks":11,"fingerprint_matches":11,"fingerprint_drifts":0},
+  "privacy":{"raw_records":false,"local_paths":false,"prompts_notes_minds_lore":false,"issue_lists_use_digests":true},
+  "source_mutation":false,
+  "external_writes":0
+}

@@ -1,0 +1,22 @@
+{
+  "contract_id":"hapa.analytics-object-model.v1",
+  "objects":[
+    {"object_type":"metric_definition","name":"Available units","formula":"sum(available_units)","unit":"units","grain":["sku","facility","day"],"compatible_dimensions":["sku","facility","brand"]},
+    {"object_type":"dimension","name":"SKU","value_type":"stable_ref","hierarchy":["category","product","sku"]},
+    {"object_type":"semantic_query","question":"Which SKUs risk stocking out?","metric_refs":["hapa://analytics/metric/available-units"],"dimension_refs":["hapa://analytics/dimension/sku"],"context":{"role":"distributor"},"fingerprint":"query:stockout-risk:v1"},
+    {"object_type":"result_cell","query_ref":"hapa://analytics/query/stockout-risk","metric_ref":"hapa://analytics/metric/available-units","coordinates":{"sku":"HCARD-001"},"value":12,"value_kind":"fact"},
+    {"object_type":"visualization_spec","title":"Availability trend","result_ref":"hapa://analytics/result/stockout-risk","mark":"line","encodings":{"x":"day","y":"value"},"representation_twins":["visual","narrative","table","json","explain"]},
+    {"object_type":"insight","claim_class":"calculation","result_refs":["hapa://analytics/result/stockout-risk"],"statement":"Availability is below the declared policy threshold.","confidence":1,"evidence_refs":["hapa://evidence/inventory/snapshot-1"]},
+    {"object_type":"dashboard_layout","title":"Inventory Control","role":"distributor","presentation":"operator","card_refs":["hapa://analytics/visual/availability-trend"],"layout":{"columns":12}},
+    {"object_type":"annotation","target_ref":"hapa://analytics/result-cell/stockout-risk-HCARD-001","body":"Supplier acknowledgement pending.","author_ref":"hapa://actor/local_operator","created_at":"2026-07-10T00:00:00.000Z"},
+    {"object_type":"watch_rule","name":"Stockout risk","query_ref":"hapa://analytics/query/stockout-risk","condition":{"operator":"lt","value":14},"owner_ref":"hapa://actor/inventory-governor","resolution_policy":{"close_on":"value_recovered"}},
+    {"object_type":"report_snapshot","title":"Daily inventory brief","context":{"role":"distributor"},"query_refs":["hapa://analytics/query/stockout-risk"],"result_refs":["hapa://analytics/result/stockout-risk"],"captured_at":"2026-07-10T00:00:00.000Z","fingerprints":{"query":"query:stockout-risk:v1"}}
+  ],
+  "common": {
+    "version":1,
+    "truth":{"class":"fixture_proof","observed_at":"2026-07-10T00:00:00.000Z","completeness":"complete","confidence":1},
+    "freshness":{"status":"fresh","as_of":"2026-07-10T00:00:00.000Z","policy_seconds":86400},
+    "lineage":[{"source_ref":"hapa://dataset/analytics-fixture","transform_ref":"hapa://transform/passthrough-v1","observed_at":"2026-07-10T00:00:00.000Z"}],
+    "authorization_context":{"tenant_id":"local","identity_id":"local_operator","permissions":["analytics.read"],"decision_effect":"none","suppressed_fields":[]}
+  }
+}

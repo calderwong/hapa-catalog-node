@@ -1,0 +1,364 @@
+:root {
+  color-scheme: dark;
+  --bg: #030711;
+  --panel: #091321;
+  --line: #22445c;
+  --cyan: #20efff;
+  --lime: #b6ff55;
+  --violet: #b889ff;
+  --amber: #ffc457;
+  --text: #effbff;
+  --muted: #91a8b7;
+  font:
+    15px/1.45 Inter,
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 75% 0, #13233b 0, transparent 38%), var(--bg);
+  color: var(--text);
+}
+button,
+select {
+  min-height: 40px;
+  background: #0b1928;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+}
+button:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  background: #fff;
+  color: #000;
+  padding: 0.7rem;
+}
+.mast {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2.2rem clamp(1rem, 4vw, 4rem);
+  border-bottom: 1px solid var(--line);
+}
+.mast span,
+.cohorts span,
+#dossier > span {
+  color: var(--cyan);
+  font-size: 0.72rem;
+  letter-spacing: 0.17em;
+}
+.mast h1 {
+  font-size: clamp(2rem, 5vw, 4.4rem);
+  line-height: 0.94;
+  margin: 0.35rem 0;
+}
+.mast p {
+  color: var(--muted);
+  max-width: 70ch;
+}
+.mast aside {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  max-width: 20rem;
+}
+.mast small {
+  color: var(--muted);
+}
+main {
+  padding: 1.2rem clamp(1rem, 4vw, 4rem) 5rem;
+}
+.controls {
+  display: flex;
+  gap: 0.8rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.controls label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+.summary article,
+.cohorts article {
+  background: linear-gradient(145deg, #0b1725, #07101c);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.summary strong {
+  display: block;
+  font-size: 1.65rem;
+  color: var(--lime);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 0.7fr);
+  gap: 1rem;
+  align-items: start;
+}
+.constellation {
+  min-height: 30rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at center, #10243a, transparent 65%), #050c16;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-content: start;
+}
+.agent {
+  position: relative;
+  text-align: left;
+  min-height: 11rem;
+  padding: 1rem;
+  background: #091727;
+  border: 1px solid #326078;
+  border-radius: 50% 50% 14px 14px;
+  overflow: hidden;
+}
+.agent::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 20%, #20efff26, transparent 45%);
+  pointer-events: none;
+}
+.agent[data-selected="true"] {
+  border-color: var(--lime);
+  box-shadow:
+    0 0 0 2px #b6ff5533,
+    0 0 28px #20efff44;
+}
+.agent[data-out="true"] {
+  opacity: 0.28;
+}
+.agent b,
+.agent small,
+.agent em {
+  display: block;
+  position: relative;
+}
+.agent b {
+  font-size: 1.2rem;
+}
+.agent small {
+  color: var(--muted);
+}
+.agent em {
+  color: var(--amber);
+  font-style: normal;
+  margin-top: 0.8rem;
+}
+.pulse {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+  margin-right: 0.4rem;
+  animation: pulse 1.8s 2;
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.55;
+  }
+}
+#dossier {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  background: #091321;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.2rem;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.metric-grid div {
+  padding: 0.6rem;
+  background: #06101b;
+  border-radius: 7px;
+}
+.metric-grid small,
+.path small {
+  display: block;
+  color: var(--muted);
+}
+.path {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.path li {
+  border-left: 3px solid var(--violet);
+  padding: 0.5rem 0.7rem;
+  background: #07101a;
+}
+.path li[data-unsupported="true"] {
+  display: none;
+}
+.refusal {
+  color: var(--amber);
+  border: 1px dashed var(--amber);
+  padding: 0.7rem;
+  border-radius: 8px;
+}
+.cohorts {
+  margin-top: 1rem;
+}
+.cohorts > header {
+  margin: 2rem 0 1rem;
+}
+.cohorts > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.faces {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  overflow: auto;
+}
+.faces [aria-selected="true"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.twin {
+  margin-top: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: auto;
+}
+.twin table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.twin th,
+.twin td {
+  text-align: left;
+  padding: 0.55rem;
+  border-bottom: 1px solid var(--line);
+}
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.loading {
+  grid-column: 1/-1;
+  color: var(--muted);
+}
+dialog {
+  background: #07111d;
+  color: var(--text);
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  max-width: 36rem;
+}
+#status {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  background: #10283a;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#status.show {
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .mast {
+    display: grid;
+  }
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  #dossier {
+    position: relative;
+    top: auto;
+    max-height: none;
+  }
+  .constellation,
+  .cohorts > div {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .summary,
+  .constellation,
+  .cohorts > div {
+    grid-template-columns: 1fr;
+  }
+  .mast h1 {
+    font-size: 2.6rem;
+  }
+  .controls > * {
+    width: 100%;
+  }
+  .agent {
+    border-radius: 14px;
+    min-height: 9rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  * {
+    box-shadow: none !important;
+  }
+  .agent[data-selected="true"] {
+    outline: 4px solid Highlight;
+  }
+}

@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Behavior Lattice</title><link rel="icon" href="data:,"><style>:root{color-scheme:dark;--b:#02040a;--p:#07101e;--i:#f4f8ff;--m:#aeb9ca;--l:#32415a;--c:#00f3ff;--v:#9d74ff;--g:#39ff14;--r:#ff4d6d;--mono:ui-monospace,monospace;font-family:Inter,system-ui}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 85% 0,#9d74ff22,transparent 32%),var(--b);color:var(--i)}
+main{width:min(1300px,calc(100% - 28px));margin:auto;padding:26px 0 50px;display:grid;gap:16px}
+main>*,.lattice{min-width:0;max-width:100%}
+span{color:var(--c);font:800 10px var(--mono);letter-spacing:.12em}
+h1{font-size:clamp(48px,8vw,96px);margin:5px 0;line-height:.92}
+p{color:var(--m)}
+.lattice,.deck,.states{border:1px solid #00f3ff66;background:#050b17}
+.head{display:grid;grid-template-columns:1fr auto;gap:18px;padding:22px;border-bottom:1px solid var(--l)}
+h2{font-size:clamp(26px,4vw,46px);margin:5px 0}
+.privacy{padding:14px;border:1px solid var(--g);display:grid;gap:4px;min-width:270px}
+.privacy strong{color:var(--g)}
+.controls,.tabs{display:flex;gap:6px;padding:12px;overflow:auto;border-bottom:1px solid var(--l)}
+button{min-height:40px;padding:8px 12px;border:1px solid var(--l);background:#081326;color:var(--m);font:750 10px var(--mono);text-transform:uppercase;cursor:pointer}
+button[aria-pressed=true],button[aria-selected=true],button:hover{color:var(--c);border-color:var(--c)}
+button:focus-visible{outline:2px solid #f6c96d}
+.population{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--l)}
+.population div{padding:12px;border-right:1px solid var(--l);display:grid;gap:4px}
+.population strong{font:800 20px var(--mono)}
+.matrix-wrap{padding:20px;overflow:auto}
+.matrix{min-width:740px;display:grid;grid-template-columns:130px repeat(5,1fr);gap:6px}
+.matrix b{padding:10px;color:var(--m);font:700 10px var(--mono)}
+.cell{min-height:78px;display:grid;place-items:center;gap:2px;background:color-mix(in srgb,var(--c) calc(var(--rate)*70%),#07101e);border:1px solid var(--l);animation:enter 420ms both}
+.cell strong{font:900 19px var(--mono)}
+.cell small{color:var(--m)}
+.cell.selected{outline:3px solid var(--v);box-shadow:0 0 22px #9d74ff66}
+.cell.suppressed{background:repeating-linear-gradient(135deg,#151b2a 0 6px,#090e19 6px 12px);color:var(--m)}
+.dock{display:grid;grid-template-columns:1fr 1.4fr 1fr auto;gap:12px;align-items:center;padding:16px;border-block:1px solid #9d74ff66;background:#9d74ff0d}
+.dock div{display:grid;gap:4px}
+.dock code{color:var(--v)}
+.twin{padding:16px;min-height:120px;overflow:auto}
+.twin table{width:100%;min-width:700px;border-collapse:collapse}
+.twin td,.twin th{padding:9px;border:1px solid var(--l);text-align:left}
+.seal{padding:14px;border-top:1px solid var(--l);display:grid;gap:4px;min-width:0}
+.seal code{overflow-wrap:anywhere;min-width:0}
+.seal code{color:var(--c)}
+.deck{padding:18px}
+.deck>div{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.deck article{padding:13px;border:1px solid var(--l);min-height:110px}
+.deck strong{display:block;margin-top:8px}
+.states{padding:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@keyframes enter{from{opacity:0;transform:scale(.94)}
+}
+@media(max-width:800px){.head{grid-template-columns:1fr}
+.privacy{min-width:0}
+.population{grid-template-columns:1fr 1fr}
+.dock{grid-template-columns:1fr 1fr}
+.deck>div{grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:480px){main{width:calc(100% - 14px);padding-top:10px}
+.population,.dock{grid-template-columns:1fr}
+.deck>div{grid-template-columns:1fr 1fr}
+.matrix-wrap{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}
+}
+@media(forced-colors:active){.lattice,.privacy,.cell,.dock,.deck article{border:2px solid CanvasText}
+.cell.selected{outline:3px solid Highlight}
+.cell.suppressed{border-style:dashed}
+}
+</style></head><body><main><header><span>HCAT-621 · BEHAVIOR + PORTFOLIO LANGUAGE</span><h1>Behavior Lattice</h1><p>Journeys, cohorts, segments, and assortment share explicit populations, denominators, privacy gates, and authorized records.</p></header><article class="lattice"><header class="head"><div><span>QUESTION + PRIVACY BANNER</span><h2>Which buyer cohorts retain through month three?</h2><p>July buyer population · Retention rate · cohort × period age</p></div><aside class="privacy"><strong>Privacy gate active · k≥5</strong><small>Authorized analyst · record reveal allowed only above threshold</small><small>Suppression = structural omission</small></aside></header><nav class="controls"><button aria-pressed="false">Funnel</button><button aria-pressed="true">Cohort</button><button>Calendar</button><button>RFM</button><button>ABC / XYZ</button><button>Assortment</button></nav><section class="population"><div><span>ENTRY POPULATION</span><strong>120 buyers</strong></div><div><span>DENOMINATOR</span><strong>First purchase month</strong></div><div><span>VISIBLE CELLS</span><strong>11 / 12</strong></div><div><span>RECORD AUTHORITY</span><strong>Analyst · allow</strong></div></section><section class="matrix-wrap"><div class="matrix" role="grid" aria-label="Retention cohort heatmap; arrows traverse cells"><b>Cohort</b><b>M0</b><b>M1</b><b>M2</b><b>M3</b><b>M4</b><b>May</b><button class="cell" style="--rate:1" data-cell="May|M0|40 / 40|100%|cell:may:m0|40 authorized records"><strong>100%</strong><small>40 / 40</small></button><button class="cell selected" style="--rate:.6" data-cell="May|M1|24 / 40|60%|cell:may:m1|24 authorized records"><strong>60%</strong><small>24 / 40</small></button><button class="cell" style="--rate:.4" data-cell="May|M2|16 / 40|40%|cell:may:m2|16 authorized records"><strong>40%</strong><small>16 / 40</small></button><button class="cell" style="--rate:.3" data-cell="May|M3|12 / 40|30%|cell:may:m3|12 authorized records"><strong>30%</strong><small>12 / 40</small></button><button class="cell suppressed" data-cell="May|M4|Suppressed|—|cell:may:m4|No value or record references"><strong>⊘</strong><small>Below k=5</small></button><b>June</b><button class="cell" style="--rate:1" data-cell="June|M0|38 / 38|100%|cell:june:m0|38 authorized records"><strong>100%</strong><small>38 / 38</small></button><button class="cell" style="--rate:.66" data-cell="June|M1|25 / 38|65.8%|cell:june:m1|25 authorized records"><strong>65.8%</strong><small>25 / 38</small></button><button class="cell" style="--rate:.45" data-cell="June|M2|17 / 38|44.7%|cell:june:m2|17 authorized records"><strong>44.7%</strong><small>17 / 38</small></button><button class="cell" style="--rate:.26" data-cell="June|M3|10 / 38|26.3%|cell:june:m3|10 authorized records"><strong>26.3%</strong><small>10 / 38</small></button><b>—</b></div></section><section class="dock" aria-live="polite"><div><span>SELECTED CELL</span><strong data-label>May · M1 · 60%</strong><small data-count>24 / 40 · production</small></div><div><span>POPULATION TRACE</span><strong data-records>40 entry buyers → 24 retained</strong><small>24 authorized record refs · identities not shown here</small></div><div><span>STABLE CELL</span><code data-ref>cell:may:m1</code></div><button data-copy>Copy cell</button></section><nav class="tabs" role="tablist"><button role="tab" data-face="narrative" aria-selected="true">Narrative</button><button role="tab" data-face="table">Table</button><button role="tab" data-face="json">JSON</button><button role="tab" data-face="explain">Explain</button></nav><section class="twin"><div><h3>May retains 60% at M1 and 40% at M2.</h3><p>One M4 cell is suppressed below k=5. Its count, denominator, rate, truth, and record references are absent from every face.</p></div></section><footer class="seal"><span>RESULT SEAL · POPULATION BUYERS-JULY · K≥5 · AUTHORIZED RECORDS ONLY</span><code>sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</code><strong>6 primitives · same safe cells · structural suppression · 0 writes</strong></footer></article><section class="deck"><span>REUSABLE PRIMITIVES</span><div><article><span>FUNNEL</span><strong>Journey stages</strong></article><article><span>COHORT</span><strong>Retention heatmap</strong></article><article><span>CALENDAR</span><strong>Behavior cadence</strong></article><article><span>RFM</span><strong>Customer segments</strong></article><article><span>ABC / XYZ</span><strong>Value × variability</strong></article><article><span>QUADRANT</span><strong>Velocity × margin</strong></article></div></section><details class="states"><summary>Operational states · loading / empty / partial / stale / offline / error / mixed truth / privacy suppressed</summary><p>Suppression never animates as a value and never exposes a protected record in DOM, accessibility, export, or screenshot.</p></details><p id="status" class="sr" role="status" aria-live="polite">Behavior Lattice ready. May M1 selected.</p></main><script>(()=>{const cells=[...document.querySelectorAll('[data-cell]')],status=document.querySelector('#status');let selected=1;function select(i,focus=false){selected=i;cells.forEach((c,n)=>c.classList.toggle('selected',n===i));const[a,b,count,rate,ref,records]=cells[i].dataset.cell.split('|');document.querySelector('[data-label]').textContent=`${a} · ${b} · ${rate}`;document.querySelector('[data-count]').textContent=cells[i].classList.contains('suppressed')?'Privacy suppressed · no value':`${count} · production`;document.querySelector('[data-ref]').textContent=ref;document.querySelector('[data-records]').textContent=cells[i].classList.contains('suppressed')?'Protected population → suppressed outcome':`${count.split(' / ')[1]} entry buyers → ${count.split(' / ')[0]} retained`;status.textContent=`Selected ${a} ${b}. ${records}.`;if(focus)cells[i].focus()}cells.forEach((c,i)=>{c.onclick=()=>select(i);c.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();select((i+(e.key==='ArrowRight'?1:-1)+cells.length)%cells.length,true)}if(e.key==='Escape'){e.preventDefault();select(1,true)}}});const twins={narrative:'<div><h3>May retains 60% at M1 and 40% at M2.</h3><p>One M4 cell is structurally suppressed below k=5.</p></div>',table:'<table><caption>Authorized cohort cells only</caption><tr><th>Cohort</th><th>Age</th><th>Count</th><th>Rate</th><th>Privacy</th><th>Cell</th></tr><tr><td>May</td><td>M1</td><td>24 / 40</td><td>60%</td><td>Allow</td><td>cell:may:m1</td></tr><tr><td>May</td><td>M4</td><td>—</td><td>—</td><td>Suppressed k&lt;5</td><td>cell:may:m4</td></tr></table>',json:'<pre>{"primitive":"cohort_retention","minimum_cohort":5,"visible_cells":11,"suppressed_cells":["cell:may:m4"],"protected_values":null,"external_writes":0}</pre>',explain:'<div><h3>Why this cell is visible</h3><p>Population and denominator are explicit; count meets k≥5; analyst record authorization allows record refs. Suppressed cells are structurally empty.</p></div>'};document.querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-face]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.querySelector('.twin').innerHTML=twins[b.dataset.face];status.textContent=`${b.textContent} twin active; no refetch.`});window.__behaviorProof={contract_id:'hapa.analytics-behavior-visual.v1',primitives:6,minimum_cohort:5,suppressed_values_in_dom:false,operational_writes:0,external_writes:0}})()</script></body></html>

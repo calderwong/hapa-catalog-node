@@ -1,0 +1,34 @@
+{
+  "known_offer": {
+    "offer_id": "offer:signal-lantern:west",
+    "product_id": "hapa-card:avatar-builder:signal-lantern",
+    "roles": {
+      "brand": { "state": "known", "entity_id": "entity:hapa-brand", "display_name": "Hapa Cards", "evidence": [{ "ref": "brand-registry:2026-07", "truth_status": "source_backed", "observed_at": "2026-07-10T17:00:00.000Z" }] },
+      "manufacturer": { "state": "known", "entity_id": "entity:card-forge", "display_name": "Card Forge Works", "evidence": [{ "ref": "manufacturing-lot:CF-88", "truth_status": "external_verified", "observed_at": "2026-07-10T17:01:00.000Z" }] },
+      "distributor": { "state": "known", "entity_id": "entity:cascadia-distribution", "display_name": "Cascadia Distribution", "evidence": [{ "ref": "distribution-contract:CD-4", "truth_status": "source_backed", "observed_at": "2026-07-10T17:02:00.000Z" }] },
+      "seller": { "state": "known", "entity_id": "entity:neon-card-shop", "display_name": "Neon Card Shop", "evidence": [{ "ref": "seller-offer:west", "truth_status": "source_backed", "observed_at": "2026-07-10T17:03:00.000Z" }] }
+    },
+    "rights_owner": { "state": "known", "entity_id": "entity:the-hapa-protocol", "display_name": "The Hapa Protocol", "evidence": [{ "ref": "rights-ledger:signal-lantern", "truth_status": "operator_asserted", "observed_at": "2026-07-10T16:00:00.000Z" }] },
+    "eligibility": { "state": "eligible", "region": "US-WEST", "channel": "storefront", "reasons": [], "evidence": [{ "ref": "eligibility-evaluation:west:44", "truth_status": "derived", "observed_at": "2026-07-10T17:04:00.000Z" }] },
+    "source_authorship": { "state": "known", "authors": [{ "author_id": "source-author:avatar-builder", "display_name": "Hapa Avatar Builder" }], "evidence": [{ "ref": "source-manifest:signal-lantern", "truth_status": "source_backed", "observed_at": "2026-07-10T15:00:00.000Z" }] }
+  },
+  "divergent_offer": {
+    "offer_id": "offer:signal-lantern:archive",
+    "product_id": "hapa-card:avatar-builder:signal-lantern",
+    "roles": {
+      "brand": { "state": "known", "entity_id": "entity:hapa-brand", "display_name": "Hapa Cards", "evidence": [{ "ref": "brand-registry:2026-07", "truth_status": "source_backed", "observed_at": "2026-07-10T17:00:00.000Z" }] },
+      "manufacturer": { "state": "unknown", "entity_id": null, "display_name": null, "candidates": [], "evidence": [{ "ref": "archive-gap:manufacturer", "truth_status": "human_review", "observed_at": "2026-07-10T17:05:00.000Z" }] },
+      "distributor": { "state": "divergent", "entity_id": null, "display_name": null, "candidates": [
+        { "entity_id": "entity:north-distribution", "display_name": "North Distribution", "evidence": [{ "ref": "archive-ledger:north", "truth_status": "source_backed", "observed_at": "2026-07-09T12:00:00.000Z" }] },
+        { "entity_id": "entity:cascadia-distribution", "display_name": "Cascadia Distribution", "evidence": [{ "ref": "invoice:cascadia", "truth_status": "source_backed", "observed_at": "2026-07-09T13:00:00.000Z" }] }
+      ], "evidence": [{ "ref": "conflict:archive-distributor", "truth_status": "human_review", "observed_at": "2026-07-10T17:06:00.000Z" }] },
+      "seller": { "state": "known", "entity_id": "entity:archive-market", "display_name": "Archive Market", "evidence": [{ "ref": "seller-offer:archive", "truth_status": "source_backed", "observed_at": "2026-07-10T17:07:00.000Z" }] }
+    },
+    "rights_owner": { "state": "divergent", "entity_id": null, "display_name": null, "candidates": [
+      { "entity_id": "entity:the-hapa-protocol", "display_name": "The Hapa Protocol", "evidence": [{ "ref": "rights-ledger:signal-lantern", "truth_status": "operator_asserted", "observed_at": "2026-07-10T16:00:00.000Z" }] },
+      { "entity_id": "entity:legacy-collective", "display_name": "Legacy Collective", "evidence": [{ "ref": "archive-rights-note:7", "truth_status": "human_review", "observed_at": "2026-07-08T10:00:00.000Z" }] }
+    ], "evidence": [{ "ref": "rights-conflict:signal-lantern", "truth_status": "human_review", "observed_at": "2026-07-10T17:08:00.000Z" }] },
+    "eligibility": { "state": "unknown", "region": "US-WEST", "channel": "storefront", "reasons": ["rights_owner_divergent"], "evidence": [{ "ref": "eligibility-evaluation:archive:9", "truth_status": "derived", "observed_at": "2026-07-10T17:09:00.000Z" }] },
+    "source_authorship": { "state": "known", "authors": [{ "author_id": "source-author:avatar-builder", "display_name": "Hapa Avatar Builder" }], "evidence": [{ "ref": "source-manifest:signal-lantern", "truth_status": "source_backed", "observed_at": "2026-07-10T15:00:00.000Z" }] }
+  }
+}

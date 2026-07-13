@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Local Briefing Press · .hapaCatalog</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/web/local-briefing-press.css" />
+  </head>
+  <body>
+    <a class="skip" href="#library">Skip to schedule library</a>
+    <header class="mast">
+      <div>
+        <span>LOCAL REPORTS · GUARDED PRESS</span>
+        <h1>Local Briefing Press</h1>
+        <p>
+          Schedule, assemble, seal, recover, and inspect briefing snapshots
+          without implicit outbound delivery.
+        </p>
+      </div>
+      <aside class="shield">
+        <strong>0</strong><span>EXTERNAL SENDS</span
+        ><small id="localStatus">Loading local report state</small
+        ><button id="states">States</button>
+      </aside>
+    </header>
+    <main>
+      <section class="context">
+        <b>LOCAL-ONLY STATUS</b><span>Dashboard and query snapshots</span
+        ><span>Deterministic generation</span><span>Adapter gate separate</span
+        ><button id="create">Create schedule</button>
+      </section>
+      <div class="layout">
+        <aside class="library" id="library">
+          <header>
+            <span>SCHEDULE LIBRARY</span>
+            <h2>Briefing cards</h2>
+          </header>
+          <div id="schedules"></div>
+        </aside>
+        <section class="work">
+          <section class="timeline">
+            <header>
+              <span>NEXT-RUN TIMELINE</span>
+              <h2 id="nextRun">Select a schedule</h2>
+            </header>
+            <div class="track"><i></i><b id="cooldown">—</b></div>
+          </section>
+          <section class="configuration" id="configuration"></section>
+          <section class="queue">
+            <header>
+              <span>GENERATION QUEUE</span>
+              <h2>Local press lane</h2>
+            </header>
+            <div id="queue"></div>
+          </section>
+          <section class="history">
+            <header>
+              <span>REPORT HISTORY</span>
+              <h2>Immutable local snapshots</h2>
+            </header>
+            <div id="history"></div>
+          </section>
+        </section>
+        <aside class="preview" id="preview" tabindex="-1">
+          <span>RESIDENT SNAPSHOT PREVIEW</span>
+          <h2>Select a report run</h2>
+        </aside>
+      </div>
+      <section class="adapter">
+        <div>
+          <span>DELIVERY ADAPTER GATE</span>
+          <h2 id="adapterState">No adapter authorization</h2>
+          <p>
+            Authorization is recorded separately. This surface never dispatches.
+          </p>
+        </div>
+        <button id="authorize">Authorize local-file adapter</button
+        ><strong>0 external sends</strong>
+      </section>
+      <nav
+        class="faces"
+        role="tablist"
+        aria-label="Local report representations"
+      >
+        <button role="tab" data-face="visual" aria-selected="true">
+          Visual</button
+        ><button role="tab" data-face="narrative">Narrative</button
+        ><button role="tab" data-face="table">Table</button
+        ><button role="tab" data-face="json">JSON</button
+        ><button role="tab" data-face="explain">Explain</button>
+      </nav>
+      <section id="twin"></section>
+    </main>
+    <dialog id="stateDialog">
+      <h2>Operational states</h2>
+      <ul>
+        <li>Loading preserves schedule and queue topology.</li>
+        <li>Empty distinguishes no schedules from no generated history.</li>
+        <li>Partial names missing dashboard or query inputs.</li>
+        <li>Stale retains last generated snapshot.</li>
+        <li>Offline continues local generation from known inputs.</li>
+        <li>Error preserves schedule configuration and retry.</li>
+        <li>Mixed truth remains labeled per briefing card.</li>
+        <li>Privacy excludes suppressed fields from snapshots and previews.</li>
+      </ul>
+      <button id="closeStates">Close</button>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/web/local-briefing-press.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1202 @@
+{
+  "schema": "hapa.catalog-converged-architecture-roadmap.v1",
+  "project_id": "hapa-app-hapa-catalog-node",
+  "date": "2026-07-10",
+  "range": "HCAT-672..HCAT-697",
+  "task_count": 26,
+  "scope_checkpoint": {
+    "events": 1725,
+    "tasks": 671,
+    "done": 561,
+    "unfinished": 110,
+    "source_head": "7850f7fc93d0f723a77a9d85850c2710166b0cc9",
+    "preexisting_worktree_changes": 100
+  },
+  "north_star": "One local-first architecture in which provider-owned Card claims become versioned Catalog projections, commerce and composition remain isolated, Storefront experiences emit governed events, Analytics reads the same stable identities and truth classes, and the complete board drains through one reversible release train.",
+  "truth_boundary": "External Card sources are read-only; Analytics is side-effect free; reverse flows are inert proposals unless a separate authorized Action Contract exists; no task authorizes payment, supplier contact, messaging, publishing, or upstream mutation.",
+  "tasks": [
+    {
+      "id": "HCAT-672",
+      "title": "Freeze Board Drain v1 scope and architecture baseline",
+      "description": "Capture the immutable board, source, runtime, schema, and dirty-worktree checkpoint before the converged architecture wave.",
+      "column": "done",
+      "owner": "Codex",
+      "priority": "P0",
+      "lane": "Converged Architecture 00 / Scope",
+      "epic": "architecture-scope",
+      "tags": [
+        "architecture",
+        "scope",
+        "baseline",
+        "board-drain"
+      ],
+      "dependsOn": [],
+      "acceptance": [
+        "Record board sequence 1725, 671 tasks, 561 Done, 110 unfinished, source HEAD, 100 preserved worktree changes, and healthy loopback runtime census.",
+        "Define Board Drain v1 as HCAT-561..599 and HCAT-601..697; future cards require a new append-only scope checkpoint."
+      ],
+      "evidenceRequirements": [
+        "docs/audits/2026-07-10-card-multiverse-analytic-constellation-architecture.md"
+      ]
+    },
+    {
+      "id": "HCAT-673",
+      "title": "Ratify bounded contexts and datum-level Card authority ADR",
+      "description": "Approve provider, identity, catalog, commerce, composition, experience, analytics, and governance ownership without creating new master systems.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 01 / Authority",
+      "epic": "architecture-authority",
+      "tags": [
+        "adr",
+        "authority",
+        "bounded-context"
+      ],
+      "dependsOn": [
+        "HCAT-561",
+        "HCAT-672"
+      ],
+      "acceptance": [
+        "Assign one owner, source role, read/write boundary, consistency rule, and anti-corruption boundary for every datum and command.",
+        "Keep proposed identity/library/ingestion nodes non-blocking and separate Anvil evaluation, Consul proof, Lore/canon claims, and Catalog commerce acceptance."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-674",
+      "title": "Publish the Board Drain v1 operating and evidence contract",
+      "description": "Define dependency-first execution, WIP and hot-file leases, truth-class evidence, verification, handoff, and append-only board rules.",
+      "column": "ready",
+      "owner": "Overwatch",
+      "priority": "P0",
+      "lane": "Converged Architecture 00 / Scope",
+      "epic": "architecture-scope",
+      "tags": [
+        "drain",
+        "wip",
+        "evidence",
+        "coordination"
+      ],
+      "dependsOn": [
+        "HCAT-672"
+      ],
+      "acceptance": [
+        "Specify WIP limits, file ownership/lease behavior, integration cadence, dependency promotion, failure recovery, and per-card definition of Done.",
+        "Fixture and scaffold evidence prove shape only; preserve all existing changes and never enable the frozen legacy synthetic drain."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-675",
+      "title": "Capture characterization baselines and a deterministic reset/restore harness",
+      "description": "Freeze current contract, rendered, runtime, database, backup, and restore behavior before Card v2 and Analytics edits begin.",
+      "column": "ready",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Converged Architecture 00 / Scope",
+      "epic": "architecture-scope",
+      "tags": [
+        "characterization",
+        "fixtures",
+        "restore",
+        "regression"
+      ],
+      "dependsOn": [
+        "HCAT-672"
+      ],
+      "acceptance": [
+        "Capture API/CLI/browser/Electron/static contracts, counts, screenshots, checksums, and known failures without normalizing them away.",
+        "Provide deterministic fixture reset plus backup/restore rehearsal that cannot reset or overwrite the shared user worktree or native Card sources."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-676",
+      "title": "Implement the Card provider registry and adapter lifecycle",
+      "description": "Replace hard-coded provider branching with versioned manifests, authority scopes, capabilities, fingerprints, cursors, privacy, and mutation modes.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 02 / Providers",
+      "epic": "provider-runtime",
+      "tags": [
+        "providers",
+        "adapters",
+        "registry",
+        "versions"
+      ],
+      "dependsOn": [
+        "HCAT-562",
+        "HCAT-673"
+      ],
+      "acceptance": [
+        "Publish and validate hapa.card-provider.v1 for authority, mirror, projection, archive, and evidence providers.",
+        "Unsupported schemas fail closed; adapter lifecycle changes are audited and never promote a source role or commerce eligibility silently."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-677",
+      "title": "Add Card Catalog v2 persistence migration, compatibility map, and backfill",
+      "description": "Persist the polymorphic envelope additively while preserving v1 IDs, products, offers, stock, orders, and entitlements.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 03 / Persistence",
+      "epic": "card-runtime",
+      "tags": [
+        "migration",
+        "backfill",
+        "compatibility",
+        "rollback"
+      ],
+      "dependsOn": [
+        "HCAT-562",
+        "HCAT-673",
+        "HCAT-675"
+      ],
+      "acceptance": [
+        "Idempotent backfill reconciles counts, IDs, checksums, offers, stock, carts, orders, and entitlements without duplication.",
+        "Backup, restore, rollback, old-client compatibility, unknown-field quarantine, and contract/schema/adapter/entity version tests pass."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-678",
+      "title": "Build idempotent source ingestion with snapshots, deltas, tombstones, and replay",
+      "description": "Extend the existing checkpoint spine for deterministic multi-provider change ingestion and drift reconciliation.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 02 / Providers",
+      "epic": "provider-runtime",
+      "tags": [
+        "ingestion",
+        "checkpoint",
+        "tombstone",
+        "replay"
+      ],
+      "dependsOn": [
+        "HCAT-563",
+        "HCAT-564",
+        "HCAT-565",
+        "HCAT-566",
+        "HCAT-676",
+        "HCAT-677"
+      ],
+      "acceptance": [
+        "Every batch records provider fingerprint, adapter version, cursor, idempotency key, freshness, and atomic create/change/disappearance/tombstone outcomes.",
+        "Duplicate, stale, out-of-order, replayed, and offline inputs cannot duplicate or delete products, edges, offers, inventory, compositions, or entitlements."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-679",
+      "title": "Extend the event envelope, transactional outbox, and checkpoints for Card domains",
+      "description": "Version source, identity, relationship, eligibility, composition, merchandising, ownership, and experience events on the existing append/replay spine.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 04 / Events",
+      "epic": "card-runtime",
+      "tags": [
+        "events",
+        "outbox",
+        "projection",
+        "lineage"
+      ],
+      "dependsOn": [
+        "HCAT-568",
+        "HCAT-569",
+        "HCAT-570",
+        "HCAT-676",
+        "HCAT-678"
+      ],
+      "acceptance": [
+        "State and outbox commit atomically with aggregate sequence, correlation, causation, provider cursor, fingerprint, truth, and sanitization class.",
+        "Idempotent consumers rebuild every operational projection without private payload leakage or order-dependent results."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-680",
+      "title": "Create the reversible identity-resolution governance queue",
+      "description": "Make link, unlink, same-as, projection, edition, and no-merge decisions inspectable, reversible, and impact-aware.",
+      "column": "backlog",
+      "owner": "Red",
+      "priority": "P0",
+      "lane": "Converged Architecture 05 / Identity",
+      "epic": "card-runtime",
+      "tags": [
+        "identity",
+        "dedupe",
+        "governance",
+        "reversible",
+        "frontend-design-contract",
+        "view-operations"
+      ],
+      "dependsOn": [
+        "HCAT-567",
+        "HCAT-678"
+      ],
+      "acceptance": [
+        "Every decision retains evidence, confidence, actor, reason, source versions, and impact preview across offers, stock, orders, entitlements, and edges.",
+        "Overrides are append-only and reversible; title similarity alone can never merge identities or editions.",
+        "FRONTEND DESIGN · Identity Arbitration Chamber: candidate Cards compare side by side with source evidence, confidence, edition/projection semantics, decision reason, reversible history, and downstream blast radius. Ordered composition: Scope/queue → candidate queue → source/edition compare → evidence/confidence/decision rail → offers/stock/orders/entitlements/edges impact preview → history. Required functions: Choose link/unlink/same-as/projection/edition/no-merge; require reason; preview impact; block stale source version; reverse by compensating decision.",
+        "MOTION + WOW · Impact beams connect affected records; no-merge breaks the beam; stale freezes actions; reduced motion uses relation icons and diff tables. Signature moment: Before confirmation, the blast-radius preview illuminates every downstream commerce and lineage record the decision would change. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "evidenceRequirements": [],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "operations",
+        "archetypeDescription": "Governance, health, attention, scheduling, or release operations console",
+        "visualConcept": "Identity Arbitration Chamber: candidate Cards compare side by side with source evidence, confidence, edition/projection semantics, decision reason, reversible history, and downstream blast radius.",
+        "orderedComposition": "Scope/queue → candidate queue → source/edition compare → evidence/confidence/decision rail → offers/stock/orders/entitlements/edges impact preview → history.",
+        "functionsAndInteractions": "Choose link/unlink/same-as/projection/edition/no-merge; require reason; preview impact; block stale source version; reverse by compensating decision.",
+        "animationAndMotion": "Impact beams connect affected records; no-merge breaks the beam; stale freezes actions; reduced motion uses relation icons and diff tables.",
+        "signatureWowMoment": "Before confirmation, the blast-radius preview illuminates every downstream commerce and lineage record the decision would change.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-681",
+      "title": "Materialize replayable operational Card read models, graph indexes, and cache freshness",
+      "description": "Build distinct browse, dossier, lineage, compatibility, composition, merchandising, and owned projections with observable watermarks.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 06 / Projections",
+      "epic": "card-runtime",
+      "tags": [
+        "read-model",
+        "graph",
+        "index",
+        "cache",
+        "frontend-design-contract",
+        "view-operations"
+      ],
+      "dependsOn": [
+        "HCAT-568",
+        "HCAT-569",
+        "HCAT-570",
+        "HCAT-679",
+        "HCAT-680"
+      ],
+      "acceptance": [
+        "Projection rebuilds reconcile IDs/counts and keep recommendation similarity separate from typed lineage.",
+        "Event-driven invalidation exposes provider/index/strategy versions, watermark, staleness, degraded state, and last-known-good recovery.",
+        "FRONTEND DESIGN · Projection Observatory: browse, dossier, lineage, compatibility, composition, merchandising, and owned read models expose IDs, counts, versions, watermarks, lag, degradation, and last-known-good recovery. Ordered composition: Event-head/lag → projection tiles → ID/count reconciliation matrix → index dependency graph → replay/rebuild console → projection inspector. Required functions: Trace event→projection; compare IDs/counts; rebuild from checkpoint; inspect invalidation/cache keys; explicitly switch typed lineage versus similarity.",
+        "MOTION + WOW · Event pulse advances through projections; rebuild channels; stale enters cooldown; zero variance seals once; reduced motion uses stepper. Signature moment: Replay fills every projection while reconciliation variance falls to zero in visibly separate lineage and similarity lanes. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "evidenceRequirements": [],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "operations",
+        "archetypeDescription": "Governance, health, attention, scheduling, or release operations console",
+        "visualConcept": "Projection Observatory: browse, dossier, lineage, compatibility, composition, merchandising, and owned read models expose IDs, counts, versions, watermarks, lag, degradation, and last-known-good recovery.",
+        "orderedComposition": "Event-head/lag → projection tiles → ID/count reconciliation matrix → index dependency graph → replay/rebuild console → projection inspector.",
+        "functionsAndInteractions": "Trace event→projection; compare IDs/counts; rebuild from checkpoint; inspect invalidation/cache keys; explicitly switch typed lineage versus similarity.",
+        "animationAndMotion": "Event pulse advances through projections; rebuild channels; stale enters cooldown; zero variance seals once; reduced motion uses stepper.",
+        "signatureWowMoment": "Replay fills every projection while reconciliation variance falls to zero in visibly separate lineage and similarity lanes.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-682",
+      "title": "Enforce the Card-to-commerce anti-corruption layer",
+      "description": "Keep native Card identity, Catalog projection, product, SKU, offer, stock, order snapshot, and entitlement as distinct mapped records.",
+      "column": "backlog",
+      "owner": "Red",
+      "priority": "P0",
+      "lane": "Converged Architecture 07 / Commerce",
+      "epic": "card-runtime",
+      "tags": [
+        "commerce",
+        "eligibility",
+        "anti-corruption",
+        "entitlement"
+      ],
+      "dependsOn": [
+        "HCAT-567",
+        "HCAT-570",
+        "HCAT-677",
+        "HCAT-680"
+      ],
+      "acceptance": [
+        "Only a versioned eligibility policy can create commerce records; discovery, compatibility, ownership, and sellability never collapse.",
+        "Historical carts, orders, receipts, and entitlements remain stable when a source, identity decision, edition, or offer changes."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-683",
+      "title": "Implement the versioned composition and compatibility rules engine",
+      "description": "Centralize Deck roles, source hardpoints, capacity, recipes, conflicts, substitutes, and unknown compatibility as pure versioned validation.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 08 / Composition",
+      "epic": "composition-runtime",
+      "tags": [
+        "deck",
+        "equip",
+        "rules",
+        "compatibility"
+      ],
+      "dependsOn": [
+        "HCAT-563",
+        "HCAT-568",
+        "HCAT-570",
+        "HCAT-573",
+        "HCAT-682"
+      ],
+      "acceptance": [
+        "Accepted, rejected, conflicting, and unknown results retain rule/source versions and evidence across API, CLI, web, and Electron.",
+        "Source deck/set, buyer Deck, Avatar inventory, equipped state, cart bundle, and entitlement remain independent inputs and outputs."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-684",
+      "title": "Harden Deck and Equip persistence, concurrency, and upstream proposal boundaries",
+      "description": "Persist buyer-owned compositions with revision control while treating upstream equipment changes as inert proposals by default.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 08 / Composition",
+      "epic": "composition-runtime",
+      "tags": [
+        "deck",
+        "equip",
+        "concurrency",
+        "writeback",
+        "frontend-design-contract",
+        "view-composition"
+      ],
+      "dependsOn": [
+        "HCAT-585",
+        "HCAT-683"
+      ],
+      "acceptance": [
+        "Revision/ETag and idempotent commands return explicit stale-edit conflicts and deterministic merge guidance.",
+        "Any reverse flow requires a separately authorized Action Contract, version precondition, actor, expiry, receipt, reconciliation, and rollback; default external writes are zero.",
+        "FRONTEND DESIGN · Revision Forge: Deck and Equip editing sits beside revision/ETag state, compatibility, save history, three-way merge, local draft recovery, and an inert upstream-proposal sideboard. Ordered composition: Owner/revision/write boundary → Deck/Equip canvas → compatibility → save/history rail → base/local/remote merge console → Action Contract receipts. Required functions: Move by drag/keyboard; idempotent save; compare revisions; apply deterministic merge; preserve local edits; inspect/rollback proposals.",
+        "MOTION + WOW · Drag uses canonical transit; save channels; conflict splits red branches; merge materializes once; reduced motion uses ordered diff. Signature moment: A stale edit unfolds into a base/local/remote holographic diff without losing either operator’s work. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "evidenceRequirements": [],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "composition",
+        "archetypeDescription": "Deck, recipe, Equip, or build workbench with explicit compatibility and cart boundary",
+        "visualConcept": "Revision Forge: Deck and Equip editing sits beside revision/ETag state, compatibility, save history, three-way merge, local draft recovery, and an inert upstream-proposal sideboard.",
+        "orderedComposition": "Owner/revision/write boundary → Deck/Equip canvas → compatibility → save/history rail → base/local/remote merge console → Action Contract receipts.",
+        "functionsAndInteractions": "Move by drag/keyboard; idempotent save; compare revisions; apply deterministic merge; preserve local edits; inspect/rollback proposals.",
+        "animationAndMotion": "Drag uses canonical transit; save channels; conflict splits red branches; merge materializes once; reduced motion uses ordered diff.",
+        "signatureWowMoment": "A stale edit unfolds into a base/local/remote holographic diff without losing either operator’s work.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-685",
+      "title": "Implement the governed merchandising control plane",
+      "description": "Turn authored shelves and campaigns into versioned draft, preview, validate, publish, expire, supersede, and rollback records.",
+      "column": "backlog",
+      "owner": "Orange",
+      "priority": "P1",
+      "lane": "Converged Architecture 09 / Merchandising",
+      "epic": "experience-runtime",
+      "tags": [
+        "merchandising",
+        "shelves",
+        "publication",
+        "rollback",
+        "frontend-design-contract",
+        "view-studio"
+      ],
+      "dependsOn": [
+        "HCAT-577",
+        "HCAT-570",
+        "HCAT-572",
+        "HCAT-681"
+      ],
+      "acceptance": [
+        "Publication freezes deterministic membership, reason, strategy/version, curator/agent, eligibility evidence, schedule, balance, and fallback.",
+        "Agents may propose but cannot silently publish; rollback, cache invalidation, API/CLI/operator parity, and audit evidence pass.",
+        "FRONTEND DESIGN · Shelf Publication Flight Deck: authored membership moves through Draft→Preview→Validated→Scheduled→Published→Superseded with deterministic reasons, balance, fallback, explicit approval, and rollback. Ordered composition: Universe/channel context → shelf/campaign library → ordered canvas → validation/balance/fallback → preview → publish gate → version/audit/rollback timeline. Required functions: Reorder; preview; validate eligibility/balance; compare versions; schedule; approve agent proposal; publish explicitly; expire/supersede/rollback.",
+        "MOTION + WOW · Drag uses Deck motion; validation scans; invalid holds red; publish seals once; expiration cooldown; reduced motion uses lifecycle stepper. Signature moment: Validation freezes membership and lights every Card’s deterministic reason/eligibility path before the publication seal can appear. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "evidenceRequirements": [],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "studio",
+        "archetypeDescription": "Editable workbench with preview, diff, version, and safe commit boundary",
+        "visualConcept": "Shelf Publication Flight Deck: authored membership moves through Draft→Preview→Validated→Scheduled→Published→Superseded with deterministic reasons, balance, fallback, explicit approval, and rollback.",
+        "orderedComposition": "Universe/channel context → shelf/campaign library → ordered canvas → validation/balance/fallback → preview → publish gate → version/audit/rollback timeline.",
+        "functionsAndInteractions": "Reorder; preview; validate eligibility/balance; compare versions; schedule; approve agent proposal; publish explicitly; expire/supersede/rollback.",
+        "animationAndMotion": "Drag uses Deck motion; validation scans; invalid holds red; publish seals once; expiration cooldown; reduced motion uses lifecycle stepper.",
+        "signatureWowMoment": "Validation freezes membership and lights every Card’s deterministic reason/eligibility path before the publication seal can appear.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-686",
+      "title": "Add Card Multiverse feature flags, provider kill switches, and staged rollout",
+      "description": "Govern v2 reads, providers, universes, graph/history, Deck/Equip, WOW modules, and analytics emission without schema destruction.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 10 / Rollout",
+      "epic": "release-runtime",
+      "tags": [
+        "feature-flags",
+        "kill-switch",
+        "rollout",
+        "compatibility",
+        "frontend-design-contract",
+        "view-operations"
+      ],
+      "dependsOn": [
+        "HCAT-573",
+        "HCAT-677",
+        "HCAT-678",
+        "HCAT-679",
+        "HCAT-680",
+        "HCAT-681",
+        "HCAT-682"
+      ],
+      "acceptance": [
+        "Server-governed capability state is consistent across API, CLI, web, Electron, and static fallbacks and is fully audited.",
+        "Provider outage degrades to stale-labeled last-known-good state; kill switches require no destructive rollback and pass the compatibility matrix.",
+        "FRONTEND DESIGN · Capability Circuit Board: server-governed feature flags, cohort rollouts, provider kill switches, and API/CLI/web/Electron/static parity form one auditable effective-state matrix. Ordered composition: Capability version/freshness → rollout readouts → surface/cohort matrix → provider switches → compatibility → impact preview → audit/rollback. Required functions: Inspect effective/inherited state; stage cohort/percentage; preview impact; confirm kill switch with reason; compare parity; rollback without schema destruction.",
+        "MOTION + WOW · Enabled circuit beams; rollout sweeps affected cohort; kill cuts red; outage enters stale cooldown; reduced motion uses static paths. Signature moment: A rollout preview sweeps exact cohorts and surfaces, stopping every incompatible cell red before activation. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "evidenceRequirements": [],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "operations",
+        "archetypeDescription": "Governance, health, attention, scheduling, or release operations console",
+        "visualConcept": "Capability Circuit Board: server-governed feature flags, cohort rollouts, provider kill switches, and API/CLI/web/Electron/static parity form one auditable effective-state matrix.",
+        "orderedComposition": "Capability version/freshness → rollout readouts → surface/cohort matrix → provider switches → compatibility → impact preview → audit/rollback.",
+        "functionsAndInteractions": "Inspect effective/inherited state; stage cohort/percentage; preview impact; confirm kill switch with reason; compare parity; rollback without schema destruction.",
+        "animationAndMotion": "Enabled circuit beams; rollout sweeps affected cohort; kill cuts red; outage enters stale cooldown; reduced motion uses static paths.",
+        "signatureWowMoment": "A rollout preview sweeps exact cohorts and surfaces, stopping every incompatible cell red before activation.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-687",
+      "title": "Add the Avatar Node media-lineage enrichment adapter",
+      "description": "Consume Avatar Node bundle and lineage exports as read-only evidence without invoking generation or mutating media.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Converged Architecture 11 / Cross-Node Evidence",
+      "epic": "provider-enrichment",
+      "tags": [
+        "avatar-node",
+        "media",
+        "lineage",
+        "adapter"
+      ],
+      "dependsOn": [
+        "HCAT-571",
+        "HCAT-676",
+        "HCAT-677"
+      ],
+      "acceptance": [
+        "Reconcile only through explicit provider IDs/evidence and preserve variant/parent/export provenance.",
+        "Strip prompts, paths, private seeds, credentials, and generation controls from buyer and analytics projections."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-688",
+      "title": "Add the buyer-safe Lore and canon-claim projection",
+      "description": "Project attributed Lore and canon evidence without turning a query mirror or fluent copy into universal truth.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Converged Architecture 11 / Cross-Node Evidence",
+      "epic": "provider-enrichment",
+      "tags": [
+        "lore",
+        "canon",
+        "claims",
+        "sanitization"
+      ],
+      "dependsOn": [
+        "HCAT-569",
+        "HCAT-571",
+        "HCAT-676",
+        "HCAT-677"
+      ],
+      "acceptance": [
+        "Missing, disputed, provider-specific, superseded, and unreviewed claims remain distinct with source, time, actor, and evidence.",
+        "Markdown/archive and SQLite/query projections retain their roles and cannot silently become commerce or canon authority."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-689",
+      "title": "Add Anvil evaluation and Consul attestation projections",
+      "description": "Consume externally issued standards reports and proof receipts while keeping evaluation, evidence, and commerce acceptance separate.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Converged Architecture 11 / Cross-Node Evidence",
+      "epic": "provider-enrichment",
+      "tags": [
+        "anvil",
+        "consul",
+        "evaluation",
+        "attestation"
+      ],
+      "dependsOn": [
+        "HCAT-571",
+        "HCAT-676",
+        "HCAT-677"
+      ],
+      "acceptance": [
+        "Store source contract/version, subject fingerprint, issuer, result, expiry/revocation, evidence, and compatibility without issuing or editing external records.",
+        "No evaluation or attestation automatically changes identity, canon, rarity, quality, eligibility, price, or ownership."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-690",
+      "title": "Build provider conformance certification, health, and drift operations",
+      "description": "Certify every adapter and expose owner, role, versions, fingerprints, watermarks, drift, quarantine, replay lag, and degraded state.",
+      "column": "backlog",
+      "owner": "Orange",
+      "priority": "P0",
+      "lane": "Converged Architecture 12 / Provider Operations",
+      "epic": "provider-enrichment",
+      "tags": [
+        "conformance",
+        "health",
+        "drift",
+        "telemetry",
+        "frontend-design-contract",
+        "view-operations"
+      ],
+      "dependsOn": [
+        "HCAT-573",
+        "HCAT-678",
+        "HCAT-686",
+        "HCAT-687",
+        "HCAT-688",
+        "HCAT-689"
+      ],
+      "acceptance": [
+        "Fixtures cover breaking schema, private-field leak, conflict, tombstone, duplicate, replay, revoked evidence, outage, and last-known-good recovery for every provider role.",
+        "API, CLI, web, and Electron expose identical provider status and publish privacy-safe signals for Analytics Data Health rather than a duplicate health stack.",
+        "FRONTEND DESIGN · Provider Certification Hangar: provider-role Cards pass conformance fixtures while versions, fingerprints, watermarks, drift, replay lag, quarantine, degradation, recovery, and Data Health signals stay visible. Ordered composition: Certification/health summary → provider roster → conformance matrix → watermark/drift/replay trends → quarantine queue → provider dossier → Data Health mapping. Required functions: Run/inspect certification; compare fingerprint/version; exercise failure fixtures; quarantine/release; replay cursor; trace privacy-safe signals.",
+        "MOTION + WOW · Certification channels gate-by-gate; drift ticks once; quarantine locks red; recovery seals green; reduced motion uses stepper. Signature moment: One failing fixture traces to the exact schema delta or redacted leak class, quarantine decision, and downstream Data Health signal. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "evidenceRequirements": [],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "operations",
+        "archetypeDescription": "Governance, health, attention, scheduling, or release operations console",
+        "visualConcept": "Provider Certification Hangar: provider-role Cards pass conformance fixtures while versions, fingerprints, watermarks, drift, replay lag, quarantine, degradation, recovery, and Data Health signals stay visible.",
+        "orderedComposition": "Certification/health summary → provider roster → conformance matrix → watermark/drift/replay trends → quarantine queue → provider dossier → Data Health mapping.",
+        "functionsAndInteractions": "Run/inspect certification; compare fingerprint/version; exercise failure fixtures; quarantine/release; replay cursor; trace privacy-safe signals.",
+        "animationAndMotion": "Certification channels gate-by-gate; drift ticks once; quarantine locks red; recovery seals green; reduced motion uses stepper.",
+        "signatureWowMoment": "One failing fixture traces to the exact schema delta or redacted leak class, quarantine decision, and downstream Data Health signal.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-691",
+      "title": "Define the unified Card experience-event and analytics-fact contract",
+      "description": "Map stable Card, source, form, lineage, shelf, query, compare, Deck, Equip, commerce, and ownership context into governed event and fact dimensions.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Converged Architecture 13 / Analytics Bridge",
+      "epic": "analytics-bridge",
+      "tags": [
+        "events",
+        "analytics",
+        "facts",
+        "context"
+      ],
+      "dependsOn": [
+        "HCAT-562",
+        "HCAT-603",
+        "HCAT-606",
+        "HCAT-673"
+      ],
+      "acceptance": [
+        "Reuse the universal analytics context and declare event IDs, strategy/version, grain, identity keys, truth, freshness, privacy, lineage, retry, and dedupe semantics.",
+        "No UI-only calculation or parallel metric/query/cache/governance system is introduced."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-692",
+      "title": "Project Card Multiverse events into semantic facts with replayable backfill",
+      "description": "Implement idempotent Storefront, composition, commerce, provider-health, and ownership analytic projections on the governed fact model.",
+      "column": "backlog",
+      "owner": "Orange",
+      "priority": "P0",
+      "lane": "Converged Architecture 13 / Analytics Bridge",
+      "epic": "analytics-bridge",
+      "tags": [
+        "projection",
+        "metrics",
+        "backfill",
+        "dedupe"
+      ],
+      "dependsOn": [
+        "HCAT-597",
+        "HCAT-607",
+        "HCAT-610",
+        "HCAT-611",
+        "HCAT-691"
+      ],
+      "acceptance": [
+        "Replay/backfill and live consumption reconcile exactly and never double-count retries, repeated impressions, projections, idempotent orders, or entitlement replays.",
+        "Certified metrics, privacy, query cache, data health, source lineage, and dashboard cells share stable fact/cell IDs."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-693",
+      "title": "Run the Storefront source, identity, privacy, party, and parity integration gate",
+      "description": "Certify the complete Card v2 source/runtime foundation before experience acceptance.",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "priority": "P0",
+      "lane": "Converged Architecture 14 / Acceptance",
+      "epic": "converged-acceptance",
+      "tags": [
+        "storefront",
+        "source",
+        "integration",
+        "parity"
+      ],
+      "dependsOn": [
+        "HCAT-573",
+        "HCAT-674",
+        "HCAT-675",
+        "HCAT-677",
+        "HCAT-678",
+        "HCAT-679",
+        "HCAT-680",
+        "HCAT-681",
+        "HCAT-682",
+        "HCAT-687",
+        "HCAT-688",
+        "HCAT-689",
+        "HCAT-690"
+      ],
+      "acceptance": [
+        "Canonical census, identity decisions, edges/history, provider conformance, migrations, replay, sanitization, parties, eligibility, and API/CLI/web/Electron/static parity pass.",
+        "Prove zero upstream writes, duplicate offers/inventory/entitlements, private leaks, fabricated authority, and destructive rollback."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-694",
+      "title": "Run the Storefront experience, merchandising, Deck, Equip, and owned acceptance pack",
+      "description": "Verify every Card universe and complete browse-to-build-to-own journey on the certified source foundation.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Converged Architecture 14 / Acceptance",
+      "epic": "converged-acceptance",
+      "tags": [
+        "storefront",
+        "deck",
+        "equip",
+        "golden-journey"
+      ],
+      "dependsOn": [
+        "HCAT-578",
+        "HCAT-579",
+        "HCAT-580",
+        "HCAT-581",
+        "HCAT-582",
+        "HCAT-583",
+        "HCAT-584",
+        "HCAT-586",
+        "HCAT-587",
+        "HCAT-588",
+        "HCAT-589",
+        "HCAT-590",
+        "HCAT-591",
+        "HCAT-593",
+        "HCAT-594",
+        "HCAT-595",
+        "HCAT-596",
+        "HCAT-598",
+        "HCAT-683",
+        "HCAT-684",
+        "HCAT-685",
+        "HCAT-693"
+      ],
+      "acceptance": [
+        "Desktop/mobile/reduced-motion/static journeys cover source portals, search, dossier, lineage, compare, media, recipes, Deck, Equip, quote/cart diff, checkout, owned, and continue paths.",
+        "Accessibility, performance, blank-art truth, deterministic merchandising, source-specific WOW, state recovery, and exact commerce lines pass."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-695",
+      "title": "Run the Analytics foundation and complete role-suite acceptance matrix",
+      "description": "Make the Analytics release gate downstream of every promised semantic, visualization, dashboard, planning, agent, report, privacy, and health surface.",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "priority": "P0",
+      "lane": "Converged Architecture 14 / Acceptance",
+      "epic": "converged-acceptance",
+      "tags": [
+        "analytics",
+        "roles",
+        "acceptance",
+        "release-gate"
+      ],
+      "dependsOn": [
+        "HCAT-609",
+        "HCAT-610",
+        "HCAT-611",
+        "HCAT-615",
+        "HCAT-617",
+        "HCAT-623",
+        "HCAT-632",
+        "HCAT-633",
+        "HCAT-634",
+        "HCAT-635",
+        "HCAT-637",
+        "HCAT-638",
+        "HCAT-640",
+        "HCAT-641",
+        "HCAT-643",
+        "HCAT-645",
+        "HCAT-647",
+        "HCAT-650",
+        "HCAT-652",
+        "HCAT-653",
+        "HCAT-655",
+        "HCAT-656",
+        "HCAT-659",
+        "HCAT-661",
+        "HCAT-662",
+        "HCAT-663",
+        "HCAT-664",
+        "HCAT-665",
+        "HCAT-692"
+      ],
+      "acceptance": [
+        "Executive, Ecommerce, Distributor, Manufacturer, Reseller, Catalog, Planning, Agent, Watch, Report, Export, Privacy, and Data Health matrices reconcile to certified facts and metrics.",
+        "Every role passes chart/table/narrative/JSON parity, drill-to-evidence, cross-filter, accessibility, permission, stale/offline, and reproducible snapshot checks."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-696",
+      "title": "Run the integrated security, accessibility, performance, regression, restore, and shadow-cutover gate",
+      "description": "Certify the combined Storefront and Analytics system under migration, provider failure, replay, concurrency, offline, and rollback conditions.",
+      "column": "backlog",
+      "owner": "Red",
+      "priority": "P0",
+      "lane": "Converged Architecture 15 / Release",
+      "epic": "converged-release",
+      "tags": [
+        "security",
+        "accessibility",
+        "performance",
+        "cutover"
+      ],
+      "dependsOn": [
+        "HCAT-598",
+        "HCAT-670",
+        "HCAT-675",
+        "HCAT-685",
+        "HCAT-686",
+        "HCAT-690",
+        "HCAT-692",
+        "HCAT-693",
+        "HCAT-694",
+        "HCAT-695"
+      ],
+      "acceptance": [
+        "Shadow v1/v2 reads reconcile identity, offer, stock, entitlement, route, context, and analytics outputs before staged rollout.",
+        "Failure drills cover corrupt/breaking source, revoked evidence, private leak, replay lag, index/cache loss, concurrent edits, offline restart, disabled provider, backup/restore, and v1 rollback."
+      ],
+      "evidenceRequirements": []
+    },
+    {
+      "id": "HCAT-697",
+      "title": "Cut the internal-pilot release candidate and record the Board Drain v1 closure receipt",
+      "description": "Close the converged release only after every scoped implementation, integration, and evidence card is Done.",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "priority": "P0",
+      "lane": "Converged Architecture 15 / Release",
+      "epic": "converged-release",
+      "tags": [
+        "internal-pilot",
+        "release",
+        "closure",
+        "board-drain"
+      ],
+      "dependsOn": [
+        "HCAT-599",
+        "HCAT-671",
+        "HCAT-696"
+      ],
+      "acceptance": [
+        "All 697 scoped project tasks are Done; every other column is zero; dependency health, board smoke, runtime health, full verification, restore, rollback, drift, privacy, accessibility, performance, and parity evidence pass.",
+        "Append an immutable release/closure receipt with exact board sequence, source/runtime fingerprints, truth classes, known limits, zero unauthorized external writes, and future-card exclusion."
+      ],
+      "evidenceRequirements": []
+    }
+  ],
+  "dependency_updates": [
+    {
+      "id": "HCAT-562",
+      "add": [
+        "HCAT-673"
+      ]
+    },
+    {
+      "id": "HCAT-563",
+      "add": [
+        "HCAT-676"
+      ]
+    },
+    {
+      "id": "HCAT-564",
+      "add": [
+        "HCAT-676"
+      ]
+    },
+    {
+      "id": "HCAT-565",
+      "add": [
+        "HCAT-676"
+      ]
+    },
+    {
+      "id": "HCAT-566",
+      "add": [
+        "HCAT-676"
+      ]
+    },
+    {
+      "id": "HCAT-567",
+      "add": [
+        "HCAT-678"
+      ]
+    },
+    {
+      "id": "HCAT-568",
+      "add": [
+        "HCAT-680"
+      ]
+    },
+    {
+      "id": "HCAT-573",
+      "add": [
+        "HCAT-677",
+        "HCAT-679",
+        "HCAT-681",
+        "HCAT-682"
+      ]
+    },
+    {
+      "id": "HCAT-578",
+      "add": [
+        "HCAT-685"
+      ]
+    },
+    {
+      "id": "HCAT-586",
+      "add": [
+        "HCAT-683",
+        "HCAT-684"
+      ]
+    },
+    {
+      "id": "HCAT-587",
+      "add": [
+        "HCAT-683",
+        "HCAT-684"
+      ]
+    },
+    {
+      "id": "HCAT-591",
+      "add": [
+        "HCAT-685"
+      ]
+    },
+    {
+      "id": "HCAT-597",
+      "add": [
+        "HCAT-691"
+      ]
+    },
+    {
+      "id": "HCAT-598",
+      "add": [
+        "HCAT-690",
+        "HCAT-693"
+      ]
+    },
+    {
+      "id": "HCAT-599",
+      "add": [
+        "HCAT-588",
+        "HCAT-589",
+        "HCAT-694"
+      ]
+    },
+    {
+      "id": "HCAT-606",
+      "add": [
+        "HCAT-601"
+      ]
+    },
+    {
+      "id": "HCAT-607",
+      "add": [
+        "HCAT-691"
+      ]
+    },
+    {
+      "id": "HCAT-612",
+      "add": [
+        "HCAT-604"
+      ]
+    },
+    {
+      "id": "HCAT-628",
+      "add": [
+        "HCAT-604"
+      ]
+    },
+    {
+      "id": "HCAT-637",
+      "add": [
+        "HCAT-692"
+      ]
+    },
+    {
+      "id": "HCAT-638",
+      "add": [
+        "HCAT-692"
+      ]
+    },
+    {
+      "id": "HCAT-653",
+      "add": [
+        "HCAT-692"
+      ]
+    },
+    {
+      "id": "HCAT-665",
+      "add": [
+        "HCAT-690",
+        "HCAT-692"
+      ]
+    },
+    {
+      "id": "HCAT-669",
+      "add": [
+        "HCAT-695"
+      ]
+    },
+    {
+      "id": "HCAT-671",
+      "add": [
+        "HCAT-695"
+      ]
+    }
+  ],
+  "frontEndDesignContract": {
+    "id": "hapa.frontend-view-contract.v1",
+    "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+    "source": "hcat-holistic-frontend-design-contract-2026-07-10-v1",
+    "spec": "docs/audits/2026-07-10-holistic-frontend-view-contract.json",
+    "viewTaskCount": 6,
+    "taskIds": [
+      "HCAT-680",
+      "HCAT-681",
+      "HCAT-684",
+      "HCAT-685",
+      "HCAT-686",
+      "HCAT-690"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.action-contract-sdk.v1.schema.json",
+  "title": "Hapa Action Contract SDK v1",
+  "type": "object",
+  "required": ["id", "version", "action_type", "provider_family", "input_schema", "output_schema", "permissions", "risk", "idempotency", "timeout_ms", "preconditions", "reversible", "rollback"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "action_type": { "type": "string", "minLength": 1 },
+    "provider_family": { "type": "string", "minLength": 1 },
+    "input_schema": { "type": "object" },
+    "output_schema": { "type": "object" },
+    "permissions": { "type": "object" },
+    "risk": { "type": "object" },
+    "idempotency": { "type": "object" },
+    "timeout_ms": { "type": "integer", "minimum": 1 },
+    "preconditions": { "type": "array" },
+    "dry_run_supported": { "type": "boolean" },
+    "reversible": { "type": "boolean" },
+    "rollback": { "type": "object" },
+    "credential_ref": { "type": "string", "pattern": "^(hapa-keys|provider-config|credential):" }
+  },
+  "additionalProperties": true
+}

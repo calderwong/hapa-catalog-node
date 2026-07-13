@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hapa Analytics Card Cartridge</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27/%3E">
+<link rel="stylesheet" href="analytics-card-cartridge.css">
+</head>
+<body>
+<main>
+<header class="page-head">
+<span>HCAT-618 · SEALED ANALYTICS CARTRIDGE</span>
+<h1>One result. Five truthful faces.</h1>
+<p>Question, cells, selection, provenance, actions, and fingerprint stay sealed while the representation changes without refetching.</p>
+</header>
+<article class="cartridge" data-state="mixed_truth">
+<header>
+<div>
+<span>COMMERCE · NET REVENUE</span>
+<h2>How is daily net revenue tracking against forecast?</h2>
+<p>Observed and forecast revenue by day.</p>
+</div>
+<div class="state">
+<b>OBSERVED + FORECAST</b>
+<small>Solid is production · patterned is forecast</small>
+</div>
+</header>
+<section class="headline">
+<div>
+<strong>$18,240</strong>
+<span>Net revenue</span>
+</div>
+<div>
+<strong>+8.4%</strong>
+<span>vs prior period</span>
+</div>
+<div>
+<strong>−$1,760</strong>
+<span>to $20,000 target</span>
+</div>
+</section>
+<nav class="faces" role="tablist" aria-label="Analytics Card representations">
+<button role="tab" aria-selected="true" data-face="visual">Visual</button>
+<button role="tab" aria-selected="false" data-face="narrative">Narrative</button>
+<button role="tab" aria-selected="false" data-face="table">Table</button>
+<button role="tab" aria-selected="false" data-face="json">JSON</button>
+<button role="tab" aria-selected="false" data-face="explain">Explain</button>
+</nav>
+<div class="stage" id="stage">
+</div>
+<aside class="dossier" aria-live="polite">
+<span>RESIDENT SELECTION</span>
+<strong id="selectedLabel">Jul 10 · Observed · $18,240</strong>
+<code id="selectedCell">analytic-cell:revenue-2026-07-10</code>
+<p>Production truth · commerce.net_revenue@2.1.0</p>
+</aside>
+<footer>
+<div>
+<span>RESULT SEAL</span>
+<code>sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</code>
+</div>
+<dl>
+<div>
+<dt>As of</dt>
+<dd>Jul 11 · 09:00 PDT</dd>
+</div>
+<div>
+<dt>Freshness</dt>
+<dd>fresh</dd>
+</div>
+<div>
+<dt>Truth</dt>
+<dd>mixed</dd>
+</div>
+<div>
+<dt>Quality</dt>
+<dd>passed · 91%</dd>
+</div>
+</dl>
+<div class="actions">
+<button data-copy>Copy fingerprint</button>
+<button>Inspect orders · read</button>
+<button>Propose campaign · review</button>
+</div>
+</footer>
+</article>
+<section class="state-lab">
+<header>
+<span>OPERATIONAL STATE LAB</span>
+<h2>Every absence stays explicit.</h2>
+</header>
+<div>
+<button data-state-choice="loading">loading</button>
+<button data-state-choice="ready">ready</button>
+<button data-state-choice="empty">empty</button>
+<button data-state-choice="partial">partial</button>
+<button data-state-choice="stale">stale</button>
+<button data-state-choice="offline">offline</button>
+<button data-state-choice="error">error</button>
+<button data-state-choice="mixed_truth">mixed truth</button>
+<button data-state-choice="privacy_suppressed">privacy suppressed</button>
+</div>
+<p id="stateDetail">Observed and forecast facts remain visibly distinct.</p>
+</section>
+<p id="status" role="status" aria-live="polite" class="sr-only">Visual face active. Jul 10 selected.</p>
+</main>
+<script src="analytics-card-cartridge.js">
+</script>
+</body>
+</html>

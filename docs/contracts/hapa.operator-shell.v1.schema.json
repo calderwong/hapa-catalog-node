@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.operator-shell.v1.schema.json",
+  "title": "Hapa Operator Shell v1",
+  "type": "object",
+  "required": ["registry_agent_id", "name", "archetype", "mission", "scope_selectors"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "registry_agent_id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "archetype": {
+      "enum": ["geography", "product_line", "product_type", "brand", "portfolio", "cross_functional"]
+    },
+    "mission": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["draft", "active", "paused", "retired"] },
+    "version": { "type": "integer", "minimum": 1 },
+    "autonomy_mode": { "enum": ["observe", "recommend", "simulate", "execute_bounded"] },
+    "scope_selectors": {
+      "type": "object",
+      "anyOf": [
+        { "required": ["scope_ids"] },
+        { "required": ["include_scope_ids"] },
+        { "properties": { "scope_all": { "const": true } }, "required": ["scope_all"] }
+      ],
+      "properties": {
+        "scope_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "include_scope_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "exclude_scope_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "saved_set_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "scope_all": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "policies": { "type": "object" },
+    "budget_envelope": { "type": "object" },
+    "memory_refs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "success_metrics": { "type": "array", "items": { "type": ["string", "object"] } },
+    "source": { "type": "object" },
+    "cadence": { "type": "object" },
+    "decision_rights": { "type": "object" }
+  },
+  "additionalProperties": false
+}

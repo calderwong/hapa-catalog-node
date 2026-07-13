@@ -1,0 +1,2089 @@
+{
+  "roadmap_id": "hapa-catalog-storefront-card-multiverse-v3",
+  "project_id": "hapa-app-hapa-catalog-node",
+  "created_at": "2026-07-10T23:45:00.000Z",
+  "source_audit": "docs/audits/2026-07-10-storefront-card-multiverse-design-audit.md",
+  "range": "HCAT-561..HCAT-599",
+  "task_count": 39,
+  "truth_class": "inferred_roadmap",
+  "execution_policy": "Re-check live source drift before implementation. Discovery does not imply sellability. Preserve zero source mutation, zero unauthorized external writes, append-only history, and buyer-safe projections.",
+  "waves": [
+    {
+      "range": "HCAT-561..HCAT-573",
+      "label": "Source truth, identity, relationships, privacy, and parity"
+    },
+    {
+      "range": "HCAT-574..HCAT-591",
+      "label": "Card Multiverse browse, identity, lineage, compare, Deck, Equip, and ownership"
+    },
+    {
+      "range": "HCAT-592..HCAT-599",
+      "label": "Interaction truth, mobile, accessibility, scale, telemetry, and review proof"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "HCAT-561",
+      "title": "Freeze the cross-source Hapa Card census and drift gate",
+      "description": "Register every approved Card provider and fingerprint Avatar, Item, Inventory, Scene, Tarot, Song, Dev Proto wiki/Hypercore, live projection, media, set, and run sources without mutating them.",
+      "column": "ready",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "storefront",
+        "source-census",
+        "drift",
+        "cards"
+      ],
+      "requirements": [
+        "2026-07-10 Card Multiverse audit"
+      ],
+      "acceptance": [
+        "Reproduce or explicitly diff the audit counts, fingerprints, schema versions, source authority, and adapter version for every approved provider.",
+        "Detect the 176 Item/Tarot shared IDs, five duplicate Place Card IDs, Dev Proto title editions, unresolved parents, aliases, pointers, and cross-projection overlap without title guessing.",
+        "Emit machine and human reports with zero source writes and no private content in board evidence."
+      ]
+    },
+    {
+      "id": "HCAT-562",
+      "title": "Define the generalized Card Catalog v2 envelope",
+      "description": "Replace two-value source/product enums with orthogonal source, schema kind, semantic type, media subtype, canon, formation, evolution, and commerce-mode axes while preserving v1 identity.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "schema",
+        "identity",
+        "polymorphic-card"
+      ],
+      "requirements": [
+        "HCAT-561"
+      ],
+      "acceptance": [
+        "Represent Avatar, Item, Object, Scene, Place, Episode, Volume, Tarot, Song, Set, Deck, Skill, Node, Quest, Protocol, media derivative, pointer, and unknown forms without re-keying v1 products.",
+        "Keep declared rarity separate from evidence-derived formation grade and source set separate from buyer Deck.",
+        "Distinguish browse-only, equip-only, bundled asset, and separately offerable commerce modes."
+      ]
+    },
+    {
+      "id": "HCAT-563",
+      "title": "Build full-depth Avatar and Item source adapters",
+      "description": "Extend beyond the 74 basic Avatar projections to preserve Avatar mind/character-sheet/completeness/asset lineage and all Item Manager kinds, canon, quality, mechanics, history, connections, media, and equipment compatibility.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "avatar-builder",
+        "items",
+        "adapter",
+        "equip"
+      ],
+      "requirements": [
+        "HCAT-562"
+      ],
+      "acceptance": [
+        "Project the verified 74 Avatars and 1,438 Item Manager Cards while retaining raw schemas, 31 card types, nine observed kinds, canon, quality, history, connections, and equipment profiles.",
+        "Preserve parent assets, video branches, derived assets, teams, slot completeness, and per-record fingerprints without exposing minds, journals, notes, prompts, or filesystem paths to buyers.",
+        "Keep source files read-only and quarantine incomplete identities or unsafe fields with typed reasons."
+      ]
+    },
+    {
+      "id": "HCAT-564",
+      "title": "Build the Scene and World graph adapter",
+      "description": "Project places, scenes, episodes, volumes, and timelines as distinct browse identities and collections with typed hierarchy, canon time, cast, assets, playlist, and production relationships.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "scenes",
+        "worlds",
+        "adapter",
+        "graph"
+      ],
+      "requirements": [
+        "HCAT-562"
+      ],
+      "acceptance": [
+        "Reconcile 74 places, 224 scenes, 119 episodes, six volumes, and two timelines with source-backed typed edges and media-slot completeness.",
+        "Resolve the five duplicate Place Card IDs through projection/conflict records rather than duplicated products or silent merging.",
+        "Default graph nodes to browse-only until an explicit commerce policy makes a Card offer-eligible."
+      ]
+    },
+    {
+      "id": "HCAT-565",
+      "title": "Build Tarot, deck, set, and Song source adapters",
+      "description": "Preserve Tarot identity, arcana/suit/orientation, meanings, deck/set membership, Avatar links, paired media and forge state, plus Song Card identity and cross-media links.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "tarot",
+        "songs",
+        "decks",
+        "adapter"
+      ],
+      "requirements": [
+        "HCAT-562"
+      ],
+      "acceptance": [
+        "Project 195 Tarot records, one source deck, one source set, and 79 Song Cards while preserving status, assets, memberships, and links.",
+        "Link the 176 Item/Tarot shared IDs with same-as/projection records and preserve the 19 Tarot-only identities.",
+        "Treat source decks/sets as collections unless a separate policy explicitly makes them commerce products."
+      ]
+    },
+    {
+      "id": "HCAT-566",
+      "title": "Build the full-fidelity read-only Hell Week adapter",
+      "description": "Preserve Dev Proto Lore, variable skill arrays, semantic type, source artifact, run/set identity, parent/child media, state, quality/evolution, pointers, and live-projection drift.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "hell-week",
+        "dev-proto",
+        "adapter",
+        "forging"
+      ],
+      "requirements": [
+        "HCAT-562"
+      ],
+      "acceptance": [
+        "Preserve all 1,941 full wiki Cards, six pointers, 34 semantic types, 14 topics, six runs, five parent artifacts, Lore, and every one-to-nine-skill array.",
+        "Emit a deterministic wiki/Hypercore/live-SQLite drift report; use the rebuildable live projection as reconciliation evidence rather than silent authority.",
+        "Keep image, loop, extraction, set, edition, unresolved-parent, and tombstone relationships visible without opening a Dev Proto write boundary."
+      ]
+    },
+    {
+      "id": "HCAT-567",
+      "title": "Reconcile canonical Card identity across source projections",
+      "description": "Resolve aliases, same-as candidates, embedded projections, duplicate IDs, independently forged same-title editions, and source conflicts without duplicate inventory or offers.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "identity",
+        "dedupe",
+        "projection"
+      ],
+      "requirements": [
+        "HCAT-563",
+        "HCAT-564",
+        "HCAT-565",
+        "HCAT-566"
+      ],
+      "acceptance": [
+        "Use stable source IDs, explicit same-as/projection-of evidence, confidence, and curator override; never merge solely by normalized title.",
+        "Keep separately forged editions such as the verified Continental Heap variants distinct but related.",
+        "Prove that overlapping Item/Tarot/Place/Hell Week projections cannot create duplicate cart lines, stock pools, offers, or entitlements."
+      ]
+    },
+    {
+      "id": "HCAT-568",
+      "title": "Create the typed Card relationship contract and graph",
+      "description": "Model parent, child, derived, variation, forge, asset, media branch, set, deck, equip, cast, source, and projection relationships as evidence-bearing records.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "relationships",
+        "lineage",
+        "graph"
+      ],
+      "requirements": [
+        "HCAT-567"
+      ],
+      "acceptance": [
+        "Support parent_of, child_of, derived_from, variation_of, forged_from, asset_of, media_branch_of, member_of, contains, equips, compatible_with, appears_in, linked_avatar, linked_scene, linked_song, source_of, and projection_of.",
+        "Every edge carries source, truth status, timestamp, confidence/authority, and resolution state.",
+        "Detect cycles, orphans, unresolved targets, conflicting edges, and recommendation-only similarity without fabricating lineage."
+      ]
+    },
+    {
+      "id": "HCAT-569",
+      "title": "Add append-only Card editions, evolution, and history",
+      "description": "Keep Card identity stable while exposing source revisions, forge runs, quality/canon transitions, media changes, set changes, and buyer-safe chronology.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "history",
+        "evolution",
+        "editions"
+      ],
+      "requirements": [
+        "HCAT-568"
+      ],
+      "acceptance": [
+        "Project current state plus append-only events with before/after references and source provenance.",
+        "Support edition grouping without identity collapse and compare any two recorded states.",
+        "Label unknown, root/no-parent, scaffold, soft canon, hard canon, disputed, and unresolved states without invention."
+      ]
+    },
+    {
+      "id": "HCAT-570",
+      "title": "Separate Card discovery, compatibility, and commerce eligibility",
+      "description": "Prevent newly discovered source records from automatically receiving fixture offers, stock, or commercial claims.",
+      "column": "backlog",
+      "owner": "Red",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "commerce-policy",
+        "truth",
+        "eligibility"
+      ],
+      "requirements": [
+        "HCAT-562",
+        "HCAT-567"
+      ],
+      "acceptance": [
+        "Represent source-only, discoverable, equip-only, bundle-included, offer-eligible, unavailable, and owned states independently.",
+        "Require a versioned policy, rights/party evidence, fulfillment semantics, and truth label before generating an offer.",
+        "Ensure browse and build experiences remain useful when a Card has no commercial offer."
+      ]
+    },
+    {
+      "id": "HCAT-571",
+      "title": "Recursively sanitize every new buyer projection",
+      "description": "Remove nested filesystem paths, URIs, credentials, private notes, minds, journals, prompts, source blobs, and unsafe provenance from all-source product, relation, history, and build payloads.",
+      "column": "backlog",
+      "owner": "Red",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "privacy",
+        "sanitization",
+        "security"
+      ],
+      "requirements": [
+        "HCAT-563",
+        "HCAT-564",
+        "HCAT-565",
+        "HCAT-566",
+        "HCAT-568",
+        "HCAT-569"
+      ],
+      "acceptance": [
+        "Apply an allowlist projection recursively rather than deleting only top-level path keys.",
+        "Automated scans cover products, media, relationships, history, search, compare, Deck, Equip, events, errors, screenshots, and static exports.",
+        "No bearer value, private note, prompt, absolute path, or raw source body reaches buyer or board evidence."
+      ]
+    },
+    {
+      "id": "HCAT-572",
+      "title": "Repair dynamic party truth across buyer surfaces",
+      "description": "Remove hard-coded seller/owner copy and render the selected offer's actual Brand, Manufacturer, Distributor, Seller, rights owner, eligibility, and evidence everywhere.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "parties",
+        "rights",
+        "truth",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-570"
+      ],
+      "acceptance": [
+        "Compare, cart, checkout, receipt, entitlement, static showcase, and exported Deck quotes render party records rather than constants.",
+        "Unknown and divergent parties remain explicit and independently replaceable.",
+        "Tests prove that changing one role does not silently change the other roles or source authorship.",
+        "FRONTEND DESIGN · Party Provenance Plate: selected-offer Brand, Manufacturer, Distributor, Seller, rights owner, eligibility, and evidence appear as distinct live actors rather than one generic merchant. Ordered composition: Compact party ribbon beside price/stock → expandable role cards → rights and eligibility gate → evidence timestamps in compare, cart, checkout, receipt, owned, static, and export surfaces. Required functions: Changing an offer updates only its actual role records; compare parties, open evidence, and inspect unknown/divergent roles without losing the selected product.",
+        "MOTION + WOW · Role cards crossfade 220ms and a one-shot edge links the selected offer to each party; unknown roles stay hatched and static. Signature moment: A buyer can open one offer and watch its complete commercial custody chain assemble without confusing source authorship or ownership. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Party Provenance Plate: selected-offer Brand, Manufacturer, Distributor, Seller, rights owner, eligibility, and evidence appear as distinct live actors rather than one generic merchant.",
+        "orderedComposition": "Compact party ribbon beside price/stock → expandable role cards → rights and eligibility gate → evidence timestamps in compare, cart, checkout, receipt, owned, static, and export surfaces.",
+        "functionsAndInteractions": "Changing an offer updates only its actual role records; compare parties, open evidence, and inspect unknown/divergent roles without losing the selected product.",
+        "animationAndMotion": "Role cards crossfade 220ms and a one-shot edge links the selected offer to each party; unknown roles stay hatched and static.",
+        "signatureWowMoment": "A buyer can open one offer and watch its complete commercial custody chain assemble without confusing source authorship or ownership.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-573",
+      "title": "Publish source-aware query and contract parity",
+      "description": "Version Card v2, relationships, history, eligibility, source-aware search/facets, compositions, and safe errors across core, API, CLI, web, Electron, and static showcase.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 01 Source Truth",
+      "tags": [
+        "api",
+        "cli",
+        "parity",
+        "facets",
+        "frontend-design-contract",
+        "view-shell"
+      ],
+      "requirements": [
+        "HCAT-568",
+        "HCAT-569",
+        "HCAT-570",
+        "HCAT-571",
+        "HCAT-572"
+      ],
+      "acceptance": [
+        "Expose source, schema kind, semantic type, canon, formation, run, deck/set, hardpoint, relationship, history, media role, and commerce-state filters with reconciled counts.",
+        "Preserve URL/deep-link state and distinguish missing, not applicable, unresolved, unauthorized, and unsupported.",
+        "Static output remains read-only and honestly labels unavailable dynamic, source-only, and equip-only behavior.",
+        "FRONTEND DESIGN · Multiverse Command Ribbon: source-aware search, facets, counts, truth, commerce state, and route memory form one persistent navigation instrument. Ordered composition: Universe/source switcher → command search → active facet chips → reconciled count/truth strip → grid/list route → resident selection dock. Required functions: Deep-link every facet; combine source, form, canon, formation, run, set, hardpoint, relationship, media role, and commerce state; distinguish missing, unknown, unsupported, unauthorized, and not-applicable.",
+        "MOTION + WOW · Facet commits send a 280ms context beam through the result surface; cards reflow with FLIP-style transforms, never layout-jump on hover; reduced motion swaps instantly. Signature moment: A complex query collapses into a readable chain of glowing context chips that can be shared and restored exactly. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "shell",
+        "archetypeDescription": "Persistent mission-control shell or information architecture",
+        "visualConcept": "Multiverse Command Ribbon: source-aware search, facets, counts, truth, commerce state, and route memory form one persistent navigation instrument.",
+        "orderedComposition": "Universe/source switcher → command search → active facet chips → reconciled count/truth strip → grid/list route → resident selection dock.",
+        "functionsAndInteractions": "Deep-link every facet; combine source, form, canon, formation, run, set, hardpoint, relationship, media role, and commerce state; distinguish missing, unknown, unsupported, unauthorized, and not-applicable.",
+        "animationAndMotion": "Facet commits send a 280ms context beam through the result surface; cards reflow with FLIP-style transforms, never layout-jump on hover; reduced motion swaps instantly.",
+        "signatureWowMoment": "A complex query collapses into a readable chain of glowing context chips that can be shared and restored exactly.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-574",
+      "title": "Redesign Storefront as a Card Multiverse",
+      "description": "Create a source-visible information architecture around Card Universes, Explore, Build, Compare, and Own while preserving Atelier search and commerce journeys.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 02 Browse and Identity",
+      "tags": [
+        "information-architecture",
+        "navigation",
+        "storefront",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-573"
+      ],
+      "acceptance": [
+        "Primary portals expose Avatars, Items/Relics, Scenes/Worlds, Tarot, Hell Week, Protocols, Skills, Nodes, Quests, Songs, and Sets/Decks without hiding source distinctions.",
+        "Global navigation separates discovery, relationship exploration, composition, comparison, commerce, and ownership.",
+        "Every route has counts, truth/source context, keyboard navigation, deep links, and an intentional empty/error state.",
+        "FRONTEND DESIGN · Card Multiverse Portal: Explore, Build, Compare, Buy, and Own orbit recognizable Card universes rather than one endless merchandise page. Ordered composition: Atmospheric but functional universe portal strip → active mission/navigation bar → authored modules → exhaustive collection entry → persistent buyer utility dock. Required functions: Enter Avatars, Items/Relics, Scenes/Worlds, Tarot, Hell Week, Protocols, Skills, Nodes, Quests, Songs, and Sets/Decks; preserve Atelier search and commerce paths.",
+        "MOTION + WOW · Portal focus emits a restrained identity-hue bloom and reveals live counts in 400ms; route changes materialize the destination room in 500ms; no decorative loop. Signature moment: The first screen reads like a living map of Hapa itself, yet every portal is a real filterable inventory door with source and eligibility truth. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Card Multiverse Portal: Explore, Build, Compare, Buy, and Own orbit recognizable Card universes rather than one endless merchandise page.",
+        "orderedComposition": "Atmospheric but functional universe portal strip → active mission/navigation bar → authored modules → exhaustive collection entry → persistent buyer utility dock.",
+        "functionsAndInteractions": "Enter Avatars, Items/Relics, Scenes/Worlds, Tarot, Hell Week, Protocols, Skills, Nodes, Quests, Songs, and Sets/Decks; preserve Atelier search and commerce paths.",
+        "animationAndMotion": "Portal focus emits a restrained identity-hue bloom and reveals live counts in 400ms; route changes materialize the destination room in 500ms; no decorative loop.",
+        "signatureWowMoment": "The first screen reads like a living map of Hapa itself, yet every portal is a real filterable inventory door with source and eligibility truth.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-575",
+      "title": "Build type-aware Hapa Card anatomy",
+      "description": "Render Avatar, Item, Scene, Tarot, Hell Week, Set/Deck, Song, and unknown Cards with source-native fields, geometry, badges, and actions while sharing one canonical component grammar.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 02 Browse and Identity",
+      "tags": [
+        "card-anatomy",
+        "components",
+        "source-native",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-562",
+        "HCAT-574"
+      ],
+      "acceptance": [
+        "Every major form has chip, mini, standard, detail, and hero behavior with meaningful live text and source/canon/state redundancy.",
+        "Adaptive anatomy never forces irrelevant fields or hides raw/unknown type evidence.",
+        "One product identity renders consistently across browse, recommendations, compare, Deck, Equip, cart, and owned library.",
+        "FRONTEND DESIGN · Living Card Family: one canonical anatomy adapts geometry, art ratio, badges, metadata, actions, and video treatment to Avatar, Item, Scene, Tarot, Hell Week, Set/Deck, Song, and unknown forms. Ordered composition: Identity/art stage → live title/type/source plate → form-native facts → state/commerce strip → contextual actions → provenance footer across chip, mini, standard, detail, and hero sizes. Required functions: Promote the same identity between granularities; switch media; inspect unknown/raw evidence; preserve consistent selected, compare, Deck, cart, and owned behavior.",
+        "MOTION + WOW · Selection intensifies the card ring in 220ms; form details enter with a 45ms stagger; video preview is muted and intentional; reduced motion uses a poster and static state plate. Signature moment: Cards feel authored for their universe while remaining unmistakably one interoperable Hapa Card system. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Living Card Family: one canonical anatomy adapts geometry, art ratio, badges, metadata, actions, and video treatment to Avatar, Item, Scene, Tarot, Hell Week, Set/Deck, Song, and unknown forms.",
+        "orderedComposition": "Identity/art stage → live title/type/source plate → form-native facts → state/commerce strip → contextual actions → provenance footer across chip, mini, standard, detail, and hero sizes.",
+        "functionsAndInteractions": "Promote the same identity between granularities; switch media; inspect unknown/raw evidence; preserve consistent selected, compare, Deck, cart, and owned behavior.",
+        "animationAndMotion": "Selection intensifies the card ring in 220ms; form details enter with a 45ms stagger; video preview is muted and intentional; reduced motion uses a poster and static state plate.",
+        "signatureWowMoment": "Cards feel authored for their universe while remaining unmistakably one interoperable Hapa Card system.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-576",
+      "title": "Extend NeonBlade semantics for Card forms",
+      "description": "Define Design Guild-reviewed form accents, rarity/formation intensity, relation lines, and motion verbs without arbitrary per-Card coloring or color-only truth.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 02 Browse and Identity",
+      "tags": [
+        "neonblade",
+        "tokens",
+        "design-system",
+        "frontend-design-contract",
+        "view-visual"
+      ],
+      "requirements": [
+        "HCAT-575"
+      ],
+      "acceptance": [
+        "Preserve canonical type hue while adding form anatomy through geometry, icon, label, art ratio, and bounded motion.",
+        "Declared rarity, formation quality, canon, availability, and priority remain separate visual/text channels.",
+        "Contrast, reduced motion, focus, no-layout-shift, and Hyperframes/static fallbacks pass.",
+        "FRONTEND DESIGN · Neoblade Form Lexicon: type hue remains canonical while geometry, sigil, art ratio, relation line, formation intensity, availability, and canon create a legible second language. Ordered composition: Token/specimen matrix → live Card examples at five granularities → state/motion lab → contrast and reduced-motion twins → implementation tokens and do-not-use examples. Required functions: Compare every form/state combination; inspect semantic token source; test focus, high contrast, missing art, declared rarity versus formation, and static/Hyperframes parity.",
+        "MOTION + WOW · Motion follows only state verbs; formation changes bounded intensity, never identity hue; all loops freeze under reduced motion. Signature moment: A wall of diverse Cards can be read at a glance by form, activity, importance, canon, and availability without a single arbitrary rainbow accent. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "visual",
+        "archetypeDescription": "Reusable visualization/component grammar with deterministic rendering",
+        "visualConcept": "Neoblade Form Lexicon: type hue remains canonical while geometry, sigil, art ratio, relation line, formation intensity, availability, and canon create a legible second language.",
+        "orderedComposition": "Token/specimen matrix → live Card examples at five granularities → state/motion lab → contrast and reduced-motion twins → implementation tokens and do-not-use examples.",
+        "functionsAndInteractions": "Compare every form/state combination; inspect semantic token source; test focus, high contrast, missing art, declared rarity versus formation, and static/Hyperframes parity.",
+        "animationAndMotion": "Motion follows only state verbs; formation changes bounded intensity, never identity hue; all loops freeze under reduced motion.",
+        "signatureWowMoment": "A wall of diverse Cards can be read at a glance by form, activity, importance, canon, and availability without a single arbitrary rainbow accent.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-577",
+      "title": "Create the authored merchandising shelf contract",
+      "description": "Replace page-sliced implicit rails with durable, explainable, portfolio-level shelf manifests and named curator/agent provenance.",
+      "column": "backlog",
+      "owner": "Orange",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 02 Browse and Identity",
+      "tags": [
+        "merchandising",
+        "collections",
+        "agents",
+        "frontend-design-contract",
+        "view-studio"
+      ],
+      "requirements": [
+        "HCAT-573"
+      ],
+      "acceptance": [
+        "Every shelf has ID, version, deterministic query or explicit membership, source balance, curator, explanation, truth class, schedule/expiry, and fallback.",
+        "Rails compute across the qualified portfolio rather than only the current page.",
+        "No shelf infers popularity, rarity, scarcity, value, or recency from media count or fixture price alone.",
+        "FRONTEND DESIGN · Curator Flight Deck: durable shelf manifests are authored, previewed, validated, scheduled, published, superseded, and rolled back with named human/agent provenance. Ordered composition: Shelf library → manifest/query builder → qualified-portfolio preview → source-balance meter → explanation/fallback panel → schedule/version/publication history. Required functions: Create explicit membership or deterministic query shelves; preview complete population; inspect why each Card appears; compare versions; stage publication with rollback.",
+        "MOTION + WOW · Validation channels across the manifest; accepted Cards materialize in deterministic order; source imbalance pings gold; publish gets one finite seal, never perpetual celebration. Signature moment: A shelf visibly assembles from governed reasons and source-diversity constraints, turning merchandising into a reproducible authored artifact. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "studio",
+        "archetypeDescription": "Editable workbench with preview, diff, version, and safe commit boundary",
+        "visualConcept": "Curator Flight Deck: durable shelf manifests are authored, previewed, validated, scheduled, published, superseded, and rolled back with named human/agent provenance.",
+        "orderedComposition": "Shelf library → manifest/query builder → qualified-portfolio preview → source-balance meter → explanation/fallback panel → schedule/version/publication history.",
+        "functionsAndInteractions": "Create explicit membership or deterministic query shelves; preview complete population; inspect why each Card appears; compare versions; stage publication with rollback.",
+        "animationAndMotion": "Validation channels across the manifest; accepted Cards materialize in deterministic order; source imbalance pings gold; publish gets one finite seal, never perpetual celebration.",
+        "signatureWowMoment": "A shelf visibly assembles from governed reasons and source-diversity constraints, turning merchandising into a reproducible authored artifact.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-578",
+      "title": "Build next-generation Home merchandising modules",
+      "description": "Turn the Atelier into an explorable Card-universe front door with source-backed identity, build, lineage, scene, Tarot, forge, and deep-cut modules.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 02 Browse and Identity",
+      "tags": [
+        "home",
+        "merchandising",
+        "wow",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-574",
+        "HCAT-575",
+        "HCAT-577"
+      ],
+      "acceptance": [
+        "Ship Card Universes, Featured Forge Lineage, Build Your First Avatar, Starter Constellations, Scenes Seeking a Cast, Tarot Correspondences, Recently Forged, and Deep Cuts.",
+        "Each module exposes why it exists, who/what curated it, its source/eligibility boundary, and a complete landing route.",
+        "Deterministic source-diversity quotas prevent media-rich Avatars from crowding every showcase.",
+        "FRONTEND DESIGN · Multiverse Observatory Home: a cinematic operator storefront built from real Card Universes, Forge Lineage, Avatar starters, constellations, scene casting, Tarot correspondences, recent forging, and deep cuts. Ordered composition: Utility-first header → universe portals → one hero editorial module → alternating media-rich rails/constellations → starter-build callout → exhaustive explore handoff. Required functions: Open the full landing route for every module; inspect curator/strategy and why-now; preview video; save/compare/add to Deck; keep eligibility and source boundaries visible.",
+        "MOTION + WOW · Modules use varied 450-650ms entrances, muted focus video, one-shot lineage beams, and source-specific reveals; reduced data/motion uses posters and direct layout. Signature moment: The page feels alive because real relationships, video branches, sets, and build roles choreograph the experience—not because generic cards float. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Multiverse Observatory Home: a cinematic operator storefront built from real Card Universes, Forge Lineage, Avatar starters, constellations, scene casting, Tarot correspondences, recent forging, and deep cuts.",
+        "orderedComposition": "Utility-first header → universe portals → one hero editorial module → alternating media-rich rails/constellations → starter-build callout → exhaustive explore handoff.",
+        "functionsAndInteractions": "Open the full landing route for every module; inspect curator/strategy and why-now; preview video; save/compare/add to Deck; keep eligibility and source boundaries visible.",
+        "animationAndMotion": "Modules use varied 450-650ms entrances, muted focus video, one-shot lineage beams, and source-specific reveals; reduced data/motion uses posters and direct layout.",
+        "signatureWowMoment": "The page feels alive because real relationships, video branches, sets, and build roles choreograph the experience—not because generic cards float.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-579",
+      "title": "Create Card-universe collection rooms and navigation memory",
+      "description": "Give every source/form/set/run/world landing page a complete browse room with resident context and position-preserving return.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 02 Browse and Identity",
+      "tags": [
+        "collections",
+        "breadcrumbs",
+        "navigation",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-574",
+        "HCAT-577"
+      ],
+      "acceptance": [
+        "Rooms expose source/form description, counts, mapping health, curated rails, exhaustive results, active facets, and related universes.",
+        "Breadcrumbs, shareable URLs, browser history, reload, and position-preserving return work across nested set/run/scene routes.",
+        "Selection reveals the resulting detail immediately on desktop and stacked mobile layouts.",
+        "FRONTEND DESIGN · Collection Rooms with Memory: every universe, form, set, run, and world opens as a complete room with its own identity, counts, mapping health, curation, exhaustive browse, and related doors. Ordered composition: Room identity header → count/mapping/truth readouts → authored orientation rail → exhaustive virtualized collection → related universes → resident dossier and remembered return point. Required functions: Share, reload, go Back/Forward, traverse breadcrumbs, preserve facets/scroll/selection, switch room density, and reveal selected detail immediately.",
+        "MOTION + WOW · Room transitions use a 500ms materialize keyed by source/form; returning restores position without replaying choreography; selection ring and dossier update in 240ms. Signature moment: Leaving a deep scene/set and returning lands on the exact Card and scroll position, making the Multiverse feel spatially coherent. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Collection Rooms with Memory: every universe, form, set, run, and world opens as a complete room with its own identity, counts, mapping health, curation, exhaustive browse, and related doors.",
+        "orderedComposition": "Room identity header → count/mapping/truth readouts → authored orientation rail → exhaustive virtualized collection → related universes → resident dossier and remembered return point.",
+        "functionsAndInteractions": "Share, reload, go Back/Forward, traverse breadcrumbs, preserve facets/scroll/selection, switch room density, and reveal selected detail immediately.",
+        "animationAndMotion": "Room transitions use a 500ms materialize keyed by source/form; returning restores position without replaying choreography; selection ring and dossier update in 240ms.",
+        "signatureWowMoment": "Leaving a deep scene/set and returning lands on the exact Card and scroll position, making the Multiverse feel spatially coherent.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-580",
+      "title": "Add relationship-aware predictive search and recommendations",
+      "description": "Search and rank by typed relationships, compatibility, lineage, builds, sets, canon, mechanics, and source evidence in addition to text similarity.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 02 Browse and Identity",
+      "tags": [
+        "search",
+        "recommendations",
+        "relationships",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-568",
+        "HCAT-573",
+        "HCAT-574"
+      ],
+      "acceptance": [
+        "Queries such as items Blue can equip, children forged from a Card, Tarot linked to an Avatar, or scenes in an episode return explainable matches.",
+        "Recommendation and lineage edges remain separate strategies with named versions and visible reasons.",
+        "Combobox, filters, no-results recovery, keyboard behavior, and counts pass for every major Card form.",
+        "FRONTEND DESIGN · Relationship-Aware Discovery Radar: predictive search reads text, compatibility, lineage, builds, sets, canon, mechanics, and source evidence as named strategies. Ordered composition: Command combobox → interpreted query chips → grouped predictive results → relationship/reason trail → facet/results room → resident evidence and no-results recovery. Required functions: Ask natural relational queries; move by keyboard; compare strategies; pin filters; inspect why matched; separate recommendation similarity from lineage; recover from no results.",
+        "MOTION + WOW · Interpretation chips materialize left-to-right; a selected result draws its evidence path once; unresolved/unsupported clauses stop visibly; no results form a guided recovery constellation. Signature moment: Typing “items Blue can equip” unfolds into an explainable set of compatible Cards and the exact hardpoint evidence behind every match. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Relationship-Aware Discovery Radar: predictive search reads text, compatibility, lineage, builds, sets, canon, mechanics, and source evidence as named strategies.",
+        "orderedComposition": "Command combobox → interpreted query chips → grouped predictive results → relationship/reason trail → facet/results room → resident evidence and no-results recovery.",
+        "functionsAndInteractions": "Ask natural relational queries; move by keyboard; compare strategies; pin filters; inspect why matched; separate recommendation similarity from lineage; recover from no results.",
+        "animationAndMotion": "Interpretation chips materialize left-to-right; a selected result draws its evidence path once; unresolved/unsupported clauses stop visibly; no results form a guided recovery constellation.",
+        "signatureWowMoment": "Typing “items Blue can equip” unfolds into an explainable set of compatible Cards and the exact hardpoint evidence behind every match.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-581",
+      "title": "Build the Living Card identity dossier",
+      "description": "Evolve PDP into a polymorphic identity surface with source, schema, canon, mechanics, lineage, history, assets, compatibility, commerce, and related compositions.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "pdp",
+        "dossier",
+        "identity",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-569",
+        "HCAT-575",
+        "HCAT-580"
+      ],
+      "acceptance": [
+        "Render form-specific modules for Avatar, Item, Scene, Tarot, Hell Week, Set/Deck, Song, and unknown Cards.",
+        "Show root/parent, children, editions, forge origin, chronology, deck/set membership, assets, compatible hardpoints, and linked identities with safe provenance.",
+        "Variable skill arrays, missing data, root/no-parent, unresolved edges, and not-applicable fields render truthfully.",
+        "FRONTEND DESIGN · Living Identity Dossier: PDP becomes a cinematic, polymorphic record of source, schema, canon, mechanics, Lore, lineage, history, assets, compatibility, commerce, parties, and compositions. Ordered composition: Media/identity hero → price/stock/eligibility action plate → source-native fact chapters → lineage/history rail → media family → compatibility/builds → party/offer/provenance footer. Required functions: Scrub video/assets; traverse parents/children/editions; compare history states; inspect skills and unknowns; add to compare/Deck/cart only when eligible; keep purchase controls resident.",
+        "MOTION + WOW · Hero media enters once; selected lineage edges beam to the relevant chapter; chronology scrubs with 300ms content crossfade; video never autoplays audio. Signature moment: One Card reveals its whole living life—from source artifact and forge ancestry through media branches, compatible builds, current offer, and owned future. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Living Identity Dossier: PDP becomes a cinematic, polymorphic record of source, schema, canon, mechanics, Lore, lineage, history, assets, compatibility, commerce, parties, and compositions.",
+        "orderedComposition": "Media/identity hero → price/stock/eligibility action plate → source-native fact chapters → lineage/history rail → media family → compatibility/builds → party/offer/provenance footer.",
+        "functionsAndInteractions": "Scrub video/assets; traverse parents/children/editions; compare history states; inspect skills and unknowns; add to compare/Deck/cart only when eligible; keep purchase controls resident.",
+        "animationAndMotion": "Hero media enters once; selected lineage edges beam to the relevant chapter; chronology scrubs with 300ms content crossfade; video never autoplays audio.",
+        "signatureWowMoment": "One Card reveals its whole living life—from source artifact and forge ancestry through media branches, compatible builds, current offer, and owned future.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-582",
+      "title": "Create the full media-role and asset-family explorer",
+      "description": "Expose every qualified Card asset by media type, semantic role, parent/branch, derivation, source, readiness, and entitlement state without truncating identity context.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "media",
+        "asset-lineage",
+        "gallery",
+        "frontend-design-contract",
+        "view-media"
+      ],
+      "requirements": [
+        "HCAT-568",
+        "HCAT-571",
+        "HCAT-581"
+      ],
+      "acceptance": [
+        "Paginate or virtualize complete manifests and reconcile visible totals with Stock Lens and entitlements.",
+        "Place video branches beside parent/start frames and distinguish direct, derived, preview, original, unresolved, and asset-only records.",
+        "Preserve buyer-safe specs and lineage while never exposing local paths or unentitled originals.",
+        "FRONTEND DESIGN · Asset Family Theater: a full video-forward stage, filmstrip, branch/derivation map, manifest, and entitlement lens expose every qualified Card asset without truncating identity. Ordered composition: Primary media stage → semantic-role filmstrip → parent/branch graph → paginated/virtualized manifest → specs/readiness/provenance/entitlement dossier. Required functions: Play/pause/scrub/caption video; switch direct/derived/preview/original; follow parent/start-frame branches; filter media role/type/readiness; reconcile total inventory and entitlement.",
+        "MOTION + WOW · Focused videos preview muted after intent; branch selection draws one derivation beam; the filmstrip virtualizes without losing focus; reduced data uses posters only. Signature moment: Selecting a loop shows its start frame, parent Card, sibling branches, specs, inventory contribution, and entitlement as one coherent asset family. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "media",
+        "visualConcept": "Asset Family Theater: a full video-forward stage, filmstrip, branch/derivation map, manifest, and entitlement lens expose every qualified Card asset without truncating identity.",
+        "orderedComposition": "Primary media stage → semantic-role filmstrip → parent/branch graph → paginated/virtualized manifest → specs/readiness/provenance/entitlement dossier.",
+        "functionsAndInteractions": "Play/pause/scrub/caption video; switch direct/derived/preview/original; follow parent/start-frame branches; filter media role/type/readiness; reconcile total inventory and entitlement.",
+        "animationAndMotion": "Focused videos preview muted after intent; branch selection draws one derivation beam; the filmstrip virtualizes without losing focus; reduced data uses posters only.",
+        "signatureWowMoment": "Selecting a loop shows its start frame, parent Card, sibling branches, specs, inventory contribution, and entitlement as one coherent asset family.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-583",
+      "title": "Upgrade compare into a schema-aware decision studio",
+      "description": "Compare shared commerce/identity truth and adaptive form-specific fields for like-for-like and cross-form decisions.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "compare",
+        "decision-support",
+        "compatibility",
+        "frontend-design-contract",
+        "view-studio"
+      ],
+      "requirements": [
+        "HCAT-572",
+        "HCAT-575",
+        "HCAT-581"
+      ],
+      "acceptance": [
+        "Show source, schema kind, semantic type, canon/formation, Lore/mechanics, skills, history, lineage, media, compatibility, parties, offers, rights, and truth.",
+        "Adaptive Avatar, Item, Scene, Tarot, Hell Week, and Set sections distinguish missing from not applicable.",
+        "Show differences only, synchronized media, edition comparison, and keyboard-accessible resident selection pass.",
+        "FRONTEND DESIGN · Schema-Aware Decision Studio: shared identity/commerce truth remains aligned while adaptive form-specific chapters compare Avatars, Items, Scenes, Tarot, Hell Week, Sets, and editions honestly. Ordered composition: Sticky compared-Card headers → difference summary → shared identity/commerce rows → synchronized media stage → adaptive form chapters → lineage/history/party/offer decisions. Required functions: Add/remove/reorder Cards; show differences only; sync media/time; compare editions; distinguish missing, unknown, conflict, unavailable, and not-applicable; keep selected column resident.",
+        "MOTION + WOW · Changed rows receive a one-shot 240ms beam; synchronized media changes together; added columns materialize without reflow shock; reduced motion uses explicit delta glyphs. Signature moment: A mixed Avatar–Item–Tarot comparison remains meaningful because the surface reshapes itself around shared decisions and honest schema differences. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "studio",
+        "archetypeDescription": "Editable workbench with preview, diff, version, and safe commit boundary",
+        "visualConcept": "Schema-Aware Decision Studio: shared identity/commerce truth remains aligned while adaptive form-specific chapters compare Avatars, Items, Scenes, Tarot, Hell Week, Sets, and editions honestly.",
+        "orderedComposition": "Sticky compared-Card headers → difference summary → shared identity/commerce rows → synchronized media stage → adaptive form chapters → lineage/history/party/offer decisions.",
+        "functionsAndInteractions": "Add/remove/reorder Cards; show differences only; sync media/time; compare editions; distinguish missing, unknown, conflict, unavailable, and not-applicable; keep selected column resident.",
+        "animationAndMotion": "Changed rows receive a one-shot 240ms beam; synchronized media changes together; added columns materialize without reflow shock; reduced motion uses explicit delta glyphs.",
+        "signatureWowMoment": "A mixed Avatar–Item–Tarot comparison remains meaningful because the surface reshapes itself around shared decisions and honest schema differences.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-584",
+      "title": "Replace the recommendation Atlas with a true Lineage Atlas",
+      "description": "Drive the Constellation from typed source relationships with separate recommendation overlays, legends, root focus, filters, time, and accessible alternatives.",
+      "column": "backlog",
+      "owner": "Violet",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "atlas",
+        "lineage",
+        "graph",
+        "frontend-design-contract",
+        "view-network"
+      ],
+      "requirements": [
+        "HCAT-568",
+        "HCAT-569",
+        "HCAT-581"
+      ],
+      "acceptance": [
+        "Traverse source artifact, run, set, root, parent, children, siblings, assets, editions, equip, cast, Tarot, Song, and projection edges.",
+        "Use relation truth and deterministic layout rather than array index; recommendation similarity has a separate legend and toggle.",
+        "Provide breadcrumbs, back/forward trail, tree/table twin, orphan/cycle states, keyboard focus, and reduced-motion behavior.",
+        "FRONTEND DESIGN · True Lineage Atlas: typed source relationships, time, truth, sets, runs, media, equipment, cast, Tarot, Song, and projections form a navigable evidence constellation with recommendation as a separate overlay. Ordered composition: Legend/filter/context spine → deterministic graph/tree stage → breadcrumb/traversal trail → time/edge controls → resident node/edge dossier → tree/table twin. Required functions: Root focus; expand bounded levels; toggle relationship families and recommendation overlay; traverse by keyboard; use Back/Forward; inspect cycles, orphans, unresolved edges, and evidence.",
+        "MOTION + WOW · Only the selected path lights in 300ms; new nodes materialize level-by-level; live layouts never drift randomly; reduced motion uses a stable tree and static edge emphasis. Signature moment: A selected Card sends one truthful beam through its forge, parent, set, media, cast, and projection history while similarity remains visibly separate. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "network",
+        "archetypeDescription": "Graph, flow, hierarchy, map, or timeline with accessible ordered twin",
+        "visualConcept": "True Lineage Atlas: typed source relationships, time, truth, sets, runs, media, equipment, cast, Tarot, Song, and projections form a navigable evidence constellation with recommendation as a separate overlay.",
+        "orderedComposition": "Legend/filter/context spine → deterministic graph/tree stage → breadcrumb/traversal trail → time/edge controls → resident node/edge dossier → tree/table twin.",
+        "functionsAndInteractions": "Root focus; expand bounded levels; toggle relationship families and recommendation overlay; traverse by keyboard; use Back/Forward; inspect cycles, orphans, unresolved edges, and evidence.",
+        "animationAndMotion": "Only the selected path lights in 300ms; new nodes materialize level-by-level; live layouts never drift randomly; reduced motion uses a stable tree and static edge emphasis.",
+        "signatureWowMoment": "A selected Card sends one truthful beam through its forge, parent, set, media, cast, and projection history while similarity remains visibly separate.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-585",
+      "title": "Create the persistent named Deck contract",
+      "description": "Move buyer compositions from local ID lists into versioned Deck records with Library, Active, Sideboard, roles, order, history, and provenance across core/API/CLI/UI.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "deck",
+        "persistence",
+        "contract",
+        "frontend-design-contract",
+        "view-composition"
+      ],
+      "requirements": [
+        "HCAT-568",
+        "HCAT-573"
+      ],
+      "acceptance": [
+        "Keep buyer Deck, source-forged set, Tarot deck, Avatar inventory, equipped loadout, and cart as distinct records linked by explicit relations.",
+        "Support create, rename, clone, reorder, version, archive, compare, import source set/run as seed, and restore prior revision.",
+        "Deck edits never imply purchase, source mutation, canon, entitlement, or commercial eligibility.",
+        "FRONTEND DESIGN · Named Deck Library and Revision Vault: buyer compositions appear as versioned Card objects with Active, Sideboard, Library, roles, provenance, diffs, and restoreable history. Ordered composition: Deck library/search → selected Deck summary/capacity → Active/Sideboard preview → version timeline → diff/provenance dossier → create/clone/archive/restore controls. Required functions: Create, rename, clone, reorder, version, archive, compare, seed from source set/run, and restore with explicit revision IDs; never imply purchase, source mutation, canon, or entitlement.",
+        "MOTION + WOW · Deck cards materialize; version changes scrub through a deterministic diff; restore previews ghosted before/after and seals once confirmed; reduced motion uses a revision table. Signature moment: A Deck can be rewound through every deliberate composition choice while source sets, inventory, cart, and ownership remain visibly distinct. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "composition",
+        "archetypeDescription": "Deck, recipe, Equip, or build workbench with explicit compatibility and cart boundary",
+        "visualConcept": "Named Deck Library and Revision Vault: buyer compositions appear as versioned Card objects with Active, Sideboard, Library, roles, provenance, diffs, and restoreable history.",
+        "orderedComposition": "Deck library/search → selected Deck summary/capacity → Active/Sideboard preview → version timeline → diff/provenance dossier → create/clone/archive/restore controls.",
+        "functionsAndInteractions": "Create, rename, clone, reorder, version, archive, compare, seed from source set/run, and restore with explicit revision IDs; never imply purchase, source mutation, canon, or entitlement.",
+        "animationAndMotion": "Deck cards materialize; version changes scrub through a deterministic diff; restore previews ghosted before/after and seals once confirmed; reduced motion uses a revision table.",
+        "signatureWowMoment": "A Deck can be rewound through every deliberate composition choice while source sets, inventory, cart, and ownership remain visibly distinct.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-586",
+      "title": "Build Capability Deck Builder v3",
+      "description": "Turn the 7+3 list into a role-aware composition workbench with capacity, conflicts, coverage, synergy, compatibility, substitutes, source truth, and explicit cart handoff.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "deck-builder",
+        "composition",
+        "synergy",
+        "frontend-design-contract",
+        "view-composition"
+      ],
+      "requirements": [
+        "HCAT-580",
+        "HCAT-583",
+        "HCAT-585"
+      ],
+      "acceptance": [
+        "Support Anchor, Rule/Protocol, Entity/Avatar, Skill, Tool/Artifact/Item, Quest, and optional freeform roles with visible validation.",
+        "Explain synergy from typed relationships/topics/mechanics, never price or stock alone; preserve source/canon mix and dissent/conflicts.",
+        "Pointer, keyboard, and touch movement; Active/Sideboard/Library capacity; and an explicit individually reviewable Add Deck to Cart flow pass.",
+        "FRONTEND DESIGN · Capability Deck Builder v3: a tactical workbench with role lanes, Library, Active, Sideboard, capacity, conflicts, synergy, substitutes, provenance, and exact cart handoff. Ordered composition: Build goal/context → role/capacity spine → searchable Library → Active/Sideboard lanes → coverage/synergy/conflict inspector → version/save → individually reviewable cart diff. Required functions: Drag or use keyboard menus; filter compatible Cards; explain accepted/rejected/unknown; swap substitutes; compare builds; save revision; add eligible members to cart one line at a time.",
+        "MOTION + WOW · Dragging tilts/scales without layout shift; valid slots receive; conflicts stop red; synergy edges light only on selection; completion earns a finite gold burst. Signature moment: As Cards enter roles, the build becomes a living capability circuit whose evidence-backed synergies light up and whose conflicts visibly refuse to connect. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "composition",
+        "archetypeDescription": "Deck, recipe, Equip, or build workbench with explicit compatibility and cart boundary",
+        "visualConcept": "Capability Deck Builder v3: a tactical workbench with role lanes, Library, Active, Sideboard, capacity, conflicts, synergy, substitutes, provenance, and exact cart handoff.",
+        "orderedComposition": "Build goal/context → role/capacity spine → searchable Library → Active/Sideboard lanes → coverage/synergy/conflict inspector → version/save → individually reviewable cart diff.",
+        "functionsAndInteractions": "Drag or use keyboard menus; filter compatible Cards; explain accepted/rejected/unknown; swap substitutes; compare builds; save revision; add eligible members to cart one line at a time.",
+        "animationAndMotion": "Dragging tilts/scales without layout shift; valid slots receive; conflicts stop red; synergy edges light only on selection; completion earns a finite gold burst.",
+        "signatureWowMoment": "As Cards enter roles, the build becomes a living capability circuit whose evidence-backed synergies light up and whose conflicts visibly refuse to connect.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-587",
+      "title": "Build the Avatar Equip Chamber",
+      "description": "Anchor a build to any Avatar and stage compatible Cards into actual Node/Ship, Protocols, Skills, Items, Location, and Equipment hardpoints.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "avatar-equip",
+        "hardpoints",
+        "loadout",
+        "frontend-design-contract",
+        "view-composition"
+      ],
+      "requirements": [
+        "HCAT-563",
+        "HCAT-567",
+        "HCAT-585",
+        "HCAT-586"
+      ],
+      "acceptance": [
+        "Resolve hardpoint schema drift before enforcing source kinds/capacities and explain every accepted, rejected, over-capacity, or unknown result.",
+        "Show current source inventory/deck/equipped evidence separately from the buyer's local proposal and offer the canonical Foundation starter as a transparent recipe.",
+        "Save/export a buyer-local loadout proposal or attach-pack preview with zero Avatar Builder writes.",
+        "FRONTEND DESIGN · Avatar Equip Chamber: an Avatar anchors a fitting-room silhouette of Node/Ship, Protocol, Skills, Items, Location, and Equipment hardpoints beside inventory, compatibility evidence, and a local proposal. Ordered composition: Avatar/media anchor → hardpoint silhouette → compatible inventory/Library → accepted/rejected/unknown validation rail → source/current versus proposed loadout diff → save/export handoff. Required functions: Select Avatar; inspect hardpoint schema; stage/eject Cards by pointer/keyboard/touch; explain every result; seed canonical recipe; save/export local proposal with zero upstream writes.",
+        "MOTION + WOW · Compatible slots breathe softly; a Card travels once to its hardpoint; conflicts rebound and hold a labeled red gate; reduced motion moves focus and updates a textual slot ledger. Signature moment: The chosen Avatar visibly comes online as compatible capabilities occupy real hardpoints, while source-equipped truth and the buyer proposal remain side by side. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "composition",
+        "archetypeDescription": "Deck, recipe, Equip, or build workbench with explicit compatibility and cart boundary",
+        "visualConcept": "Avatar Equip Chamber: an Avatar anchors a fitting-room silhouette of Node/Ship, Protocol, Skills, Items, Location, and Equipment hardpoints beside inventory, compatibility evidence, and a local proposal.",
+        "orderedComposition": "Avatar/media anchor → hardpoint silhouette → compatible inventory/Library → accepted/rejected/unknown validation rail → source/current versus proposed loadout diff → save/export handoff.",
+        "functionsAndInteractions": "Select Avatar; inspect hardpoint schema; stage/eject Cards by pointer/keyboard/touch; explain every result; seed canonical recipe; save/export local proposal with zero upstream writes.",
+        "animationAndMotion": "Compatible slots breathe softly; a Card travels once to its hardpoint; conflicts rebound and hold a labeled red gate; reduced motion moves focus and updates a textual slot ledger.",
+        "signatureWowMoment": "The chosen Avatar visibly comes online as compatible capabilities occupy real hardpoints, while source-equipped truth and the buyer proposal remain side by side.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-588",
+      "title": "Create guided starter builds and recipes",
+      "description": "Help first-time buyers begin with deterministic, explainable Avatar Loadout, Protocol Stack, Scene Cast, Tarot Reading, Hell Week Run, and free-build recipes.",
+      "column": "backlog",
+      "owner": "Violet",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "onboarding",
+        "starter-decks",
+        "recipes",
+        "frontend-design-contract",
+        "view-composition"
+      ],
+      "requirements": [
+        "HCAT-577",
+        "HCAT-586",
+        "HCAT-587"
+      ],
+      "acceptance": [
+        "Each recipe defines goal, roles/slots, source membership rule, substitutes, validation, curator/version, and why every suggested Card fits.",
+        "Ship at least one cross-source starter, the Foundation Nine, one Hell Week run/set seed, one Avatar equip seed, and one Tarot-linked seed.",
+        "Recipes can seed a new named Deck/loadout without automatically adding products to cart.",
+        "FRONTEND DESIGN · Guided Recipe Constellations: deterministic Avatar Loadout, Protocol Stack, Scene Cast, Tarot Reading, Hell Week Run, and free-build recipes teach composition through roles and reasons. Ordered composition: Recipe gallery → goal/story brief → slot path → suggested Card hand → reason/substitute inspector → preview build → create named Deck/loadout. Required functions: Choose a recipe; inspect curator/version and why each Card fits; replace with valid substitutes; preview gaps/conflicts; seed a local composition without cart mutation.",
+        "MOTION + WOW · Recipe steps illuminate in order; selected suggestions fan into the active slot; substitutions morph with an explicit diff; reduced motion uses a numbered checklist. Signature moment: A first-time buyer watches a complete cross-source build assemble with every relationship explained and every choice still editable. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "composition",
+        "archetypeDescription": "Deck, recipe, Equip, or build workbench with explicit compatibility and cart boundary",
+        "visualConcept": "Guided Recipe Constellations: deterministic Avatar Loadout, Protocol Stack, Scene Cast, Tarot Reading, Hell Week Run, and free-build recipes teach composition through roles and reasons.",
+        "orderedComposition": "Recipe gallery → goal/story brief → slot path → suggested Card hand → reason/substitute inspector → preview build → create named Deck/loadout.",
+        "functionsAndInteractions": "Choose a recipe; inspect curator/version and why each Card fits; replace with valid substitutes; preview gaps/conflicts; seed a local composition without cart mutation.",
+        "animationAndMotion": "Recipe steps illuminate in order; selected suggestions fan into the active slot; substitutions morph with an explicit diff; reduced motion uses a numbered checklist.",
+        "signatureWowMoment": "A first-time buyer watches a complete cross-source build assemble with every relationship explained and every choice still editable.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-589",
+      "title": "Add Deck/build comparison and cart diff",
+      "description": "Compare compositions by roles, compatibility, coverage, source/canon mix, lineage, media, rights, availability, price truth, and exact member changes.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "deck-compare",
+        "cart-diff",
+        "builds",
+        "frontend-design-contract",
+        "view-studio"
+      ],
+      "requirements": [
+        "HCAT-583",
+        "HCAT-586",
+        "HCAT-587"
+      ],
+      "acceptance": [
+        "Compare Deck-to-Deck, loadout-to-loadout, and recipe-to-build with added/removed/changed roles and validation differences.",
+        "Show offerable, owned, source-only, equip-only, unavailable, and substituted members separately.",
+        "Adding a build creates individually reviewable cart lines and never invents a bundle discount or offer.",
+        "FRONTEND DESIGN · Build Comparator and Cart Diff: two compositions align by roles, compatibility, coverage, source/canon mix, lineage, media, rights, availability, ownership, and price truth before any cart handoff. Ordered composition: Sticky build headers → role/member diff → coverage/compatibility matrix → source/canon/media mix → offerability/ownership ledger → exact cart line preview. Required functions: Compare Deck/Deck, loadout/loadout, or recipe/build; filter added/removed/changed; inspect substitutions and validation; select exact eligible members for cart.",
+        "MOTION + WOW · Changed roles beam once; added/removed Cards enter/de-rez; price/stock updates never reorder silently; reduced motion uses signed diff rows. Signature moment: A build transforms into a transparent cart proposal where every member is labeled owned, offerable, source-only, equip-only, unavailable, or substituted. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "studio",
+        "archetypeDescription": "Editable workbench with preview, diff, version, and safe commit boundary",
+        "visualConcept": "Build Comparator and Cart Diff: two compositions align by roles, compatibility, coverage, source/canon mix, lineage, media, rights, availability, ownership, and price truth before any cart handoff.",
+        "orderedComposition": "Sticky build headers → role/member diff → coverage/compatibility matrix → source/canon/media mix → offerability/ownership ledger → exact cart line preview.",
+        "functionsAndInteractions": "Compare Deck/Deck, loadout/loadout, or recipe/build; filter added/removed/changed; inspect substitutions and validation; select exact eligible members for cart.",
+        "animationAndMotion": "Changed roles beam once; added/removed Cards enter/de-rez; price/stock updates never reorder silently; reduced motion uses signed diff rows.",
+        "signatureWowMoment": "A build transforms into a transparent cart proposal where every member is labeled owned, offerable, source-only, equip-only, unavailable, or substituted.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-590",
+      "title": "Turn the owned Card library into an equip/use payoff",
+      "description": "Make receipts and entitlements useful through versioned Card identity, complete media, license, updates, staging, equip, Deck, Scene, Tarot, and continue-exploring actions.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "owned-library",
+        "entitlements",
+        "equip",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-570",
+        "HCAT-581",
+        "HCAT-585",
+        "HCAT-587"
+      ],
+      "acceptance": [
+        "Distinguish owned, discoverable, source-only, equipped proposal, source-equipped evidence, outdated edition, and unavailable states.",
+        "Stage an owned Card into Deck/Equip/Scene/Tarot compositions without changing upstream source or rights.",
+        "Expose complete manifest, license, version/update, source identity, and safe next actions across API/CLI/UI.",
+        "FRONTEND DESIGN · Owned Capability Vault: receipts and entitlements become a useful Card library with complete media, license, versions, updates, Deck/Equip/Scene/Tarot staging, and next journeys. Ordered composition: Ownership/entitlement context → owned Card grid → update/status rail → media/license manifest → composition staging actions → receipt/provenance/continue dossier. Required functions: Filter owned/equipped/outdated; open complete entitled media; inspect license/version/receipt; stage into local compositions; compare editions; continue exploring linked Cards.",
+        "MOTION + WOW · Owned Cards receive a restrained verified ring; updates ping once; staging sends a one-shot beam to the target composition; reduced motion uses status badges and direct navigation. Signature moment: A purchase pays off when the Card becomes a live capability—its media, rights, history, and compatible uses unfold from the receipt. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Owned Capability Vault: receipts and entitlements become a useful Card library with complete media, license, versions, updates, Deck/Equip/Scene/Tarot staging, and next journeys.",
+        "orderedComposition": "Ownership/entitlement context → owned Card grid → update/status rail → media/license manifest → composition staging actions → receipt/provenance/continue dossier.",
+        "functionsAndInteractions": "Filter owned/equipped/outdated; open complete entitled media; inspect license/version/receipt; stage into local compositions; compare editions; continue exploring linked Cards.",
+        "animationAndMotion": "Owned Cards receive a restrained verified ring; updates ping once; staging sends a one-shot beam to the target composition; reduced motion uses status badges and direct navigation.",
+        "signatureWowMoment": "A purchase pays off when the Card becomes a live capability—its media, rights, history, and compatible uses unfold from the receipt.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-591",
+      "title": "Create source-specific WOW modules",
+      "description": "Build bounded, source-backed reveal experiences for Hell Week forging, Avatar loadouts, Scene portals, Tarot sets/draws, and Deck/set unboxing with static/reduced-motion twins.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 03 Explore and Compose",
+      "tags": [
+        "wow",
+        "forge-reveal",
+        "diorama",
+        "tarot",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-575",
+        "HCAT-576",
+        "HCAT-581",
+        "HCAT-584",
+        "HCAT-586",
+        "HCAT-587"
+      ],
+      "acceptance": [
+        "Forge Reveal unfolds artifact/run/set/Card/child/evolution truth; Avatar chamber visualizes compatible hardpoints; Scene portal uses available cast/assets; Tarot presents real deck/set/links.",
+        "Deck fan/pack/unboxing choreography is deterministic, finite, truth-labeled, and never implies randomized paid packs or fabricated rarity.",
+        "Every experience preserves immediate actions, keyboard operation, reduced motion, reduced data, and source-art-unavailable fallbacks.",
+        "FRONTEND DESIGN · Source-Specific Reveal Suite: Hell Week Forge, Avatar fitting, Scene portal, Tarot table, and Deck/set unboxing use real structure and deterministic finite choreography. Ordered composition: Source-specific full-width stage → live identity/truth plate → bounded reveal sequence → immediately available actions → provenance/reduced-motion/data/static twin. Required functions: Play/pause/skip/restart; traverse revealed Cards by keyboard; open dossier, Deck, Equip, compare, or cart as allowed; never imply paid randomness or fabricated rarity.",
+        "MOTION + WOW · Sequences use finite 400-700ms materialize/beam/fan choreography keyed to real run/set/lineage/assets; no infinite loops; reduced motion jumps to the composed final state. Signature moment: Each source gets one unforgettable reveal whose drama comes from actual forge lineage, compatible hardpoints, cast, correspondences, or set membership. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Source-Specific Reveal Suite: Hell Week Forge, Avatar fitting, Scene portal, Tarot table, and Deck/set unboxing use real structure and deterministic finite choreography.",
+        "orderedComposition": "Source-specific full-width stage → live identity/truth plate → bounded reveal sequence → immediately available actions → provenance/reduced-motion/data/static twin.",
+        "functionsAndInteractions": "Play/pause/skip/restart; traverse revealed Cards by keyboard; open dossier, Deck, Equip, compare, or cart as allowed; never imply paid randomness or fabricated rarity.",
+        "animationAndMotion": "Sequences use finite 400-700ms materialize/beam/fan choreography keyed to real run/set/lineage/assets; no infinite loops; reduced motion jumps to the composed final state.",
+        "signatureWowMoment": "Each source gets one unforgettable reveal whose drama comes from actual forge lineage, compatible hardpoints, cast, correspondences, or set membership.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-592",
+      "title": "Close current Storefront interaction-truth gaps",
+      "description": "Repair known present-state inconsistencies independently of the larger schema expansion.",
+      "column": "ready",
+      "owner": "Green",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "ux",
+        "interaction",
+        "truth",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "2026-07-10 Card Multiverse audit"
+      ],
+      "acceptance": [
+        "Motion Wall story-beat controls actually filter or are removed; preference labels/states agree; gallery readouts have separators; Deck state feedback is explicit.",
+        "Compare and receipt use actual selected party records; add-to-cart triumph remains visible long enough to perceive.",
+        "Focused browser regressions cover every corrected control without changing source or commerce authority.",
+        "FRONTEND DESIGN · Interaction Truth Polish: every current control, preference, separator, Deck signal, selected party, and add-to-cart acknowledgement must look and behave like one finished instrument. Ordered composition: Existing affected control/card/receipt surfaces retain composition but gain explicit active labels, state feedback, readable separators, actual party plates, and perceived success duration. Required functions: Make Motion Wall filters real or remove them; synchronize preference labels; expose Deck state; keep compare/receipt parties dynamic; announce cart success.",
+        "MOTION + WOW · Controls use 150-220ms state changes; add-to-cart triumph persists about 900ms then settles; errors flicker once and remain; reduced motion keeps the success label. Signature moment: The app stops feeling provisional because no control lies, no state whispers, and every small action produces a deliberate perceivable response. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Interaction Truth Polish: every current control, preference, separator, Deck signal, selected party, and add-to-cart acknowledgement must look and behave like one finished instrument.",
+        "orderedComposition": "Existing affected control/card/receipt surfaces retain composition but gain explicit active labels, state feedback, readable separators, actual party plates, and perceived success duration.",
+        "functionsAndInteractions": "Make Motion Wall filters real or remove them; synchronize preference labels; expose Deck state; keep compare/receipt parties dynamic; announce cart success.",
+        "animationAndMotion": "Controls use 150-220ms state changes; add-to-cart triumph persists about 900ms then settles; errors flicker once and remain; reduced motion keeps the success label.",
+        "signatureWowMoment": "The app stops feeling provisional because no control lies, no state whispers, and every small action produces a deliberate perceivable response.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-593",
+      "title": "Give blank-art Cards deterministic source identity",
+      "description": "Replace repeated empty frames with type/source sigils, meaningful metadata, and explicit source-art-unavailable truth without generated fake art.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "fallback",
+        "blank-art",
+        "truth",
+        "frontend-design-contract",
+        "view-visual"
+      ],
+      "requirements": [
+        "HCAT-575",
+        "HCAT-576"
+      ],
+      "acceptance": [
+        "Fallbacks derive from source/form/semantic type and show live title, source, state, and media status.",
+        "Fallback art never claims to be source art, AI art, rarity, or canon evidence.",
+        "Grid, PDP, compare, Deck, Equip, cart, static, and reduced-motion variants remain legible and distinct.",
+        "FRONTEND DESIGN · Deterministic Source Sigils: blank-art Cards receive recognizable live source/form identity without fake illustrations. Ordered composition: Generated sigil/art field → live title/source/form plate → media-unavailable state → normal metadata/actions; consistent variants for grid, dossier, compare, Deck, cart, owned, and static. Required functions: Derive geometry/sigil from source/form/type; show real metadata and media status; switch seamlessly to source art if it later arrives; never claim rarity or canon.",
+        "MOTION + WOW · Sigils may use a finite 500ms line-draw on first reveal; otherwise remain calm; reduced motion is identical static geometry. Signature moment: Even a thousand blank-art Cards remain distinct, legible, and unmistakably truthful instead of repeating empty black frames. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "visual",
+        "archetypeDescription": "Reusable visualization/component grammar with deterministic rendering",
+        "visualConcept": "Deterministic Source Sigils: blank-art Cards receive recognizable live source/form identity without fake illustrations.",
+        "orderedComposition": "Generated sigil/art field → live title/source/form plate → media-unavailable state → normal metadata/actions; consistent variants for grid, dossier, compare, Deck, cart, owned, and static.",
+        "functionsAndInteractions": "Derive geometry/sigil from source/form/type; show real metadata and media status; switch seamlessly to source art if it later arrives; never claim rarity or canon.",
+        "animationAndMotion": "Sigils may use a finite 500ms line-draw on first reveal; otherwise remain calm; reduced motion is identical static geometry.",
+        "signatureWowMoment": "Even a thousand blank-art Cards remain distinct, legible, and unmistakably truthful instead of repeating empty black frames.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-594",
+      "title": "Redesign mobile Storefront as a buyer/build utility",
+      "description": "Replace dense marathon browsing with readable density modes, filter sheet, bottom utility dock, position memory, and sticky purchase/build/equip controls.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P2",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "mobile",
+        "responsive",
+        "navigation",
+        "frontend-design-contract",
+        "view-storefront"
+      ],
+      "requirements": [
+        "HCAT-574",
+        "HCAT-579",
+        "HCAT-583",
+        "HCAT-586",
+        "HCAT-587"
+      ],
+      "acceptance": [
+        "Support readable one-Card and compact modes, filter/breadcrumb context, thumb-reachable Save/Compare/Deck/Equip/Cart, and preserved return position.",
+        "PDP, full media, lineage, compare, Deck, Equip, and owned flows pass at 390px, tablet, landscape, and 200% zoom.",
+        "No horizontal overflow, hidden selected result, tiny control, sticky obstruction, or context loss remains.",
+        "FRONTEND DESIGN · Mobile Buyer/Builder Utility: readable single-Card and compact density modes replace marathon browsing with filter sheet, breadcrumb memory, and a bottom Save/Compare/Deck/Equip/Cart dock. Ordered composition: Compact context header → one-column/compact results → full-screen filter sheet → selected-detail route/sheet → sticky bottom utility dock that never covers content. Required functions: Toggle density; filter/search; save/compare/build/equip/cart with thumb reach; preserve scroll and selection; reveal media, lineage, compare, Deck, Equip, and owned at 390px/landscape/200%.",
+        "MOTION + WOW · Sheets materialize 400ms; dock actions acknowledge in 220ms; route return restores position without replay; reduced motion uses direct open/close. Signature moment: The entire Card Multiverse becomes confidently operable with one hand while retaining the same truth, depth, and cinematic media as desktop. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "storefront",
+        "archetypeDescription": "Buyer-facing discovery, comparison, media, commerce, or ownership surface",
+        "visualConcept": "Mobile Buyer/Builder Utility: readable single-Card and compact density modes replace marathon browsing with filter sheet, breadcrumb memory, and a bottom Save/Compare/Deck/Equip/Cart dock.",
+        "orderedComposition": "Compact context header → one-column/compact results → full-screen filter sheet → selected-detail route/sheet → sticky bottom utility dock that never covers content.",
+        "functionsAndInteractions": "Toggle density; filter/search; save/compare/build/equip/cart with thumb reach; preserve scroll and selection; reveal media, lineage, compare, Deck, Equip, and owned at 390px/landscape/200%.",
+        "animationAndMotion": "Sheets materialize 400ms; dock actions acknowledge in 220ms; route return restores position without replay; reduced motion uses direct open/close.",
+        "signatureWowMoment": "The entire Card Multiverse becomes confidently operable with one hand while retaining the same truth, depth, and cinematic media as desktop.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-595",
+      "title": "Complete Deck, Equip, graph, and compare accessibility",
+      "description": "Provide equivalent non-drag, non-graph, non-motion operation with focus, announcements, conflict text, and resident detail visibility.",
+      "column": "backlog",
+      "owner": "Red",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "accessibility",
+        "keyboard",
+        "reduced-motion",
+        "frontend-design-contract",
+        "view-visual"
+      ],
+      "requirements": [
+        "HCAT-583",
+        "HCAT-584",
+        "HCAT-586",
+        "HCAT-587",
+        "HCAT-594"
+      ],
+      "acceptance": [
+        "Every drag action has buttons/menus and keyboard movement; slot changes, errors, conflicts, capacity, and success are announced and visible in text.",
+        "Atlas has accessible tree/table traversal; compare headers and differences remain navigable; selection reveals resident detail.",
+        "Focus order, 38px targets, screen-reader labels, contrast, reduced motion/data, escape, and no keyboard trap pass automated and rendered checks.",
+        "FRONTEND DESIGN · Equivalent Operation Layer: Deck, Equip, Atlas, compare, media, and every drag/graph/motion action gain full button, menu, tree, table, focus, announcement, and conflict-text equivalents. Ordered composition: Surface command bar → focus-visible primary view → alternate tree/table/list mode → resident selected detail → live-region status and recovery. Required functions: Move Cards without drag; traverse graphs as trees/tables; compare by headings; reveal detail; announce capacity/conflict/success; escape safely; keep focus after updates.",
+        "MOTION + WOW · Focus and selected states transition 150-220ms; announcements never depend on motion; reduced motion/data removes nonessential animation/video while preserving state. Signature moment: Keyboard and screen-reader use feels designed rather than retrofitted because every spatial action has an equally powerful explicit command. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "visual",
+        "archetypeDescription": "Reusable visualization/component grammar with deterministic rendering",
+        "visualConcept": "Equivalent Operation Layer: Deck, Equip, Atlas, compare, media, and every drag/graph/motion action gain full button, menu, tree, table, focus, announcement, and conflict-text equivalents.",
+        "orderedComposition": "Surface command bar → focus-visible primary view → alternate tree/table/list mode → resident selected detail → live-region status and recovery.",
+        "functionsAndInteractions": "Move Cards without drag; traverse graphs as trees/tables; compare by headings; reveal detail; announce capacity/conflict/success; escape safely; keep focus after updates.",
+        "animationAndMotion": "Focus and selected states transition 150-220ms; announcements never depend on motion; reduced motion/data removes nonessential animation/video while preserving state.",
+        "signatureWowMoment": "Keyboard and screen-reader use feels designed rather than retrofitted because every spatial action has an equally powerful explicit command.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-596",
+      "title": "Enforce expanded-catalog performance budgets",
+      "description": "Keep browse, media, Atlas, compare, Deck, Equip, search, and static projection responsive with several thousand identities and tens of thousands of edges/assets.",
+      "column": "backlog",
+      "owner": "Blue",
+      "priority": "P1",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "performance",
+        "virtualization",
+        "scale"
+      ],
+      "requirements": [
+        "HCAT-573",
+        "HCAT-582",
+        "HCAT-584",
+        "HCAT-586",
+        "HCAT-587"
+      ],
+      "acceptance": [
+        "Declare local projection, first-result, filter, detail, relation expansion, compare, builder, memory, DOM, decoder, and static-size budgets.",
+        "Use indexed queries, bounded hydration, virtualization/progressive rendering, media cancellation, and graph level-of-detail without truncating truth.",
+        "Performance harness includes current full source populations and fails on duplicates, gaps, hidden last records, leaks, or unbounded focusables."
+      ]
+    },
+    {
+      "id": "HCAT-597",
+      "title": "Instrument merchandising and exploration outcomes",
+      "description": "Add privacy-safe local events and named strategy/version attribution for source portals, shelves, relationship trails, compare, Deck, Equip, and owned payoff.",
+      "column": "backlog",
+      "owner": "Orange",
+      "priority": "P2",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "telemetry",
+        "merchandising",
+        "privacy",
+        "frontend-design-contract",
+        "view-dashboard"
+      ],
+      "requirements": [
+        "HCAT-577",
+        "HCAT-580",
+        "HCAT-583",
+        "HCAT-584",
+        "HCAT-586",
+        "HCAT-587"
+      ],
+      "acceptance": [
+        "Record source-universe and shelf impressions, relation traversals, search reasons, compare decisions, Deck edits, Equip validation, recipe use, and cart handoff without personal/private source data.",
+        "Attribute every recommendation/shelf/recipe to a deterministic named strategy and version with source population and truth class.",
+        "Expose a local merchandising outcome cockpit and deletion/retention behavior without claiming causality from sparse events.",
+        "FRONTEND DESIGN · Merchandising Outcome Cockpit: privacy-safe source portals, shelves, search reasons, relationship trails, compare, Deck, Equip, recipe, and owned events become an explainable local learning surface. Ordered composition: Strategy/version context → outcome readouts → journey and shelf panels → source/strategy comparison → event stream → retention/deletion controls → resident evidence dossier. Required functions: Filter named strategy/source/truth; select a module or path; inspect impressions/actions without private source data; compare versions; annotate learning without claiming causality.",
+        "MOTION + WOW · Selected paths beam once across related panels; live local ingestion breathes subtly; sparse/unsupported attribution remains static and dashed; reduced motion uses ordered event rows. Signature moment: Choosing one shelf or recipe reveals its complete local discovery-to-build-to-cart/owned trail while the evidence line visibly stops before unsupported causal claims. Motion must remain semantic, finite, no-layout-shift, reduced-motion safe, and available without waiting for choreography.",
+        "RENDERED PROOF · Satisfy hapa.frontend-view-contract.v1: resident selection consequence; Glance/Work/Evidence depth; loading, empty, partial, stale, offline, error, mixed-truth, and privacy states; Visual/Narrative/Table/JSON/Explain parity; 1440px, tablet, 390px, 200% zoom, keyboard, screen reader, high contrast, reduced motion/data, and static evidence."
+      ],
+      "frontEndDesign": {
+        "contractId": "hapa.frontend-view-contract.v1",
+        "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+        "archetype": "dashboard",
+        "archetypeDescription": "Quick-glance KPI and analysis canvas with resident evidence dossier",
+        "visualConcept": "Merchandising Outcome Cockpit: privacy-safe source portals, shelves, search reasons, relationship trails, compare, Deck, Equip, recipe, and owned events become an explainable local learning surface.",
+        "orderedComposition": "Strategy/version context → outcome readouts → journey and shelf panels → source/strategy comparison → event stream → retention/deletion controls → resident evidence dossier.",
+        "functionsAndInteractions": "Filter named strategy/source/truth; select a module or path; inspect impressions/actions without private source data; compare versions; annotate learning without claiming causality.",
+        "animationAndMotion": "Selected paths beam once across related panels; live local ingestion breathes subtly; sparse/unsupported attribution remains static and dashed; reduced motion uses ordered event rows.",
+        "signatureWowMoment": "Choosing one shelf or recipe reveals its complete local discovery-to-build-to-cart/owned trail while the evidence line visibly stops before unsupported causal claims.",
+        "responsiveContract": {
+          "desktop": "Fluid 12-column viewport console with a persistent context spine, independent scroll lanes, and a viewport-locked resident dossier whenever selection changes same-page detail.",
+          "tablet": "Two-pane composition with the primary analysis above or beside a resident/tabbed dossier; filters become a drawer without losing active context.",
+          "mobile": "Single-column 390px composition with thumb-reachable utility dock, compact context summary, position memory, and automatic selected-detail reveal/reset.",
+          "zoom": "At 200% zoom no content, focus target, truth label, selected consequence, or recovery action is clipped or hidden behind sticky UI."
+        },
+        "operationalStateContract": {
+          "loading": "Skeletons preserve final topology and labels; show queried/total scope and channeling progress.",
+          "empty": "Explain whether the scope contains no records, no eligible records, no observations, insufficient history, or privacy suppression; provide a safe recovery action.",
+          "partial": "Name missing sources, fields, periods, joins, denominators, or permissions and constrain any conclusion that depends on them.",
+          "stale": "Show last observed/ingested/evaluated time per source and keep last-known-good results visibly stale rather than silently current.",
+          "error": "Keep context, selection, fingerprint, readable cause, unaffected panels, and retry/recovery; danger errors require acknowledgment.",
+          "offline": "Use last-known-good local truth with an offline badge and disable only actions that truly require unavailable state.",
+          "truth": "Fixture, production, forecast, scenario, missing, unsupported, suppressed, disputed, and mixed truth never merge silently."
+        },
+        "accessibilityContract": {
+          "modes": "Every chart has keyboard traversal, dynamic narrative, complete table/list/tree alternative, and visible focus; no tooltip-only fact.",
+          "controls": "Minimum 38px primary controls, labeled icons, logical focus order, Escape/Back behavior, announcements for updates, and no keyboard traps.",
+          "visual": "High-contrast and color-vision-safe encodings, 200% zoom, reduced motion/data, patterned forecast/unknown states, and text/icon redundancy.",
+          "privacy": "Suppressed or unauthorized values never enter the DOM, accessibility tree, tooltip, export, screenshot, or loading placeholder."
+        },
+        "acceptanceEvidence": [
+          "Rendered 1440px desktop, tablet, 390px mobile, 200% zoom, high contrast, keyboard-only, screen-reader/table, reduced-motion, reduced-data, and static proof.",
+          "Loading, empty, partial, stale, offline, error, mixed-truth, privacy-suppressed, and last-known-good recovery proof.",
+          "A deep-scroll screenshot showing the selected source and updated resident/revealed detail together.",
+          "Zero console errors, no hover layout shift, bounded render/virtualization at acceptance scale, and exact Visual/Narrative/Table/JSON/Explain parity."
+        ]
+      }
+    },
+    {
+      "id": "HCAT-598",
+      "title": "Build cross-source contract and visual regression proof",
+      "description": "Cover every major Card form and relationship through fixtures, source drift, sanitization, API/CLI parity, browser/Electron journeys, responsive captures, and zero-write assertions.",
+      "column": "backlog",
+      "owner": "Green",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "qa",
+        "e2e",
+        "visual-regression"
+      ],
+      "requirements": [
+        "HCAT-571",
+        "HCAT-573",
+        "HCAT-581",
+        "HCAT-582",
+        "HCAT-583",
+        "HCAT-584",
+        "HCAT-586",
+        "HCAT-587",
+        "HCAT-590",
+        "HCAT-595",
+        "HCAT-596"
+      ],
+      "acceptance": [
+        "Fixtures include Avatar, Item, Scene, Place/Episode/Volume, Tarot, Song, Hell Week Rule/Concept/Entity/Quest/Set/media/pointer, duplicate projection, edition, orphan, and unknown forms.",
+        "Golden journeys cover browse, search, dossier, full media, lineage, mixed compare, Deck, recipe, Equip, cart diff, checkout, owned/equip, mobile, reduced motion/data, and static boundaries.",
+        "Prove no path/private leak, source mutation, duplicate identity/offer/inventory, fabricated lineage/canon/rarity, or unauthorized external write."
+      ]
+    },
+    {
+      "id": "HCAT-599",
+      "title": "Run the final Card Multiverse design and truth review",
+      "description": "Produce an immutable expanded-scope NeonBlade re-audit, source/drift report, screenshots, machine acceptance gate, release packet, and human review handoff.",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "priority": "P0",
+      "lane": "Storefront 3.0 / 04 Quality and Review",
+      "tags": [
+        "release-audit",
+        "review",
+        "neonblade"
+      ],
+      "requirements": [
+        "HCAT-561",
+        "HCAT-573",
+        "HCAT-576",
+        "HCAT-578",
+        "HCAT-581",
+        "HCAT-583",
+        "HCAT-584",
+        "HCAT-586",
+        "HCAT-587",
+        "HCAT-590",
+        "HCAT-591",
+        "HCAT-592",
+        "HCAT-593",
+        "HCAT-594",
+        "HCAT-595",
+        "HCAT-596",
+        "HCAT-597",
+        "HCAT-598"
+      ],
+      "acceptance": [
+        "Expanded-scope A-E score reaches 10/10 with source-native identity, typed lineage, compare, Deck, Equip, mobile, accessibility, performance, and parity evidence.",
+        "Visual proof covers every major Card universe and WOW module on desktop/mobile plus reduced-motion/static alternatives.",
+        "Board/release evidence states remaining source drift, unknowns, discovery-versus-commerce boundaries, external-authority exclusions, and the direct Overwatch review URL."
+      ]
+    }
+  ],
+  "frontEndDesignContract": {
+    "id": "hapa.frontend-view-contract.v1",
+    "standard": "Hapa Neoblade / NeonBlade Operator v1.3",
+    "source": "hcat-holistic-frontend-design-contract-2026-07-10-v1",
+    "spec": "docs/audits/2026-07-10-holistic-frontend-view-contract.json",
+    "viewTaskCount": 25,
+    "taskIds": [
+      "HCAT-572",
+      "HCAT-573",
+      "HCAT-574",
+      "HCAT-575",
+      "HCAT-576",
+      "HCAT-577",
+      "HCAT-578",
+      "HCAT-579",
+      "HCAT-580",
+      "HCAT-581",
+      "HCAT-582",
+      "HCAT-583",
+      "HCAT-584",
+      "HCAT-585",
+      "HCAT-586",
+      "HCAT-587",
+      "HCAT-588",
+      "HCAT-589",
+      "HCAT-590",
+      "HCAT-591",
+      "HCAT-592",
+      "HCAT-593",
+      "HCAT-594",
+      "HCAT-595",
+      "HCAT-597"
+    ]
+  }
+}

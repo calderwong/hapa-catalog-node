@@ -1,0 +1,236 @@
+{
+  "ok": true,
+  "contract_id": "hapa.catalog.board-drain-v1-preflight.v1",
+  "task_id": "HCAT-697",
+  "release_candidate": "internal-pilot-2026-07-12-board-drain-v1",
+  "verified_at": "2026-07-12T09:00:00Z",
+  "board": {
+    "project_id": "hapa-app-hapa-catalog-node",
+    "event_count": 2554,
+    "last_sequence": 2554,
+    "counts": {
+      "backlog": 0,
+      "ready": 0,
+      "in_progress": 1,
+      "blocked": 0,
+      "review": 0,
+      "done": 701
+    },
+    "active_task": "HCAT-697",
+    "dependency_cycles": 0,
+    "blocked": 0
+  },
+  "runtime": {
+    "health": {
+      "ok": true,
+      "status": "healthy",
+      "node_id": "hapa-catalog-node",
+      "display_name": ".hapaCatalog",
+      "api_version": "1.0.0",
+      "contract_version": "hapa-catalog-node/0.1.0",
+      "time": "2026-07-12T05:51:08.969Z",
+      "storage": {
+        "db_path": "$HAPA_TEMP_ROOT/22/j2ywzh0x3wjfvwvf31sv8src0000gn/T/hcat-closure-health-gZEvMN/d/hapa-catalog.db",
+        "data_dir": "$HAPA_TEMP_ROOT/22/j2ywzh0x3wjfvwvf31sv8src0000gn/T/hcat-closure-health-gZEvMN/d"
+      },
+      "counts": {
+        "products": 0,
+        "skus": 0,
+        "suppliers": 0,
+        "inventory_positions": 0,
+        "import_batches": 0,
+        "forecast_runs": 0,
+        "forecast_actuals": 0,
+        "forecast_quality_events": 0,
+        "forecast_assumption_sets": 0,
+        "forecast_overrides": 0,
+        "forecast_purchase_orders": 0,
+        "forecast_plan_records": 0,
+        "market_price_snapshots": 0,
+        "market_price_points": 0,
+        "market_listing_snapshots": 0,
+        "media_assets": 0,
+        "import_mappings": 0,
+        "duplicate_candidates": 0,
+        "merge_events": 0,
+        "digital_products": 0,
+        "connector_contracts": 0,
+        "performance_reports": 0,
+        "item_identifiers": 0,
+        "hapa_cards": 3,
+        "hapa_card_placements": 5,
+        "hapa_decision_runs": 0,
+        "hapa_repeating_processes": 3,
+        "schema_migrations": 0,
+        "import_review_rows": 0,
+        "connector_runs": 0,
+        "identity_sessions": 0,
+        "forecast_model_comparisons": 0,
+        "market_provider_runs": 0,
+        "projection_exports": 0,
+        "pricing_scenarios": 0,
+        "lifecycle_events": 0,
+        "publishing_runs": 0,
+        "telemetry_registrations": 0,
+        "organizations": 0,
+        "identity_tenants": 0,
+        "inventory_ledger_events": 0,
+        "inventory_reconciliations": 0,
+        "quality_rules": 0,
+        "quality_work_orders": 0,
+        "desktop_packages": 0,
+        "lineage_exports": 0,
+        "retention_policies": 0,
+        "backup_runs": 0,
+        "next_cycle_artifacts": 0,
+        "next_cycle_test_runs": 0,
+        "review_evidence_bundles": 0,
+        "event_envelopes": 0,
+        "projection_checkpoints": 0,
+        "credential_refs": 0,
+        "decision_queue_items": 0,
+        "trust_attestations": 0,
+        "pilot_runbooks": 0,
+        "release_gate_evaluations": 0,
+        "review_decision_records": 0,
+        "pilot_operation_records": 0,
+        "platform_hardening_records": 0,
+        "agent_governance_records": 0,
+        "commercial_readiness_records": 0,
+        "card_commerce_entities": 0,
+        "card_source_snapshots": 0,
+        "card_media_pools": 0,
+        "card_media_units": 0,
+        "card_media_readiness": 0,
+        "card_media_quarantine": 0,
+        "card_offers": 0,
+        "card_product_rights": 0,
+        "card_offer_party_assignments": 0,
+        "card_product_groups": 0,
+        "card_product_group_memberships": 0,
+        "storefront_sessions": 0,
+        "storefront_holds": 0,
+        "storefront_orders": 0,
+        "storefront_reservations": 0,
+        "storefront_entitlements": 0,
+        "storefront_events": 0,
+        "audit_events": 0,
+        "roles": 6,
+        "identities": 3,
+        "inventory": {
+          "on_hand": 0,
+          "reserved": 0,
+          "in_transit": 0,
+          "available": 0
+        }
+      },
+      "readiness": {
+        "taxonomy": [
+          "fixture_proof",
+          "scaffold",
+          "live_integration",
+          "human_review",
+          "production_evidence"
+        ],
+        "primary": {
+          "real_items": 0,
+          "active_sources": 0,
+          "quality_exceptions": 0,
+          "reviewed_decisions": 0,
+          "acknowledged_projections": 0,
+          "pilot_outcomes": 0
+        },
+        "evidence": {
+          "fixture_proof": {
+            "items": 0,
+            "batches": 0
+          },
+          "scaffold": {
+            "roadmap_artifacts": 0,
+            "synthetic_tests": 0,
+            "excluded_from_readiness": true
+          },
+          "live_integration": {
+            "telemetry_registrations": 0,
+            "acknowledged_projections": 0
+          },
+          "human_review": {
+            "reviewed_decisions": 0
+          },
+          "production_evidence": {
+            "pilot_outcomes": 0
+          }
+        },
+        "synthetic_roadmap": {
+          "frozen": true,
+          "override_env": "HAPA_CATALOG_ENABLE_LEGACY_DRAIN=1",
+          "durable_counts_idempotent": true
+        }
+      }
+    },
+    "capabilities_present": true,
+    "full_tests": {
+      "passed": 656,
+      "failed": 0
+    },
+    "board_tests": {
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/audits/2026-07-12-storefront-experience-acceptance-pack.json",
+      "sha256": "6782a3964111112ae845d3e9268251f077f599c75c6dfdff3bf795ad1459146d"
+    },
+    {
+      "path": "docs/audits/2026-07-12-analytics-role-suite-acceptance.json",
+      "sha256": "5307b52677807b7e9f5f6b066d85667288e465b39e8ae091dc6c76efc7a6bed7"
+    },
+    {
+      "path": "docs/audits/2026-07-12-business-role-golden-journeys.json",
+      "sha256": "07eff279d984ec9f4d976f787e06bbca1914a3b51e3d4a73582c85e8c4d38b17"
+    },
+    {
+      "path": "docs/audits/2026-07-12-analytics-cross-cutting-gates.json",
+      "sha256": "dd3ca16b4512478e2df0dd6528630f7f7cd6dfa9e71c30d6e8ac3481b0c037e4"
+    },
+    {
+      "path": "docs/audits/2026-07-12-release-evidence-manifest.json",
+      "sha256": "bf34d08206f17e3f0de7b5c4bf00931fd84b62753f66aad5a04b46b93c11d0dd"
+    },
+    {
+      "path": "docs/audits/2026-07-12-integrated-shadow-cutover-gate.json",
+      "sha256": "47792ea7dab2ea1baa864f2d6efc564aa03cce6ac60d691710d3c1cf22cdbbbb"
+    },
+    {
+      "path": "docs/audits/2026-07-12-card-multiverse-final-review.json",
+      "sha256": "298962346105693ce5c5cb62a6e079caa4cce6e2b5a48dcc407bb53e00fd8bb0"
+    }
+  ],
+  "fingerprints": {
+    "runtime_source_sha256": "869067de752230cb2ee10fb775adb25d6db25ac38ef50953578fa4d0545647f3",
+    "package_sha256": "c665400ec0047c5be06549d95978270ff0ab316fd7121626f1eee7ff7490302f",
+    "board_event_log_preclosure_sha256": "e470fdede56de3936a07d80a32d061943c064a04b840c23db9079c20716de8aa"
+  },
+  "truth_classes": [
+    "verified_local_evidence",
+    "source_backed_projection",
+    "verified_fixture",
+    "deterministic_local_test",
+    "proposal_only",
+    "missing_or_unsupported_explicit",
+    "privacy_suppressed_structurally"
+  ],
+  "known_limits": [
+    "Local-first internal pilot; external commerce, payment, fulfillment, provider, and source writes remain disabled.",
+    "Source repositories can drift after recorded fingerprints and require deterministic re-census/replay.",
+    "Five repeated Scene Place identities remain conflicts; nineteen Tarot-only identities remain independent; unknown/unresolved/tombstone/missing-art states remain visible.",
+    "Price, tax, payment, demand, and some analytic evidence are fixture/reference truth where labeled; no production credit is inferred.",
+    "Future cards appended after this receipt are outside Board Drain v1 and do not retroactively change its scoped closure."
+  ],
+  "effects": {
+    "unauthorized_external_writes": 0,
+    "source_mutation": false
+  }
+}

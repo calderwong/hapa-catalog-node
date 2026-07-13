@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.catalog-ui-session-recovery.v1.schema.json",
+  "title": "Hapa Catalog UI Session Recovery v1",
+  "type": "object",
+  "required": ["contract", "scope", "states", "trigger", "bootstrap_singleflight", "max_request_replays", "explicit_sign_out_requires_explicit_reconnect", "retries_ambiguous_failures", "external_writes"],
+  "properties": {
+    "contract": { "const": "hapa.catalog-ui-session-recovery.v1" },
+    "scope": { "const": "first_party_loopback_ui" },
+    "states": {
+      "type": "array",
+      "const": ["connecting", "signed_in", "reconnecting", "signing_out", "signed_out", "error"]
+    },
+    "trigger": { "const": "typed_auth_stage_401" },
+    "bootstrap_singleflight": { "const": true },
+    "max_request_replays": { "const": 1 },
+    "explicit_sign_out_requires_explicit_reconnect": { "const": true },
+    "retries_ambiguous_failures": { "const": false },
+    "external_writes": { "const": 0 }
+  },
+  "additionalProperties": false
+}

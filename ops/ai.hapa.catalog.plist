@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.hapa.catalog</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE_BINARY__</string>
+    <string>__HAPA_CATALOG_ROOT__/src/server.mjs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__HAPA_CATALOG_ROOT__</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HAPA_CATALOG_ROOT</key>
+    <string>__HAPA_CATALOG_ROOT__</string>
+    <key>HAPA_CATALOG_STATE_ROOT</key>
+    <string>__HAPA_CATALOG_STATE_ROOT__</string>
+    <key>HAPA_CATALOG_PORT</key>
+    <string>8770</string>
+    <key>NODE_NO_WARNINGS</key>
+    <string>1</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>StandardOutPath</key>
+  <string>__HAPA_CATALOG_STATE_ROOT__/artifacts/runtime/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HAPA_CATALOG_STATE_ROOT__/artifacts/runtime/launchd.err.log</string>
+</dict>
+</plist>

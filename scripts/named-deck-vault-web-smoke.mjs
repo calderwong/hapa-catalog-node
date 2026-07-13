@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright-core';
+import { startServer } from '../src/server.mjs';
+
+const root=process.cwd();
+const temp=mkdtempSync(join(tmpdir(),'hcat-named-deck-'));
+const output=join(root,'docs','audits','assets','2026-07-10','named-deck-vault');
+mkdirSync(output,{recursive:true});
+const handle=await startServer({root,dataDir:join(temp,'data'),artifactDir:join(temp,'artifacts'),token:'named-deck-vault-smoke',port:0});
+handle.core.importHapaCardCatalog({actor:'named-deck-vault-smoke'});
+const browser=await chromium.launch({executablePath:process.env.HAPA_CATALOG_CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-background-networking']});
+
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];
+  page.on('console',message=>{if(message.type()==='error')errors.push(message.text())});
+  await page.goto(`${handle.url}/?view=storefront`,{waitUntil:'networkidle'});
+  const before=await page.evaluate(async()=>fetch('/v1/storefront/session').then(response=>response.json()));
+  const deckButtons=page.locator('.sf-product-card [data-sf-deck]');
+  assert.ok(await deckButtons.count()>=2);
+  await deckButtons.nth(0).click();await page.waitForTimeout(80);
+  await deckButtons.nth(1).click();await page.waitForTimeout(80);
+  await page.locator('[data-sf-action="deck"]').first().click();
+  await page.locator('.named-deck-vault').waitFor();
+  assert.equal(await page.locator('.named-deck-entry').count(),2);
+  assert.match(await page.locator('.named-deck-vault').textContent(),/Capability Deck Builder V3.*Revision Vault.*Active.*Sideboard.*Library/is);
+  await page.locator('[data-sf-form="deck-rename"] input').fill('Cascadia Signal Deck');
+  await page.locator('[data-sf-form="deck-rename"] button').click();
+  await page.waitForFunction(()=>document.querySelector('.sf-page-head h1')?.textContent?.trim()==='Cascadia Signal Deck');
+  assert.equal((await page.locator('.sf-page-head h1').textContent()).trim(),'Cascadia Signal Deck');
+  const revisionBefore=Number(await page.locator('.named-deck-summary [data-summary="revision"]').locator('strong').textContent());
+  await page.locator('[data-named-deck-action="version"]').click();
+  await page.waitForFunction(expected=>Number(document.querySelector('.named-deck-summary [data-summary="revision"] strong')?.textContent)>expected,revisionBefore);
+  await page.locator('[data-named-deck-action="compare"]').click();
+  await page.waitForFunction(()=>!/Choose Compare latest/i.test(document.querySelector('.named-deck-diff')?.textContent||''));
+  assert.match(await page.locator('.named-deck-diff').textContent(),/deliberate changes|composition-identical/i);
+  for(const view of ['visual','narrative','table','json','explain']){
+    await page.locator(`[data-deck-representation="${view}"]`).click();
+    assert.equal(await page.locator(`[data-deck-representation="${view}"]`).getAttribute('aria-selected'),'true');
+  }
+  await page.locator('[data-deck-representation="visual"]').click();
+  const revisionButtons=page.locator('[data-named-deck-restore]:not([disabled])');
+  assert.ok(await revisionButtons.count()>=1);
+  const restoreBefore=Number(await page.locator('.named-deck-summary [data-summary="revision"]').locator('strong').textContent());
+  await revisionButtons.last().click();
+  await page.waitForFunction(expected=>Number(document.querySelector('.named-deck-summary [data-summary="revision"] strong')?.textContent)>expected,restoreBefore);
+  assert.match(await page.locator('#sfStatus').textContent(),/restored.*new immutable revision/i);
+  const libraryBefore=await page.locator('[data-named-deck-select]').count();
+  await page.locator('[data-named-deck-action="clone"]').click();
+  await page.waitForFunction(expected=>document.querySelectorAll('[data-named-deck-select]').length>expected,libraryBefore);
+  await page.locator('[data-deck-search]').fill('Clone');
+  assert.ok(await page.locator('[data-named-deck-select]:visible').count()>=1);
+  const selectedName=await page.locator('.sf-page-head h1').textContent();
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('.named-deck-vault').waitFor();
+  assert.equal(await page.locator('.sf-page-head h1').textContent(),selectedName);
+  const after=await page.evaluate(async()=>fetch('/v1/storefront/session').then(response=>response.json()));
+  assert.equal(after.session.cart.length,before.session.cart.length);
+  assert.equal(handle.core.store.db.prepare('SELECT COUNT(*) count FROM storefront_orders').get().count,0);
+  assert.equal(handle.core.store.db.prepare('SELECT COUNT(*) count FROM storefront_entitlements').get().count,0);
+  assert.match(await page.locator('.named-deck-states').textContent(),/Loading.*Empty.*Partial.*Stale.*Offline.*Error.*Mixed Truth.*Privacy Suppressed/is);
+  await page.screenshot({path:join(output,'named-deck-vault-desktop.png'),fullPage:true});
+  const aria=await page.locator('body').ariaSnapshot();
+  assert.match(aria,/Capability Deck Builder V3.*Deck representations.*Revision Timeline.*Diff.*Provenance/is);
+  await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});
+  assert.equal(await page.locator('.named-deck-diff').evaluate(element=>getComputedStyle(element).animationName),'none');
+  assert.notEqual(await page.locator('[data-named-deck-select]').first().evaluate(element=>getComputedStyle(element).borderStyle),'none');
+  await page.setViewportSize({width:720,height:1000});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+  await page.screenshot({path:join(output,'named-deck-vault-mobile.png'),fullPage:true});
+  const staticJs=readFileSync(join(root,'docs','demo-site.js'),'utf8');
+  assert.match(staticJs,/NAMED DECK LIBRARY · STATIC REVISION VAULT/);
+  assert.match(staticJs,/buyer Deck, source-forged set, Tarot deck, Avatar inventory, equipped loadout, cart, and ownership/);
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({ok:true,checks:['create','rename','version','compare','five-representations','restore-as-new','clone','search','restart-persistence','cart-isolation','order-isolation','entitlement-isolation','eight-operational-states','screen-reader-tree','high-contrast','reduced-motion','200-percent','390px','static-read-only-parity','zero-console-errors'],screenshots:output,truth_class:'buyer_authored_with_source_links',external_writes:0},null,2));
+}finally{await browser.close();handle.server.closeAllConnections?.();handle.server.close();handle.core.close();}

@@ -291,7 +291,7 @@ Source requirements: `../outputs/hapa_catalog_item_master_requirements.md` from 
 | HCAT-272 Add web import walkthrough for 100 SKUs | `demo_web_import_walkthrough` artifact and web/desktop `Import 100 SKUs` control |
 | HCAT-273 Seed forecast inventory diversity checks | `forecast_inventory_diversity_checks` artifact with lead-time, demand, reorder, and forecast run evidence |
 | HCAT-274 Add fixture driven quality checks | `fixture_quality_checks` artifact and quality evaluation rows from the demo fixture |
-| HCAT-275 Polish topbar telemetry and action hierarchy | `topbar_telemetry_action_hierarchy` artifact plus masked token field and topbar import/status controls |
+| HCAT-275 Polish topbar telemetry and action hierarchy | `topbar_telemetry_action_hierarchy` artifact plus signed-in identity/recovery controls and topbar import/status controls |
 | HCAT-276 Improve item master density and filters | `item_master_density_filters` artifact plus category/brand/status filters in `web/index.html` and `web/app.js` |
 | HCAT-277 Improve board empty and refill states | `board_empty_refill_states` artifact and Board inspector drained/active/refill copy |
 | HCAT-278 Group Ops actions by parity domain | `ops_actions_by_parity_domain` artifact plus grouped Ops controls and `Parity` action |
@@ -366,3 +366,15 @@ Source requirements: `../outputs/hapa_catalog_item_master_requirements.md` from 
 | HCAT-342 Route Hapa card governance into forecast choices | Run lineage process keys and subscriber payloads for forecast/in-stock decision processes |
 | HCAT-343 Seed fixture data for experimentation | Seeded assumption sets, purchase orders, demo catalog rows, and generated experiment runs |
 | HCAT-344 Complete tests docs and drain acceptance | `npm test`, Pages/web smoke, updated docs, board event drain, and GitHub Pages demo refresh |
+
+## Admin Analytics Release Traceability
+
+| Card | Evidence |
+| --- | --- |
+| HCAT-599 Final Card Multiverse review | `docs/audits/2026-07-12-card-multiverse-final-review.{md,json}` and direct Overwatch review URL |
+| HCAT-665 Data Health observability | Trust Observatory domain, rendered/static twins, redacted rejects, lineage trace, and recovery proposal proof |
+| HCAT-669 Business-role golden journeys | `docs/audits/2026-07-12-business-role-golden-journeys.{md,json}` plus browser and Electron evidence |
+| HCAT-670 Cross-cutting gates | `docs/audits/2026-07-12-analytics-cross-cutting-gates.{md,json}` with privacy/security/accessibility/performance results |
+| HCAT-671 Documentation and immutable release evidence | Eight guide families, Release Evidence Constellation, 10/10 re-audit, immutable SHA-256 manifest, and append-only board receipt |
+| HCAT-694 Storefront acceptance | Twelve-gate Storefront experience pack across discover/build/transact/Owned/static paths |
+| HCAT-695 Complete Analytics role suite | Thirteen-row certified role/domain matrix with parity, evidence, permission, recovery, and snapshots |

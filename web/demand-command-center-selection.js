@@ -1,0 +1,1 @@
+addEventListener('DOMContentLoaded',()=>{for(const id of['grain','sku'])document.querySelector(`#${id}`)?.addEventListener('change',()=>setTimeout(()=>document.querySelector('[data-cell]')?.click(),0))});

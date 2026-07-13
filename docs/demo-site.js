@@ -6,6 +6,8 @@ const state = {
   status: '',
   selectedSku: '',
   selectedCardId: '',
+  selectedCommerceSku: 'HCARD-AVATAR-RED-REAPER',
+  selectedShellId: '',
   forecastMetric: 'demand_units',
   forecastGrain: 'category',
   forecastIncrement: 'weeks',
@@ -14,7 +16,7 @@ const state = {
 };
 
 const ASSET_VERSION = '20260607-item-master-v8';
-const VIEWS = ['items', 'board', 'cards', 'forecast', 'ops', 'docs'];
+const VIEWS = ['agents', 'items', 'cardshop', 'board', 'cards', 'forecast', 'ops', 'docs'];
 const FORECAST_OVERRIDE_STORAGE_KEY = 'hapaCatalogForecastOverrides:v1';
 const FORECAST_INCREMENTS = [
   { key: 'days', label: 'Day' },
@@ -59,6 +61,7 @@ async function init() {
   state.forecastOverrides = loadForecastOverrides();
   state.selectedSku = demo.selected_item?.sku || displayItems().find(itemHasMarketFidelity)?.sku || demo.items[0]?.sku || '';
   state.selectedCardId = demo.hapa.cards[0]?.id || '';
+  state.selectedShellId = demo.agent_network?.shells?.[0]?.id || '';
   els.githubLink.href = demo.repo.github_url;
   els.generatedAt.textContent = `Generated ${new Date(demo.generated_at).toLocaleString()}`;
   els.skuChip.textContent = `${demo.summary.skus} SKUs`;
@@ -119,12 +122,172 @@ function renderFixtureStats() {
 }
 
 function render() {
+  if (state.view === 'agents') renderAgents();
   if (state.view === 'items') renderItems();
+  if (state.view === 'cardshop') renderStaticCardShop();
   if (state.view === 'board') renderBoard();
   if (state.view === 'cards') renderCards();
   if (state.view === 'forecast') renderForecast();
   if (state.view === 'ops') renderOps();
   if (state.view === 'docs') renderDocs();
+}
+
+function renderAgents() {
+  const network = demo.agent_network;
+  const shells = network?.shells || [];
+  const scopes = network?.scopes || [];
+  const lattice = network?.lattice || { summary: {} };
+  els.listTitle.textContent = 'Agent Network';
+  els.listMeta.textContent = `${shells.length} Shells / ${scopes.length} scopes / fixture story`;
+  els.list.className = 'list';
+  els.list.innerHTML = [
+    telemetry([
+      ['Operators', shells.length],
+      ['Active scopes', scopes.length],
+      ['Coverage gaps', lattice.summary?.gaps || 0],
+      ['Ranked opportunities', (network?.shell_opportunities || []).length]
+    ]),
+    renderStaticLovableDeck(network),
+    ...shells.map(shell => `
+      <article class="row ${shell.id === state.selectedShellId ? 'selected' : ''}" data-shell-id="${escapeAttribute(shell.id)}" role="button" tabindex="0">
+        <div><strong>${escapeHtml(shell.name)}</strong><small>${escapeHtml(shell.archetype)} / ${escapeHtml(shell.mission)}</small></div>
+        <span class="badge">${escapeHtml(shell.autonomy_mode)}</span>
+      </article>
+    `)
+  ].join('');
+  els.list.querySelectorAll('[data-shell-id]').forEach(row => row.addEventListener('click', () => {
+    state.selectedShellId = row.dataset.shellId;
+    renderAgents();
+  }));
+  els.list.querySelectorAll('[data-identity-shell-id]').forEach(card => card.addEventListener('click', () => {
+    state.selectedShellId = card.dataset.identityShellId;
+    renderAgents();
+  }));
+  const shell = shells.find(entry => entry.id === state.selectedShellId) || shells[0];
+  const resolved = shell ? resolveStaticShellScope(shell, scopes) : { scopes: [], intersection_key: 'portfolio:*' };
+  const commercial = (network?.commercial_records || []).filter(record => record.shell_id === shell?.id && ['opportunity', 'proposal'].includes(record.record_type));
+  const inventory = shell ? staticInventoryForShell(shell, network) : [];
+  const authorityRules = (network?.authority_rules || []).filter(rule => rule.shell_id === shell?.id);
+  const budgetAccounts = (network?.budget_accounts || []).filter(account => account.shell_id === shell?.id);
+  const signalDeliveries = (network?.signal_deliveries || []).filter(delivery => delivery.subscription.shell_id === shell?.id);
+  const autonomyPrograms = (network?.autonomy_programs || []).filter(program => program.shell_id === shell?.id);
+  const autonomyRuns = network?.autonomy_replays || [];
+  const marketBriefing = (network?.market_briefings || []).find(briefing => briefing.shell_id === shell?.id);
+  const shellForecasts = (network?.shell_forecasts || []).filter(run => run.shell_id === shell?.id);
+  const latestForecast = shellForecasts[0];
+  const forecastOpportunities = (network?.shell_opportunities || []).filter(opportunity => opportunity.shell_id === shell?.id);
+  const forecastBacktests = (network?.shell_forecast_backtests || []).filter(backtest => shellForecasts.some(run => run.id === backtest.forecast_run_id));
+  const actionRuns = (network?.action_runs || []).filter(run => run.shell_id === shell?.id);
+  const actionReceipts = network?.action_receipts || [];
+  const inventoryPlans = (network?.inventory_purchase_plans || []).filter(plan => plan.shell_id === shell?.id);
+  const proposalPacks = (network?.commercial_proposal_packs || []).filter(pack => pack.shell_id === shell?.id);
+  const councils = (network?.councils || []).filter(council => council.chair_shell_id === shell?.id || council.member_shell_ids.includes(shell?.id));
+  const councilSessions = (network?.council_sessions || []).filter(session => councils.some(council => council.id === session.council_id));
+  const allocationScenarios = (network?.capital_allocation_scenarios || []).filter(scenario => councilSessions.some(session => session.id === scenario.council_session_id));
+  const scorecards = (network?.agent_scorecards || []).filter(scorecard => scorecard.shell_id === shell?.id);
+  const autonomyEvaluations = network?.earned_autonomy_evaluations || [];
+  const dailyBrief = (network?.daily_briefs || []).find(brief => brief.shell_id === shell?.id);
+  const inboxItems = (network?.action_inbox || []).filter(item => item.shell_id === shell?.id);
+  const digests = (network?.digests || []).filter(digest => digest.shell_id === shell?.id);
+  const adapterProfiles = network?.retail_adapter_profiles || [];
+  const logisticsExceptions = network?.logistics_exceptions || [];
+  const sourcingEvents = (network?.sourcing_events || []).filter(event => event.shell_id === shell?.id);
+  const marketplaceInstalls = (network?.marketplace_installs || []).filter(install => install.shell_id === shell?.id);
+  const a2aTasks = (network?.a2a_tasks || []).filter(task => task.delegation.targetAgentId === shell?.registry_agent_id || task.delegation.clientAgentId === shell?.registry_agent_id);
+  const federationArtifacts = (network?.federation_artifacts || []).filter(artifact => artifact.issuer_agent_id === shell?.registry_agent_id || artifact.recipient_agent_id === shell?.registry_agent_id);
+  const federationBudgets = (network?.federation_budgets || []).filter(budget => budget.delegate_agent_id === shell?.registry_agent_id || budget.parent_shell_id === shell?.id);
+  const federationActions = (network?.federation_actions || []).filter(action => action.delegate_agent_id === shell?.registry_agent_id || action.shell_id === shell?.id);
+  const agentCosts = (network?.agent_costs || []).filter(cost => cost.shell_id === shell?.id);
+  const economicScorecard = (network?.agent_economic_scorecards || []).find(card => card.shell_id === shell?.id);
+  const retirement = (network?.agent_retirements || []).find(item => item.shell_id === shell?.id || item.successor_shell_id === shell?.id);
+  const onHand = inventory.reduce((total, position) => total + Number(position.on_hand || 0), 0);
+  const inTransit = inventory.reduce((total, position) => total + Number(position.in_transit || 0), 0);
+  els.inspectorBadge.textContent = 'fixture proof';
+  els.inspectorBody.innerHTML = shell ? `
+    ${kv('Operator', shell.name)}
+    ${kv('Registry identity', shell.registry_agent_id)}
+    ${kv('Autonomy', shell.autonomy_mode)}
+    <div class="section"><h3>Mission</h3><p>${escapeHtml(shell.mission)}</p></div>
+    <div class="section"><h3>Daily brief and next best action</h3>${dailyBrief ? `<p>${escapeHtml(dailyBrief.changes.map(change => change.text).join(' '))}</p>${kv(`Warnings · ${dailyBrief.truth_class}`, dailyBrief.warnings.length)}${kv('Opportunities / actions', `${dailyBrief.opportunities.length} / ${dailyBrief.proposed_actions.length}`)}${kv('Deadlines / child dissent', `${dailyBrief.deadlines.length} / ${dailyBrief.child_summary.dissent.length}`)}` : '<p class="empty">No daily brief generated.</p>'}</div>
+    <div class="section"><h3>Action inbox</h3>${inboxItems.map(item => `<div class="kv"><span>${escapeHtml(item.urgency)} · ${escapeHtml(item.action_type)} · ${escapeHtml(item.review_mode)}</span><strong>${escapeHtml(item.status)} · ${formatMoney(item.budget.required_spend)} spend</strong></div><p class="empty">${item.history.map(event => event.action).join(' → ')}</p>`).join('') || '<p class="empty">No action-inbox items.</p>'}</div>
+    <div class="section"><h3>Digest and exception ritual</h3>${digests.map(digest => `<div class="kv"><span>${digest.items.length} linked notifications · ${escapeHtml(digest.delivery.channel)}</span><strong>${escapeHtml(digest.status)}</strong></div>`).join('') || '<p class="empty">No digest.</p>'}</div>
+    <div class="section"><h3>Bounded pilot golden path</h3><p>${escapeHtml((network?.golden_path?.steps || []).map(step => step.step).join(' → '))}</p>${kv('External writes', network?.golden_path?.external_writes ?? 0)}</div>
+    <div class="section"><h3>Scope</h3><p>${escapeHtml(resolved.intersection_key)}</p></div>
+    <div class="section"><h3>Capital</h3><p>$${formatMoney(shell.budget_envelope?.limit)} per ${escapeHtml(shell.budget_envelope?.period || 'period')}</p></div>
+    <div class="section"><h3>Inventory pulse</h3>${kv('Scoped positions', inventory.length)}${kv('On hand', onHand)}${kv('In transit', inTransit)}</div>
+    <div class="section"><h3>Authority by action</h3>${authorityRules.map(rule => `<div class="kv"><span>${escapeHtml(rule.action_type)}</span><strong>${escapeHtml(rule.mode)}</strong></div>`).join('') || '<p class="empty">No authority rules.</p>'}</div>
+    <div class="section"><h3>Spend ledgers</h3>${budgetAccounts.map(account => `<div class="kv"><span>${escapeHtml(account.budget_type)}</span><strong>${escapeHtml(account.currency)} ${formatMoney(account.balances?.remaining || 0)} remaining</strong></div>`).join('') || '<p class="empty">No spend ledgers.</p>'}</div>
+    <div class="section"><h3>Signal subscriptions</h3>${signalDeliveries.map(delivery => `<div class="kv"><span>${escapeHtml(delivery.signal.name)} · ${escapeHtml(delivery.truth_class)}</span><strong>${delivery.warning_count ? `${delivery.warning_count} warning${delivery.warning_count === 1 ? '' : 's'}` : 'fresh'}</strong></div>`).join('') || '<p class="empty">No signal subscriptions.</p>'}</div>
+    <div class="section"><h3>Staged autonomy</h3>${autonomyPrograms.map(program => `<div class="kv"><span>${escapeHtml(program.action_type)} · ${autonomyRuns.filter(run => run.program_id === program.id).length} replays</span><strong>${escapeHtml(program.stage)}</strong></div>`).join('') || '<p class="empty">No autonomy program.</p>'}</div>
+    <div class="section"><h3>Local market thesis</h3>${marketBriefing ? `<p>${escapeHtml(marketBriefing.latest_thesis?.thesis?.summary || 'No active thesis summary.')}</p>${kv('Facts', marketBriefing.facts.length)}${kv('Source providers', marketBriefing.source_providers.length)}${kv('Contradictions', marketBriefing.contradiction_count)}` : '<p class="empty">No geography briefing.</p>'}</div>
+    <div class="section"><h3>Scoped probabilistic forecast</h3>${latestForecast ? `${kv('P10 / P50 / P90', `${formatMoney(latestForecast.forecast.totals.p10)} / ${formatMoney(latestForecast.forecast.totals.p50)} / ${formatMoney(latestForecast.forecast.totals.p90)} units`)}${kv(`Method · ${latestForecast.truth_class}`, latestForecast.methodology.key || 'declared')}${kv('Freshness warnings', latestForecast.freshness.warning_count ?? 0)}<p class="empty">${escapeHtml(latestForecast.scope_key)} · assumptions, drivers, uncertainty, inventory and cash exposure retained</p>` : '<p class="empty">No scoped Shell forecast.</p>'}</div>
+    <div class="section"><h3>Prioritized execution and spend</h3>${forecastOpportunities.map(opportunity => `<div class="kv"><span>${escapeHtml(opportunity.title)} · ${escapeHtml(opportunity.urgency)}</span><strong>${escapeHtml(opportunity.expected_contribution.currency || 'USD')} ${formatMoney(opportunity.expected_contribution.amount || 0)} @ ${Math.round(Number(opportunity.confidence || 0) * 100)}%</strong></div>`).join('') || '<p class="empty">No ranked forecast opportunities.</p>'}</div>
+    <div class="section"><h3>Backtest evidence</h3>${forecastBacktests.map(backtest => `<div class="kv"><span>${escapeHtml(backtest.truth_class)} · MAE ${formatMoney(backtest.metrics.mae)}</span><strong>${backtest.truth_class === 'production_evidence' ? 'production accuracy evidence' : 'workflow proof only'}</strong></div>`).join('') || '<p class="empty">No backtests. Fixture proof never counts as production accuracy.</p>'}</div>
+    <div class="section"><h3>Governed action receipts</h3>${actionRuns.map(run => `<div class="kv"><span>${escapeHtml(run.contract_id)} · attempt ${run.attempt} · ${actionReceipts.filter(receipt => receipt.run_id === run.id).length} receipt(s)</span><strong>${escapeHtml(run.status)} · ${run.external_writes} external writes</strong></div>`).join('') || '<p class="empty">No reference action receipts. Credentials are references only.</p>'}</div>
+    <div class="section"><h3>Inventory and purchasing plan</h3>${inventoryPlans.map(plan => `<div class="kv"><span>${escapeHtml(plan.selected_option.outcome)} · ${formatMoney(plan.selected_option.units)} units · ${plan.options.length} ranked paths</span><strong>${escapeHtml(plan.truth_class)} · ${plan.reservation.reserved ? `${formatMoney(plan.reservation.amount)} reserved` : 'preview'}</strong></div><p class="empty">${escapeHtml(plan.explanation.why.join(' '))}</p>`).join('') || '<p class="empty">No buy, transfer, hold, or cancel plan.</p>'}</div>
+    <div class="section"><h3>Cross-functional proposal packs</h3>${proposalPacks.map(pack => `<div class="kv"><span>${escapeHtml(pack.proposal_type)} · ${escapeHtml(pack.authority.disposition)} · ${pack.budget.reserved ? 'spend reserved' : 'spend preview'}</span><strong>${escapeHtml(pack.expected_value.currency || 'USD')} ${formatMoney(pack.expected_value.net_expected_value)} net expected</strong></div>`).join('') || '<p class="empty">No unified commercial proposal packs.</p>'}</div>
+    <div class="section"><h3>Council consensus and dissent</h3>${councilSessions.map(session => `<div class="kv"><span>${escapeHtml(session.consensus.status)} · ${session.child_proposals.length} preserved proposals</span><strong>${session.conflicts.length} conflicts · ${session.dissent.length} dissent</strong></div><p class="empty">${escapeHtml(session.unresolved_tradeoffs.map(tradeoff => tradeoff.question).join(' '))}</p>`).join('') || '<p class="empty">No geography, product, brand, or portfolio council session.</p>'}</div>
+    <div class="section"><h3>Capital allocation scenarios</h3>${allocationScenarios.map(scenario => `<div class="kv"><span>${escapeHtml(scenario.name)} · ${scenario.selected_proposals.length} selected / ${scenario.rejected_proposals.length} rejected</span><strong>${formatMoney(scenario.summary.expected_contribution)} contribution · ${formatMoney(scenario.summary.unused_budget)} unused</strong></div>`).join('') || '<p class="empty">No governed portfolio allocation scenario.</p>'}</div>
+    <div class="section"><h3>Outcome scorecard and earned autonomy</h3>${scorecards.map(scorecard => `<div class="kv"><span>${escapeHtml(scorecard.action_type)} · ${scorecard.metrics.outcomes} outcomes · ${escapeHtml(scorecard.truth_class)}</span><strong>${formatMoney(scorecard.metrics.net_value)} net value · ${Math.round(scorecard.metrics.reversal_rate * 100)}% reversed</strong></div><p class="empty">${autonomyEvaluations.filter(evaluation => evaluation.scorecard_id === scorecard.id).map(evaluation => `${evaluation.decision.passed ? 'passed' : 'held'} policy → ${evaluation.decision.target_stage}`).join(' · ')}</p>`).join('') || '<p class="empty">No attributable outcomes or scorecard.</p>'}</div>
+    <div class="section"><h3>Provider-neutral action packs</h3>${adapterProfiles.map(profile => `<div class="kv"><span>${escapeHtml(profile.family)} · ${profile.operations.length} operations</span><strong>zero-write reference</strong></div>`).join('')}</div>
+    <div class="section"><h3>Logistics exception network</h3>${logisticsExceptions.map(item => `<div class="kv"><span>${escapeHtml(item.event_type)} · ${escapeHtml(item.urgency)}</span><strong>${escapeHtml(item.proposed_actions.join(' / '))}</strong></div>`).join('')}</div>
+    <div class="section"><h3>Supplier sourcing</h3>${sourcingEvents.map(event => `<div class="kv"><span>${escapeHtml(event.status)} · ${event.bids.length} bids</span><strong>${escapeHtml(event.award.supplier_id)}</strong></div>`).join('') || '<p class="empty">No sourcing event.</p>'}</div>
+    <div class="section"><h3>Portable Shell packages</h3>${marketplaceInstalls.map(install => `<div class="kv"><span>${escapeHtml(install.package_id)} @ ${escapeHtml(install.package_version)}</span><strong>${escapeHtml(install.status)} · authority ${escapeHtml(install.action_authority)}</strong></div>`).join('') || '<p class="empty">No portable packages.</p>'}</div>
+    <div class="section"><h3>A2A delegation and artifacts</h3>${a2aTasks.map(task => `<div class="kv"><span>${escapeHtml(task.delegation.skillId)} · ${task.artifacts.length} artifact(s)</span><strong>${escapeHtml(task.status.state.replace('TASK_STATE_', '').toLowerCase())}</strong></div><p class="empty">${escapeHtml(task.delegation.scopeGrant.join(' / '))} · cost ${formatMoney(task.delegation.costUsed)} / ${formatMoney(task.delegation.costLimit)}</p>`).join('') || '<p class="empty">No minimized A2A delegation.</p>'}</div>
+    <div class="section"><h3>Federated partner proof</h3>${federationArtifacts.map(artifact => `<div class="kv"><span>${escapeHtml(artifact.artifact_type)} · ${escapeHtml(artifact.source_tenant_id)} → ${escapeHtml(artifact.target_tenant_id)}</span><strong>${artifact.signature.verified ? 'signed' : 'unverified'}</strong></div>`).join('') || '<p class="empty">No cross-tenant artifact.</p>'}${federationBudgets.map(budget => `<div class="kv"><span>Delegated budget · ${escapeHtml(budget.currency)}</span><strong>${formatMoney(budget.remaining)} / ${formatMoney(budget.amount)} remaining</strong></div>`).join('')}${federationActions.map(action => `<div class="kv"><span>${escapeHtml(action.action_type)} · parent authority retained</span><strong>${escapeHtml(action.status)} · ${action.external_writes} writes</strong></div>`).join('')}</div>
+    <div class="section"><h3>Agent economics and retirement</h3>${economicScorecard ? `<div class="kv"><span>Realized / operating cost</span><strong>${formatMoney(economicScorecard.realized_value)} / ${formatMoney(economicScorecard.operating_cost)} ${escapeHtml(economicScorecard.currency)}</strong></div><div class="kv"><span>Net value · ${agentCosts.length} cost entries</span><strong>${formatMoney(economicScorecard.net_value)}</strong></div><p class="empty">${escapeHtml(economicScorecard.flags.map(flag=>flag.code).join(' / ') || 'economically healthy')}</p>` : '<p class="empty">No economic scorecard.</p>'}${retirement ? `<div class="kv"><span>${retirement.shell_id === shell.id ? 'Retired to' : 'Assignment received from'} ${escapeHtml(retirement.shell_id === shell.id ? retirement.successor_shell_id : retirement.shell_id)}</span><strong>${escapeHtml(retirement.status)} · new work ${retirement.shell_id === shell.id ? 'frozen' : 'active'}</strong></div><p class="empty">${formatMoney(retirement.budget_release.total_uncommitted_released)} released · ${retirement.memory_transfer.reference_count} memory ref(s) transferred · lineage preserved</p>` : ''}</div>
+    <div class="section"><h3>Explain-why evidence classes</h3>${(network?.evidence_examples || []).map(example => `<div class="kv"><span>${escapeHtml(example.entity_type)} · ${escapeHtml(example.truth_class)}</span><strong>${escapeHtml(example.claim_class)}</strong></div>`).join('')}</div>
+    <div class="section"><h3>Capabilities</h3><p>${escapeHtml((shell.capabilities || []).join(' / '))}</p></div>
+    <div class="section"><h3>Commercial work</h3>${commercial.map(record => `<div class="kv"><span>${escapeHtml(record.record_type)}</span><strong>${escapeHtml(record.title)}</strong></div>`).join('') || '<p class="empty">No current opportunity.</p>'}</div>
+    <div class="section"><h3>Truth boundary</h3><p class="empty">Northstar Outfitters demonstrates product shape. It does not count as live integration, human review, or production outcome evidence.</p></div>
+  ` : '<p class="empty">No Operator Shell fixture.</p>';
+}
+
+function renderStaticLovableDeck(network) {
+  const map = network?.identity_scope_map || { cards: [], handoffs: [], gaps: [] };
+  const decision = network?.council_decision_rooms?.[0];
+  const spend = network?.budget_spend_cockpit || { portfolio: {}, alerts: [] };
+  const scenario = network?.scenario_sandbox?.[0];
+  const stories = network?.outcome_stories || [];
+  return `
+    <section class="lovable-static-deck">
+      <header><div><span class="micro-label">Agent-native retail command</span><h3>One business, understood from the bottom up.</h3><p>Identity, scope, councils, governed spend, scenarios, actions, receipts, outcomes, and learning in one local-first workspace.</p></div><div class="truth-lockup"><strong>0 implicit writes</strong><span>fixture proof · production credit false</span></div></header>
+      <div class="lovable-static-summary">
+        <article><span>Onboarding</span><strong>${network.onboarding_plans?.length || 0} committed plan</strong><small>demo · empty · import preview · no credentials</small></article>
+        <article><span>Scope lattice</span><strong>${map.cards.length} identities · ${map.handoffs.length} handoff</strong><small>${map.gaps.length} intentional coverage gaps remain visible</small></article>
+        <article><span>Council decision</span><strong>${decision?.comparison?.length || 0} proposals compared</strong><small>${decision?.session?.conflicts?.length || 0} conflicts · ${decision?.session?.dissent?.length || 0} dissent · alternatives retained</small></article>
+        <article><span>Capital</span><strong>${formatMoney(spend.portfolio?.remaining || 0)} remaining</strong><small>${formatMoney(spend.portfolio?.expected_return || 0)} expected return · authority unchanged</small></article>
+        <article><span>Scenario</span><strong>${escapeHtml(scenario?.name || 'No branch')}</strong><small>${scenario?.affected_agents?.length || 0} agents · ${escapeHtml(scenario?.status || 'empty')}</small></article>
+        <article><span>Outcome story</span><strong>${stories.length} traceable stories</strong><small>expected → realized → memory / scorecard / authority</small></article>
+      </div>
+      <div class="static-agent-cards">${map.cards.map(card => `<button data-identity-shell-id="${escapeAttribute(card.id)}" style="--agent-hue:${card.visual.hue}" aria-label="${escapeAttribute(card.visual.accessible_label)}"><i></i><strong>${escapeHtml(card.name)}</strong><span>${escapeHtml(card.archetype)} · ${escapeHtml(card.status)}</span><small>${Math.round(card.confidence * 100)}% confidence · ${escapeHtml(card.priority)} priority</small></button>`).join('')}</div>
+      <div class="static-claim-legend"><span>Fact</span><span>Assumption</span><span>Recommendation</span><span>Committed action</span><span>Acknowledged write</span><span>Measured outcome</span></div>
+      <p class="static-scenario-line">${scenario ? Object.entries(scenario.levers).filter(([, value]) => Number(value) !== 0).map(([key, value]) => `${key} ${Number(value) > 0 ? '+' : ''}${Math.round(Number(value) * 100)}%`).join(' · ') : 'No changed levers'} · proposal set ${escapeHtml(scenario?.proposal_set?.status || 'not created')} · external writes 0</p>
+    </section>
+  `;
+}
+
+function staticInventoryForShell(shell, network) {
+  const items = network?.items || [];
+  const itemBySku = new Map(items.map(item => [item.sku, item]));
+  return (network?.inventory || []).filter(position => {
+    const item = itemBySku.get(position.sku) || {};
+    if (shell.id === 'shell-demo-cascadia') return position.facility === 'west-dc';
+    if (shell.id === 'shell-demo-beacon') return position.facility === 'northeast-dc';
+    if (shell.id === 'shell-demo-summit') return item.brand === 'Summit Track';
+    if (shell.id === 'shell-demo-current') return item.brand === 'Tidewater Labs';
+    if (shell.id === 'shell-demo-pulse') return item.category === 'wearables';
+    return true;
+  });
+}
+
+function resolveStaticShellScope(shell, scopes) {
+  const ids = new Set(shell.scope_selectors?.scope_ids || []);
+  const selected = scopes.filter(scope => ids.has(scope.id));
+  return {
+    scopes: selected,
+    intersection_key: selected.map(scope => `${scope.dimension}:${scope.scope_key}`).join('|') || 'portfolio:*'
+  };
 }
 
 function renderItems() {
@@ -475,6 +638,37 @@ function taskCard(task) {
   `;
 }
 
+function renderStaticCardShop() {
+  const catalog=demo.card_commerce;
+  const query=state.query;
+  const products=catalog.products.filter(record=>[record.product.name,record.sku.sku,record.product.taxonomy.primary_category,...(record.product.taxonomy.topics||[])].join(' ').toLowerCase().includes(query));
+  const selected=products.find(record=>record.sku.sku===state.selectedCommerceSku)||products[0]||catalog.products[0];
+  if(selected)state.selectedCommerceSku=selected.sku.sku;
+  els.listTitle.textContent='Hapa Card Catalog';
+  els.listMeta.textContent=`${products.length} sampled / ${catalog.total_product_count.toLocaleString()} total · ${catalog.summary.offer_count.toLocaleString()} offers`;
+  els.list.className='list static-card-shop';
+  els.list.innerHTML=`<section class="static-card-hero"><span class="micro-label">STATIC FIXTURE SNAPSHOT · WRITES UNSUPPORTED</span><h3>Cards as products. Media as inventory.</h3><p>Source-backed product identities with deterministic reference offers, independent commercial roles, collections, and typed availability.</p></section>
+    <section class="static-multiverse-ribbon"><header><span class="micro-label">MULTIVERSE COMMAND RIBBON · READ ONLY</span><strong>Source-aware axes retained in static evidence</strong></header><div>${['source','schema kind','semantic type','canon','formation','run','deck/set','hardpoint','relationship','history','media role','commerce state'].map(axis=>`<span>${escapeHtml(axis)}</span>`).join('')}</div><p>Dynamic behavior: unavailable · source-only: browse evidence only · equip-only: local proposal only · checkout: unsupported · external writes: 0.</p></section>
+    <section class="static-universe-portals"><header><span class="micro-label">CARD UNIVERSES · SOURCE VISIBLE</span><strong>Explore · Relationships · Build · Compare · Shop · Own</strong></header><div>${[['Avatars','Avatar Builder'],['Items / Relics','Dev Proto + Item'],['Scenes / Worlds','Scene / World · source-only'],['Tarot','Avatar Builder Tarot · source-only'],['Hell Week','Wiki + SQLite'],['Protocols','Dev Proto'],['Skills','Dev Proto'],['Nodes','Dev Proto'],['Quests','Dev Proto'],['Songs','Avatar Builder Song · source-only'],['Sets / Decks','Source sets + buyer Decks']].map(([label,source])=>`<article><strong>${escapeHtml(label)}</strong><span>${escapeHtml(source)}</span></article>`).join('')}</div><p>Static routes are browse-only; dynamic commerce, composition, and ownership actions are unavailable.</p></section>
+    <section class="static-named-deck-vault"><header><div><span class="micro-label">NAMED DECK LIBRARY · STATIC REVISION VAULT</span><strong>Local Market Operator Deck</strong></div><span>Revision 4 · read only</span></header><div class="static-deck-summary">${[['Active','5 / 7'],['Sideboard','2 / 3'],['Library','8'],['Videos','11']].map(([label,value])=>`<article><strong>${value}</strong><span>${label}</span></article>`).join('')}</div><div class="static-deck-zones">${[['Active','Demand sensing · Catalog quality · Local market'],['Sideboard','Seasonality · Media merchandising'],['Library','8 retained Card identities']].map(([zone,members])=>`<article><span>${zone}</span><strong>${members}</strong></article>`).join('')}</div><footer><span>Revision timeline: 1 → 2 → 3 → 4</span><span>Diff/provenance: buyer authored · external writes 0</span></footer><p>Static evidence preserves the distinction between buyer Deck, source-forged set, Tarot deck, Avatar inventory, equipped loadout, cart, and ownership. Create, rename, clone, reorder, restore, import, and purchase actions are unsupported here.</p></section>
+    <section class="static-card-metrics">${[['Products',catalog.summary.product_count],['Offers',catalog.summary.offer_count],['Media',catalog.summary.accepted_media_inventory.total],['Quarantine',catalog.summary.quarantined_media_count]].map(([label,value])=>`<article><span>${label}</span><strong>${Number(value).toLocaleString()}</strong></article>`).join('')}</section>
+    <section class="static-card-grid">${products.map(record=>`<button data-commerce-sku="${escapeAttribute(record.sku.sku)}" class="${record.sku.sku===state.selectedCommerceSku?'selected':''}"><span>${escapeHtml(record.product.source_family.replaceAll('_',' '))}</span><strong>${escapeHtml(record.product.name)}</strong><small>${escapeHtml(record.sku.sku)}</small><p>${escapeHtml(record.product.description||'Source-backed Hapa Card')}</p><div>◫ ${record.inventory.buckets.image} · ▶ ${record.inventory.buckets.video} · ◇ ${record.inventory.buckets.model}</div><footer>${record.inventory.total_units} media <b>${formatMinorStatic(record.offers[0]?.price?.amount_minor)}</b></footer></button>`).join('')}</section>`;
+  els.list.querySelectorAll('[data-commerce-sku]').forEach(button=>button.addEventListener('click',()=>{state.selectedCommerceSku=button.dataset.commerceSku;renderStaticCardShop();}));
+  if(!selected){els.inspectorBody.innerHTML='<p class="empty">No sampled Cards match.</p>';return;}
+  els.inspectorBadge.textContent='static fixture';
+  els.inspectorBody.innerHTML=`<span class="micro-label">${escapeHtml(selected.product.source_family)} · source backed</span><h3>${escapeHtml(selected.product.name)}</h3><p>${escapeHtml(selected.product.description||'')}</p>${kv('SKU',selected.sku.sku)}${kv('Typed media',`${selected.inventory.buckets.image} image · ${selected.inventory.buckets.video} video · ${selected.inventory.buckets.model} model · ${selected.inventory.total_units} total`)}<div class="section"><h3>Reference offers</h3>${selected.offers.map(offer=>`<div class="kv"><span>${escapeHtml(offer.offer_type.replaceAll('_',' '))} · ${offer.license_terms.seat_count} seats</span><strong>${formatMinorStatic(offer.price.amount_minor)}</strong></div>`).join('')}</div>${renderStaticPartyPlate(selected)}<div class="section"><h3>Collections</h3>${selected.groups.map(group=>`<span class="badge">${escapeHtml(group.label)}</span>`).join('')}</div><p class="static-truth">Product/media: source backed · offers/prices: fixture reference · party records: selected-offer projection · production credit false · static writes unsupported</p>`;
+}
+
+function renderStaticPartyPlate(selected){
+  const offer=selected.offers[0]||{};
+  const roles=['brand','manufacturer','distributor','seller'];
+  const roleRows=roles.map(role=>{const entity=offer.party_entities?.[role];return `<div class="kv" data-party-role="${role}"><span>${escapeHtml(role.replace(/\b\w/g,letter=>letter.toUpperCase()))}</span><strong>${escapeHtml(entity?.display_name||entity?.entity_id||'Unknown')}</strong></div>`}).join('');
+  const right=(selected.rights||[]).find(item=>item.right_type==='rights_owner')||(selected.rights||[])[0];
+  return `<div class="section static-party-plate"><h3>Selected-offer party provenance</h3>${roleRows}<div class="kv"><span>Rights owner</span><strong>${escapeHtml(right?.display_name||right?.entity_id||'Unknown')}</strong></div><div class="kv"><span>Source authorship</span><strong>${escapeHtml(selected.product.source_family.replaceAll('_',' '))}</strong></div><div class="kv"><span>Eligibility</span><strong>${offer.status==='active'?'Eligible reference offer':'Unavailable'}</strong></div><small>${escapeHtml(offer.provenance?.truth_status||'unknown')} · ${escapeHtml(offer.provenance?.generated_at||'timestamp unavailable')}</small></div>`;
+}
+
+function formatMinorStatic(value){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(value||0)/100);}
+
 function renderCards() {
   const data = demo.hapa;
   const cards = data.cards.filter(card => cardMatchesCardSearch(card, data));
@@ -488,12 +682,13 @@ function renderCards() {
       <div class="cards-hero-copy">
         <span class="micro-label">Card Routing</span>
         <h3>Place expertise and protocol rules onto the work</h3>
-        <p>Avatar cards contribute operator context. Protocol cards attach guardrails. Placements decide where that context enters catalog, inventory, forecast, and review cycles.</p>
+        <p>Avatar and Protocol Cards are specialized Hapa products that contribute context and guardrails. Placements decide where that identity enters catalog, inventory, forecast, and review cycles.</p>
         <div class="workflow-steps" aria-label="How Hapa cards work">
           <span><strong>1</strong> Choose a card</span>
           <span><strong>2</strong> Place it on work</span>
           <span><strong>3</strong> Run with context</span>
         </div>
+        <p class="cards-truth-note"><strong>Identity boundary:</strong> specialized product status does not imply a commerce SKU, offer, or media pool. Source art requires an explicit exact link; this static view uses deterministic Card-kind glyphs when none exists.</p>
       </div>
       <img src="assets/hapa-cards-console.png?v=${ASSET_VERSION}" alt="Hapa cards operator console artwork" />
     </section>
@@ -587,12 +782,20 @@ function renderProcessRoute(process, placements = []) {
         </div>
       </div>
       <div class="route-cards">
-        ${routed.slice(0, 5).map(place => `
-          <span class="${escapeAttribute(place.decision_mode === 'review_required' ? 'requires-review' : 'context-only')}">
-            ${escapeHtml(place.card?.name || place.card_id)}
-            <small>${escapeHtml(place.role)} / ${escapeHtml(decisionModeLabel(place.decision_mode))}</small>
-          </span>
-        `).join('') || '<span>No routed cards</span>'}
+        ${routed.slice(0, 5).map(place => {
+          const card = place.card || { id: place.card_id, name: place.card_id, card_kind: 'unknown', tags: [] };
+          const profile = cardProfile(card);
+          const modeClass = place.decision_mode === 'review_required' ? 'requires-review' : 'context-only';
+          return `
+            <span class="${escapeAttribute(`${modeClass} route-card-identity ${profile.kindClass}`)}">
+              <i class="route-card-glyph" aria-hidden="true">${cardGlyph(card)}</i>
+              <span class="route-card-copy">
+                <strong>${escapeHtml(card.name || place.card_id)}</strong>
+                <small>${escapeHtml(place.role)} / ${escapeHtml(decisionModeLabel(place.decision_mode))}</small>
+              </span>
+            </span>
+          `;
+        }).join('') || '<span>No routed cards</span>'}
       </div>
     </article>
   `;
@@ -619,6 +822,9 @@ function renderCardInspector(card, data) {
     ${kv('Source', card.source_node)}
     ${kv('Owner', card.owner_identity_id)}
     ${kv('Card ref', card.card_ref)}
+    ${kv('Product identity', 'Specialized Hapa Card')}
+    ${kv('Commerce link', `${card.product_identity?.commerce?.link_state || 'unlinked'} / ${card.product_identity?.commerce?.projection_state || 'not projected'}`)}
+    ${kv('Static identity art', 'Deterministic Card-kind glyph')}
     ${kv('Placements', placements.length)}
     ${kv('Decision mode', placementModes(placements))}
     <div class="section">

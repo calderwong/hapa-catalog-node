@@ -1,0 +1,79 @@
+/* Hapa Card Form Lexicon v1 — additive semantics over canonical hapa-card.css. */
+.hapa-card {
+  --hcf-art-ratio: 5 / 7;
+  --hcf-corner-a: 14px;
+  --hcf-corner-b: 14px;
+  --hcf-formation-opacity: .9;
+  --hcf-rarity-width: 1px;
+  --hcf-relation-style: solid;
+  --hcf-priority-glow: var(--hapa-glow-p2);
+  --hcf-state-verb: idle;
+}
+.hapa-card[data-card-form="avatar"] { --hcf-art-ratio: 4 / 5; --hcf-corner-a: 20px; --hcf-corner-b: 8px; }
+.hapa-card[data-card-form="item"] { --hcf-art-ratio: 1 / 1; --hcf-corner-a: 7px; --hcf-corner-b: 7px; }
+.hapa-card[data-card-form="scene"] { --hcf-art-ratio: 16 / 9; --hcf-corner-a: 4px; --hcf-corner-b: 24px; }
+.hapa-card[data-card-form="tarot"] { --hcf-art-ratio: 2 / 3; --hcf-corner-a: 28px; --hcf-corner-b: 28px; }
+.hapa-card[data-card-form="hell_week"] { --hcf-art-ratio: 5 / 7; --hcf-corner-a: 2px; --hcf-corner-b: 20px; --hcf-relation-style: double; }
+.hapa-card[data-card-form="set_deck"] { --hcf-art-ratio: 3 / 2; --hcf-corner-a: 12px; --hcf-corner-b: 3px; --hcf-relation-style: dashed; }
+.hapa-card[data-card-form="song"] { --hcf-art-ratio: 1 / 1; --hcf-corner-a: 50%; --hcf-corner-b: 50%; --hcf-relation-style: dotted; }
+.hapa-card[data-card-form="unknown"] { --hcf-art-ratio: 5 / 7; --hcf-corner-a: 0; --hcf-corner-b: 0; --hcf-relation-style: dashed; }
+
+.hapa-card[data-card-form] .hc-art { aspect-ratio: var(--hcf-art-ratio); height: auto; border-radius: var(--hcf-corner-a) var(--hcf-corner-b) var(--hcf-corner-a) var(--hcf-corner-b); }
+.hapa-card[data-card-form] .hc-form-sigil::before { content: attr(data-sigil); margin-right: .4em; }
+.hapa-card[data-card-form] .hc-relation-line { border-block-start: var(--hcf-rarity-width) var(--hcf-relation-style) currentColor; }
+
+/* Declared rarity changes line weight/pattern only. It never changes identity hue. */
+.hapa-card[data-rarity="common"] { --hcf-rarity-width: 1px; }
+.hapa-card[data-rarity="uncommon"] { --hcf-rarity-width: 2px; }
+.hapa-card[data-rarity="rare"] { --hcf-rarity-width: 3px; }
+.hapa-card[data-rarity="mythic"] { --hcf-rarity-width: 4px; }
+.hapa-card[data-rarity="unknown"] { --hcf-relation-style: dashed; }
+
+/* Formation is evidence-derived surface intensity, separate from declared rarity. */
+.hapa-card[data-formation="raw"] { --hcf-formation-opacity: .58; filter: saturate(55%); }
+.hapa-card[data-formation="scaffold"] { --hcf-formation-opacity: .72; filter: saturate(72%); }
+.hapa-card[data-formation="formed"] { --hcf-formation-opacity: .9; }
+.hapa-card[data-formation="refined"] { --hcf-formation-opacity: 1; }
+.hapa-card[data-formation="unknown"] { --hcf-formation-opacity: .66; filter: saturate(60%); }
+.hapa-card[data-card-form] .hc-art { opacity: var(--hcf-formation-opacity); }
+
+/* Priority controls bounded glow intensity, not hue or rarity. */
+.hapa-card[data-priority="0"] { --hcf-priority-glow: var(--hapa-glow-p0); }
+.hapa-card[data-priority="1"] { --hcf-priority-glow: var(--hapa-glow-p1); }
+.hapa-card[data-priority="2"] { --hcf-priority-glow: var(--hapa-glow-p2); }
+.hapa-card[data-priority="3"] { --hcf-priority-glow: var(--hapa-glow-p3); }
+.hapa-card[data-state="selected"] { box-shadow: var(--hcf-priority-glow) color-mix(in srgb, var(--hc-accent) 55%, transparent); }
+
+/* Canon and availability always include visible labels/icons; hue is supplemental. */
+.hc-canon::before { content: "CANON " attr(data-canon) " · "; font-weight: 800; }
+.hc-availability::before { content: "AVAILABILITY " attr(data-availability) " · "; font-weight: 800; }
+.hapa-card[data-availability="unavailable"] .hc-availability::after { content: " ⦸"; }
+.hapa-card[data-availability="owned"] .hc-availability::after { content: " ✓"; }
+.hapa-card[data-availability="equip_only"] .hc-availability::after { content: " ◇"; }
+
+/* Motion follows state verbs only. */
+.hapa-card[data-state="active"] { --hcf-state-verb: active; }
+.hapa-card[data-state="selected"] { --hcf-state-verb: selected; }
+.hapa-card[data-state="channeling"] { --hcf-state-verb: channeling; }
+.hapa-card[data-state="cooldown"] { --hcf-state-verb: cooldown; }
+.hapa-card[data-state="blocked"],.hapa-card[data-state="error"] { --hcf-state-verb: error; }
+
+.hapa-card .hc-art[data-missing="true"] { background: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in srgb, var(--hc-accent) 14%, transparent) 8px 16px); }
+.hapa-card .hc-art[data-missing="true"]::after { content: "MISSING ART · TEXT IDENTITY ACTIVE"; font: 700 9px var(--hapa-mono); }
+.hapa-card:focus-within,.hapa-card[data-focus="true"] { outline: 2px solid var(--hapa-neon-cyan); outline-offset: 4px; }
+
+/* Hyperframes and static evidence use the same identity plate without motion dependence. */
+[data-render-mode="hyperframes"] .hapa-card::before,[data-render-mode="static"] .hapa-card::before { animation: none; transform: none; opacity: .55; }
+[data-render-mode="static"] .hapa-card video,[data-reduce-data="true"] .hapa-card video { display: none; }
+[data-render-mode="static"] .hapa-card .hc-poster,[data-reduce-data="true"] .hapa-card .hc-poster { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hapa-card,.hapa-card::before,.hapa-card::after,.hapa-card * { animation: none !important; transition: none !important; }
+  .hapa-card video { display: none !important; }
+  .hapa-card .hc-poster { display: block !important; }
+}
+@media (forced-colors: active) {
+  .hapa-card[data-card-form] { border: 2px solid CanvasText; }
+  .hapa-card[data-card-form] .hc-relation-line { border-color: CanvasText; }
+  .hc-canon,.hc-availability { forced-color-adjust: none; color: CanvasText; }
+}

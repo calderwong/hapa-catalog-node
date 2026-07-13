@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-provider.v1.schema.json",
+  "title": "Hapa Card Provider Manifest v1",
+  "type": "object",
+  "required": ["schema_version", "provider_id", "owner", "source_role", "authority_scopes", "mutation_mode", "commerce_eligibility", "entities", "adapter", "interfaces", "privacy", "relationships", "capabilities", "conformance"],
+  "properties": {
+    "schema_version": { "const": "hapa.card-provider.v1" },
+    "provider_id": { "type": "string", "pattern": "^provider:[a-z0-9][a-z0-9._-]*$" },
+    "owner": { "$ref": "#/$defs/non_empty_string" },
+    "source_role": { "enum": ["authority", "mirror", "projection", "archive", "evidence"] },
+    "authority_scopes": { "$ref": "#/$defs/string_set" },
+    "mutation_mode": { "enum": ["read_only", "proposal_only", "action_contract"] },
+    "commerce_eligibility": { "enum": ["none", "candidate_only"] },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind", "schema", "version"],
+        "properties": {
+          "kind": { "$ref": "#/$defs/non_empty_string" },
+          "schema": { "$ref": "#/$defs/non_empty_string" },
+          "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+].*)?$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "required": ["id", "version", "compatibility_range", "lifecycle"],
+      "properties": {
+        "id": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+].*)?$" },
+        "compatibility_range": { "$ref": "#/$defs/non_empty_string" },
+        "lifecycle": { "enum": ["active", "deprecated", "disabled"] }
+      },
+      "additionalProperties": false
+    },
+    "interfaces": {
+      "type": "object",
+      "required": ["snapshot", "events", "cursor_kind", "watermark_kind", "fingerprint_algorithm", "freshness_seconds", "tombstone_behavior", "replay_semantics"],
+      "properties": {
+        "snapshot": { "type": "boolean" },
+        "events": { "type": "boolean" },
+        "cursor_kind": { "enum": ["none", "opaque", "offset", "timestamp", "sequence"] },
+        "watermark_kind": { "enum": ["none", "timestamp", "sequence", "fingerprint"] },
+        "fingerprint_algorithm": { "enum": ["sha256", "provider_supplied", "none"] },
+        "freshness_seconds": { "type": ["integer", "null"], "minimum": 0 },
+        "tombstone_behavior": { "enum": ["none", "soft", "hard"] },
+        "replay_semantics": { "enum": ["idempotent_snapshot", "idempotent_events", "unsupported"] }
+      },
+      "additionalProperties": false
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["classes", "prohibited_buyer_fields", "credential_refs"],
+      "properties": {
+        "classes": { "$ref": "#/$defs/string_set" },
+        "prohibited_buyer_fields": { "$ref": "#/$defs/string_set" },
+        "credential_refs": { "$ref": "#/$defs/string_set" }
+      },
+      "additionalProperties": false
+    },
+    "relationships": { "$ref": "#/$defs/string_set" },
+    "capabilities": {
+      "type": "object",
+      "required": ["offered", "enabled", "kill_switch", "failure_mode"],
+      "properties": {
+        "offered": { "$ref": "#/$defs/string_set" },
+        "enabled": { "$ref": "#/$defs/string_set" },
+        "kill_switch": { "const": true },
+        "failure_mode": { "enum": ["kill_switch", "last_known_good", "quarantine"] }
+      },
+      "additionalProperties": false
+    },
+    "conformance": {
+      "type": "object",
+      "required": ["status", "checked_at", "evidence_refs"],
+      "properties": {
+        "status": { "enum": ["conformant", "conditional", "nonconformant", "untested"] },
+        "checked_at": { "type": ["string", "null"], "format": "date-time" },
+        "evidence_refs": { "$ref": "#/$defs/string_set" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "string_set": { "type": "array", "items": { "$ref": "#/$defs/non_empty_string" }, "uniqueItems": true }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-identity-resolution.v1.schema.json",
+  "title": "Hapa Card Identity Resolution Decision v1",
+  "type": "object",
+  "required": ["contract_id", "decision_id", "decision_type", "from_product_id", "to_product_id", "evidence", "confidence", "authority", "actor", "reason", "source_versions", "effective_at", "source_mutated"],
+  "properties": {
+    "contract_id": { "const": "hapa.card-identity-resolution.v1" },
+    "decision_id": { "type": "string", "pattern": "^identity-decision:" },
+    "decision_type": { "enum": ["same_as", "projection_of", "variation_of", "distinct_from", "no_merge"] },
+    "from_product_id": { "type": "string", "minLength": 1 },
+    "to_product_id": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["ref", "kind", "truth_status"], "properties": { "ref": { "type": "string", "minLength": 1 }, "kind": { "type": "string", "minLength": 1 }, "truth_status": { "enum": ["source_backed", "fixture_reference", "derived", "human_review"] } }, "additionalProperties": false } },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "authority": { "enum": ["source_evidence", "curator_override"] },
+    "actor": { "type": "string", "minLength": 1 },
+    "reason": { "type": "string", "minLength": 1 },
+    "source_versions": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
+    "effective_at": { "type": "string", "format": "date-time" },
+    "source_mutated": { "const": false }
+  },
+  "additionalProperties": false
+}

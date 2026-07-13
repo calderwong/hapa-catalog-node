@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.commercial-proposal-pack.v1.schema.json",
+  "title": "Hapa Commercial Proposal Pack v1",
+  "type": "object",
+  "required": ["commercial_record_id", "proposal_type", "shell_id", "scope_key", "expected_value", "operating_factors", "constraints", "authority", "budget", "outcome_linkage", "truth_class"],
+  "properties": {
+    "commercial_record_id": { "type": "string" },
+    "proposal_type": { "enum": ["inventory", "assortment", "media", "promotion", "content"] },
+    "shell_id": { "type": "string" },
+    "scope_key": { "type": "string" },
+    "expected_value": { "type": "object" },
+    "operating_factors": { "type": "object" },
+    "constraints": { "type": "object" },
+    "authority": { "type": "object" },
+    "budget": { "type": "object" },
+    "outcome_linkage": { "type": "object" },
+    "truth_class": { "enum": ["fixture_proof", "scaffold", "live_integration", "human_review", "production_evidence"] }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.analytics-result-cell.v1.schema.json",
+  "title": "Hapa Truth-Safe Analytic Result Cell v1",
+  "type": "object",
+  "required": ["contract", "cell_id", "metric_ref", "coordinates", "value", "value_type", "aggregation", "composition", "truth", "freshness", "quality", "confidence", "completeness", "lineage", "privacy", "observed_as_of", "authority_effect", "external_writes"],
+  "properties": {
+    "contract": { "const": "hapa.analytics-result-cell.v1" },
+    "cell_id": { "type": "string", "pattern": "^analytic-cell:[a-f0-9]{24}$" },
+    "metric_ref": { "$ref": "#/$defs/nonEmpty" },
+    "coordinates": { "type": "object" },
+    "value": { "type": ["number", "string", "boolean", "null"] },
+    "value_type": { "enum": ["number", "string", "boolean", "null"] },
+    "aggregation": { "enum": ["sum", "average", "min", "max", "last"] },
+    "composition": {
+      "type": "object",
+      "required": ["mode", "mixed_truth_explicitly_allowed", "mixed_freshness_explicitly_allowed", "contributor_count", "contributing_truth_kinds", "contributing_truth_classes", "contributing_freshness_states", "contributing_source_refs", "contributing_completeness", "contributors"],
+      "properties": {
+        "mode": { "enum": ["homogeneous", "mixed", "missing", "suppressed"] },
+        "mixed_truth_explicitly_allowed": { "type": ["boolean", "null"] },
+        "mixed_freshness_explicitly_allowed": { "type": ["boolean", "null"] },
+        "contributor_count": { "type": "integer", "minimum": 1 },
+        "contributing_truth_kinds": { "type": "array", "items": { "$ref": "#/$defs/truthKind" }, "uniqueItems": true },
+        "contributing_truth_classes": { "type": "array", "items": { "$ref": "#/$defs/truthClass" }, "uniqueItems": true },
+        "contributing_freshness_states": { "type": "array", "items": { "enum": ["fresh", "stale"] }, "uniqueItems": true },
+        "contributing_source_refs": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" }, "uniqueItems": true },
+        "contributing_completeness": { "type": "array", "items": { "enum": ["complete", "partial", "missing", "suppressed"] }, "uniqueItems": true },
+        "contributors": { "type": "array", "items": { "$ref": "#/$defs/contributor" } }
+      },
+      "additionalProperties": false
+    },
+    "truth": {
+      "type": "object",
+      "required": ["mode", "kind", "class"],
+      "properties": {
+        "mode": { "enum": ["single", "mixed", "missing", "suppressed"] },
+        "kind": { "anyOf": [{ "$ref": "#/$defs/truthKind" }, { "type": "null" }] },
+        "class": { "anyOf": [{ "$ref": "#/$defs/truthClass" }, { "type": "null" }] }
+      },
+      "additionalProperties": false
+    },
+    "freshness": {
+      "type": "object",
+      "required": ["state", "oldest_observed_at", "newest_observed_at", "oldest_ingested_at", "newest_ingested_at", "evaluated_at"],
+      "properties": {
+        "state": { "enum": ["fresh", "stale", "suppressed"] },
+        "oldest_observed_at": { "$ref": "#/$defs/nullableDateTime" },
+        "newest_observed_at": { "$ref": "#/$defs/nullableDateTime" },
+        "oldest_ingested_at": { "$ref": "#/$defs/nullableDateTime" },
+        "newest_ingested_at": { "$ref": "#/$defs/nullableDateTime" },
+        "evaluated_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "quality": {
+      "type": "object",
+      "required": ["status", "score", "issue_codes"],
+      "properties": {
+        "status": { "enum": ["passed", "warning", "failed", "unknown", "suppressed"] },
+        "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "issue_codes": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    },
+    "confidence": {
+      "type": "object",
+      "required": ["eligible", "score", "reason_codes"],
+      "properties": {
+        "eligible": { "type": "boolean" },
+        "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "reason_codes": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    },
+    "completeness": { "enum": ["complete", "partial", "missing", "suppressed"] },
+    "lineage": { "type": "array", "items": { "$ref": "#/$defs/lineage" } },
+    "privacy": {
+      "type": "object",
+      "required": ["decision", "policy_refs", "suppressed_contributors"],
+      "properties": {
+        "decision": { "enum": ["allow", "suppress"] },
+        "policy_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" }, "uniqueItems": true },
+        "suppressed_contributors": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "observed_as_of": { "type": "string", "format": "date-time" },
+    "authority_effect": { "const": "none" },
+    "external_writes": { "const": 0 }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "truthKind": { "enum": ["fixture", "production", "forecast", "scenario", "missing"] },
+    "truthClass": { "enum": ["fixture_proof", "verified_fact", "measured_outcome", "production_evidence", "model_output", "assumption", "agent_inference", "scaffold"] },
+    "nullableDateTime": { "type": ["string", "null"], "format": "date-time" },
+    "lineage": {
+      "type": "object",
+      "required": ["source_ref", "transform_ref", "fingerprint"],
+      "properties": {
+        "source_ref": { "$ref": "#/$defs/nonEmpty" },
+        "transform_ref": { "$ref": "#/$defs/nonEmpty" },
+        "fingerprint": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "contributor": {
+      "type": "object",
+      "required": ["contribution_id", "truth_kind", "truth_class", "completeness", "freshness_state", "observed_at", "ingested_at", "quality_status", "confidence_eligible", "source_refs"],
+      "properties": {
+        "contribution_id": { "$ref": "#/$defs/nonEmpty" },
+        "truth_kind": { "$ref": "#/$defs/truthKind" },
+        "truth_class": { "$ref": "#/$defs/truthClass" },
+        "completeness": { "enum": ["complete", "partial", "missing"] },
+        "freshness_state": { "enum": ["fresh", "stale"] },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "ingested_at": { "type": "string", "format": "date-time" },
+        "quality_status": { "enum": ["passed", "warning", "failed", "unknown"] },
+        "confidence_eligible": { "type": "boolean" },
+        "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmpty" }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

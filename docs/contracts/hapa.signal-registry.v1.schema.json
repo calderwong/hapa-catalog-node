@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.signal-registry.v1.schema.json",
+  "title": "Hapa Signal Registry v1",
+  "type": "object",
+  "required": ["name", "signal_type", "provider", "entitlement", "grain", "coverage", "freshness_sla_seconds", "quality", "cost", "truth_class"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "signal_type": { "type": "string", "minLength": 1 },
+    "provider": { "type": "string", "minLength": 1 },
+    "entitlement": { "type": "object" },
+    "grain": { "type": "object" },
+    "coverage": { "type": "object" },
+    "freshness_sla_seconds": { "type": "integer", "minimum": 0 },
+    "quality": {
+      "type": "object",
+      "properties": { "score": { "type": "number", "minimum": 0, "maximum": 1 } },
+      "additionalProperties": true
+    },
+    "cost": { "type": "object" },
+    "truth_class": { "enum": ["fixture_proof", "scaffold", "live_integration", "human_review", "production_evidence"] },
+    "source": { "type": "object" }
+  },
+  "additionalProperties": true
+}

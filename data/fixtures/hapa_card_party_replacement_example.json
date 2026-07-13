@@ -1,0 +1,56 @@
+{
+  "schema_version": "hapa.card-commerce-parties.v1",
+  "entities": [
+    {
+      "entity_id": "entity:the-hapa-protocol",
+      "display_name": "The Hapa Protocol",
+      "legal_name": null,
+      "entity_kind": "protocol",
+      "status": "active",
+      "identifiers": { "slug": "the-hapa-protocol" },
+      "contact_refs": [],
+      "attributes": {},
+      "provenance": { "truth_status": "operator_asserted", "source": "user-request-2026-07-10", "observed_at": null }
+    },
+    {
+      "entity_id": "entity:example-card-forge",
+      "display_name": "Example Card Forge",
+      "legal_name": null,
+      "entity_kind": "organization",
+      "status": "active",
+      "identifiers": { "fixture": "manufacturer" },
+      "contact_refs": [],
+      "attributes": { "fixture_only": true },
+      "provenance": { "truth_status": "fixture_reference", "source": "party-replacement-example", "observed_at": null }
+    },
+    {
+      "entity_id": "entity:example-distributor",
+      "display_name": "Example Distributor",
+      "legal_name": null,
+      "entity_kind": "organization",
+      "status": "active",
+      "identifiers": { "fixture": "distributor" },
+      "contact_refs": [],
+      "attributes": { "fixture_only": true },
+      "provenance": { "truth_status": "fixture_reference", "source": "party-replacement-example", "observed_at": null }
+    },
+    {
+      "entity_id": "entity:example-card-shop",
+      "display_name": "Example Card Shop",
+      "legal_name": null,
+      "entity_kind": "organization",
+      "status": "active",
+      "identifiers": { "fixture": "seller" },
+      "contact_refs": [],
+      "attributes": { "fixture_only": true },
+      "provenance": { "truth_status": "fixture_reference", "source": "party-replacement-example", "observed_at": null }
+    }
+  ],
+  "product_rights": [],
+  "offer_party_assignments": [
+    { "assignment_id": "assignment:example:brand", "offer_id": "offer:example", "role": "brand", "entity_id": "entity:the-hapa-protocol", "status": "active", "effective_from": null, "effective_to": null, "territories": ["GLOBAL"], "channels": ["example"], "provenance": { "truth_status": "fixture_reference" } },
+    { "assignment_id": "assignment:example:manufacturer", "offer_id": "offer:example", "role": "manufacturer", "entity_id": "entity:example-card-forge", "status": "active", "effective_from": null, "effective_to": null, "territories": ["GLOBAL"], "channels": ["example"], "provenance": { "truth_status": "fixture_reference" } },
+    { "assignment_id": "assignment:example:distributor", "offer_id": "offer:example", "role": "distributor", "entity_id": "entity:example-distributor", "status": "active", "effective_from": null, "effective_to": null, "territories": ["GLOBAL"], "channels": ["example"], "provenance": { "truth_status": "fixture_reference" } },
+    { "assignment_id": "assignment:example:seller", "offer_id": "offer:example", "role": "seller", "entity_id": "entity:example-card-shop", "status": "active", "effective_from": null, "effective_to": null, "territories": ["GLOBAL"], "channels": ["example"], "provenance": { "truth_status": "fixture_reference" } }
+  ]
+}

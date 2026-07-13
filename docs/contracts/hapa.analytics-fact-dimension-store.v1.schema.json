@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.analytics-fact-dimension-store.v1.schema.json",
+  "title": "Hapa Unified Analytic Fact and Dimension Store v1",
+  "type": "object",
+  "required": ["contract_id", "store_mode", "fact_grains", "dimension_types", "invariants"],
+  "properties": {
+    "contract_id": { "const": "hapa.analytics-fact-dimension-store.v1" },
+    "store_mode": { "const": "sqlite_memory" },
+    "fact_grains": {
+      "type": "object",
+      "required": ["commerce_event", "commerce_order_line", "inventory_snapshot", "inventory_movement", "forecast_snapshot", "catalog_product_snapshot", "catalog_offer_snapshot", "catalog_media_snapshot", "marketing_event", "logistics_event", "production_event", "agent_action", "agent_outcome"],
+      "additionalProperties": { "$ref": "#/$defs/string_set" }
+    },
+    "dimension_types": {
+      "type": "array",
+      "items": { "enum": ["time", "product", "offer", "party", "geography", "channel", "location", "customer_cohort", "supplier", "agent", "sphere", "scenario", "truth_class"] },
+      "minItems": 13,
+      "maxItems": 13,
+      "uniqueItems": true
+    },
+    "invariants": {
+      "type": "object",
+      "required": ["facts_immutable", "dimensions_scd_type", "idempotent_replay", "as_of_history", "truth_freshness_lineage_required", "external_writes"],
+      "properties": {
+        "facts_immutable": { "const": true },
+        "dimensions_scd_type": { "const": 2 },
+        "idempotent_replay": { "const": true },
+        "as_of_history": { "const": true },
+        "truth_freshness_lineage_required": { "const": true },
+        "external_writes": { "const": 0 }
+      },
+      "additionalProperties": false
+    },
+    "common": { "type": "object" },
+    "fact_seeds": { "type": "array", "items": { "type": "object" } },
+    "dimension_seeds": { "type": "array", "items": { "type": "object" } }
+  },
+  "$defs": {
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "string_set": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/non_empty_string" }, "uniqueItems": true },
+    "truth": {
+      "type": "object",
+      "required": ["class", "observed_at", "completeness", "confidence"],
+      "properties": {
+        "class": { "$ref": "#/$defs/non_empty_string" }, "observed_at": { "type": "string", "format": "date-time" },
+        "completeness": { "enum": ["complete", "partial", "empty", "suppressed"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "freshness": {
+      "type": "object",
+      "required": ["status", "as_of", "policy_seconds"],
+      "properties": {
+        "status": { "enum": ["live", "fresh", "stale", "offline", "unknown"] },
+        "as_of": { "type": "string", "format": "date-time" }, "policy_seconds": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "lineage": {
+      "type": "object",
+      "required": ["source_refs", "upstream_refs", "transform_ref", "strategy_id", "strategy_version", "transformation_digest"],
+      "properties": {
+        "source_refs": { "$ref": "#/$defs/string_set" }, "upstream_refs": { "type": "array", "items": { "$ref": "#/$defs/non_empty_string" }, "uniqueItems": true },
+        "transform_ref": { "$ref": "#/$defs/non_empty_string" }, "strategy_id": { "$ref": "#/$defs/non_empty_string" },
+        "strategy_version": { "$ref": "#/$defs/non_empty_string" }, "transformation_digest": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "additionalProperties": false
+    },
+    "fact_record": {
+      "type": "object",
+      "required": ["fact_id", "fact_type", "grain", "event_time", "as_of", "recorded_at", "truth", "freshness", "lineage", "dimension_refs", "measures", "source_event_id", "idempotency_key"],
+      "properties": {
+        "fact_id": { "type": "string", "pattern": "^hapa://analytics/fact/" }, "fact_type": { "$ref": "#/$defs/non_empty_string" },
+        "grain": { "type": "object" }, "event_time": { "type": "string", "format": "date-time" }, "as_of": { "type": "string", "format": "date-time" },
+        "recorded_at": { "type": "string", "format": "date-time" }, "truth": { "$ref": "#/$defs/truth" }, "freshness": { "$ref": "#/$defs/freshness" },
+        "lineage": { "$ref": "#/$defs/lineage" }, "dimension_refs": { "type": "object" }, "measures": { "type": "object" },
+        "source_event_id": { "$ref": "#/$defs/non_empty_string" }, "idempotency_key": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "additionalProperties": false
+    },
+    "dimension_version": {
+      "type": "object",
+      "required": ["dimension_version_id", "dimension_type", "natural_key", "valid_from", "attributes", "truth", "freshness", "lineage"],
+      "properties": {
+        "dimension_version_id": { "type": "string", "pattern": "^hapa://analytics/dimension-version/" },
+        "dimension_type": { "$ref": "#/$defs/non_empty_string" }, "natural_key": { "$ref": "#/$defs/non_empty_string" },
+        "valid_from": { "type": "string", "format": "date-time" }, "attributes": { "type": "object" },
+        "truth": { "$ref": "#/$defs/truth" }, "freshness": { "$ref": "#/$defs/freshness" }, "lineage": { "$ref": "#/$defs/lineage" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

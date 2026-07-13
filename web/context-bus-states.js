@@ -1,0 +1,1 @@
+const contextStatesDialog=document.querySelector('#statesDialog');document.querySelector('#statesButton').addEventListener('click',()=>contextStatesDialog.showModal());document.querySelector('#closeStates').addEventListener('click',()=>{contextStatesDialog.close();document.querySelector('#statesButton').focus()});

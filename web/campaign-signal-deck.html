@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Campaign Signal Deck · .hapaCatalog</title><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="campaign-signal-deck.css">
+</head>
+<body>
+  <a class="skip" href="#campaigns">Skip to campaign deck</a>
+  <main>
+    <header class="hero"><div><span>HCAT-640 · MARKETING + CREATIVE PERFORMANCE</span><h1>Campaign Signal Deck</h1><p>Route spend through attention, conversion, attribution, incrementality, fatigue, geography, and stock—without causal theater.</p></div><div class="heroStats"><b id="heroCampaigns">3<small>CAMPAIGNS</small></b><b id="heroConnectors">3<small>CONNECTORS</small></b><b>0<small>WRITES</small></b></div></header>
+    <section class="context"><div><span>CONNECTOR + SCOPE CONTEXT</span><strong id="connectorHealth">Loading evidence</strong></div><nav><button id="attribution">View: attributed</button><button id="compare">Compare campaigns</button><button id="states">States</button><code>fixture_reference · USD</code></nav></section>
+    <section class="campaignFilters" aria-label="Campaign, creative, audience, geography, and channel filters"><label>Campaign<select id="campaignFilter"><option value="">All campaigns</option></select></label><label>Creative<select id="creativeFilter"><option value="">All creatives</option></select></label><label>Audience<select id="audienceFilter"><option value="">All audiences</option></select></label><label>Geography<select id="geographyFilter"><option value="">All geographies</option></select></label><label>Channel<select id="channelFilter"><option value="">All channels</option></select></label></section>
+    <section id="kpis" class="kpis" aria-label="Marketing performance KPIs"></section>
+    <section id="campaigns" class="campaignRail" aria-label="Campaign and creative cards"></section>
+    <div class="layout">
+      <div class="work">
+        <section class="panel waterfall" aria-label="Spend to outcome evidence beam"><header><div><span>SPEND → OUTCOME WATERFALL</span><h2 id="beamTitle">Select a campaign</h2></div><em>causal support stops visibly</em></header><div id="beam"></div></section>
+        <div class="midgrid">
+          <section class="panel fatigue" aria-label="Creative fatigue multiples"><header><div><span>FATIGUE MULTIPLES</span><h2>Frequency × CTR change</h2></div><em>creative wear</em></header><div id="fatigue"></div></section>
+          <section class="panel geo" aria-label="Geography and stock exposure"><header><div><span>GEOGRAPHY + STOCK OVERLAY</span><h2>Spend exposed to supply</h2></div><em>constraint aware</em></header><div id="geography"></div></section>
+        </div>
+        <section class="panel formulas"><header><div><span>ATTRIBUTION TRUTH + FORMULAS</span><h2 id="truthTitle">Descriptive attribution</h2></div><em id="truthStatus">not incremental</em></header><div id="formulaGrid"></div></section>
+      </div>
+      <aside id="dossier" class="panel dossier" tabindex="-1" aria-label="Resident campaign and creative evidence dossier"><span>CREATIVE + EVIDENCE DOSSIER</span><h2>Select a campaign</h2></aside>
+    </div>
+    <section class="seal"><span>CAMPAIGN GOVERNANCE SEAL</span><b>spend · media · audience · geography · connector · stock · evidence</b><strong>execution authority none · writes 0</strong></section>
+    <nav class="faces" role="tablist" aria-label="Campaign Signal Deck representations"><button role="tab" data-face="visual" aria-selected="true">Visual</button><button role="tab" data-face="narrative" aria-selected="false">Narrative</button><button role="tab" data-face="table" aria-selected="false">Table</button><button role="tab" data-face="json" aria-selected="false">JSON</button><button role="tab" data-face="explain" aria-selected="false">Explain</button></nav>
+    <section id="twin" class="panel twin"></section>
+    <footer><span>CAMPAIGN SIGNAL DECK SEAL · HCAT-640</span><code>hapa.analytics.marketing-creative-performance.v1</code><small>campaign · spend · catalog · external writes 0</small></footer>
+  </main>
+  <dialog id="stateDialog"><h2>Operational states</h2><p>Loading campaign evidence · Empty eligible scope · Partial connector facts · Stale media connector · Offline last-known-good · Campaign error · Mixed attribution truth · Privacy-suppressed audience</p><button id="closeStates">Close states</button></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="campaign-signal-deck.js"></script>
+  <script type="module" src="campaign-signal-filters.js"></script>
+</body>
+</html>

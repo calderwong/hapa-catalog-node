@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "release": "hapa-storefront-lovable-v1",
+  "board_range": "HCAT-460..HCAT-495",
+  "tasks_audited": 36,
+  "blockers": 0,
+  "grade": "A",
+  "score": 10,
+  "runtime": {
+    "products": 2021,
+    "offers": 4042,
+    "media_units": 7915,
+    "rendered_page_size": 48,
+    "products_with_accessible_media": 23,
+    "catalog_projection_ms": 137.81,
+    "order_idempotent": true,
+    "entitlements": 1,
+    "external_writes": 0
+  },
+  "screenshots": [
+    "storefront-home-desktop.png",
+    "storefront-product-detail-desktop.png",
+    "storefront-cart-desktop.png",
+    "storefront-checkout-desktop.png",
+    "storefront-home-mobile.png"
+  ],
+  "verification": [
+    "core",
+    "api",
+    "cli",
+    "web",
+    "electron",
+    "static",
+    "accessibility",
+    "responsive",
+    "reduced-motion",
+    "performance",
+    "docs"
+  ],
+  "truth_boundary": "Source-backed Card/media; fixture-reference price/tax; deterministic test payment; zero external writes."
+}

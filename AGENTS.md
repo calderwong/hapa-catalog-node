@@ -1,5 +1,7 @@
 # .hapaCatalog Agent Notes
 
+Universal Hapa Card Plane v1 is released. `.hapaCatalog` owns commerce/governance authoring and Operator Shell policy; Overwind Postgres owns acknowledged Card history/lineage, Redis/Elasticsearch serves reads, and offline state must be bounded `local-stale`.
+
 This repo is the owning source for the `hapa-catalog-node` Hapa Protocol node.
 
 ## Safe Edit Rules
@@ -9,16 +11,28 @@ This repo is the owning source for the `hapa-catalog-node` Hapa Protocol node.
 - Use append-only board events for coordination. Do not rewrite existing `events.ndjson`.
 - Label inferred roadmap ideas separately from verified runtime facts.
 - Do not expose the service beyond loopback without a new security review.
+- Treat `docs/` as public: it is served on loopback and published by GitHub Pages. Never place runtime databases, raw browser artifacts, temp paths, credentials, or private source payloads there.
+- Update implementation/manifests first, run `npm run docs:surfaces`, then update narrative docs and ecosystem mirrors. `docs/INDEX.md` is the human entry point; generated API/CLI/census files are not hand-edited.
+- Use `$HAPA_CATALOG_ROOT`, `$HAPA_CATALOG_STATE_ROOT`, `$HAPA_OVERWATCH_KANBAN_ROOT`, and other documented path tokens in source-facing prose.
 
 ## Board Writeback
 
 Canonical board:
 
 ```text
-/Users/calderwong/Documents/Codex/2026-05-27/can-you-generate-me-some-concept/hapa-overwatch-kanban/data/hapa-app-hapa-catalog-node/events.ndjson
+$HAPA_OVERWATCH_KANBAN_ROOT/data/hapa-app-hapa-catalog-node/events.ndjson
 ```
 
 Append implementation progress, blockers, handoffs, and verification evidence as `task_comment`, `task_moved`, or `checkpoint` events.
+
+## Completion Commit Protocol
+
+- A source or documentation task is not complete until its scoped changes have passed the required verification and are recorded in a focused commit.
+- Before committing, inspect `git status` and the staged diff. Stage only intended source, documentation, tests, and approved fixtures; never sweep unrelated or pre-existing work into the commit.
+- Never commit credentials, runtime state, local databases or logs, generated media or build outputs, private source payloads, or workstation-specific paths.
+- Use a commit message that names the completed capability and verification. Preserve the repository's configured identity and never rewrite global Git identity.
+- A commit does not authorize a push, merge, deployment, or other external side effect. Those actions still require operator authorization.
+- If verification fails or a safe focused commit cannot be created, the task is not done: leave the affected work uncommitted and report the blocker explicitly.
 
 ## Verification
 
@@ -27,7 +41,8 @@ Run the smallest meaningful checks:
 ```bash
 npm test
 node bin/hapa-catalog.mjs self-test
+npm run docs:check
+npm run repo:check
 ```
 
 Before claiming runtime status, launch or health-check the service.
-

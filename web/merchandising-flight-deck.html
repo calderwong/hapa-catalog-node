@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Merchandising Flight Deck · .hapaCatalog</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/web/merchandising-flight-deck.css" />
+  </head>
+  <body>
+    <a class="skip" href="#placements">Skip to placement outcomes</a>
+    <header class="mast">
+      <div>
+        <span>MERCHANDISING + RECOMMENDATION INTELLIGENCE</span>
+        <h1>Merchandising Flight Deck</h1>
+        <p>
+          Placements, collections, experiments, affinity, bundles, deterministic
+          reasons, and exact stock gates.
+        </p>
+      </div>
+      <aside>
+        <b id="truth">Loading governed events</b
+        ><small>Attributable outcomes never silently become incremental.</small
+        ><button id="states">States</button>
+      </aside>
+    </header>
+    <main>
+      <section class="context">
+        <label
+          >Value<select id="valueMode">
+            <option value="attributable">Attributable</option>
+            <option value="incremental">Incremental only</option>
+          </select></label
+        ><label
+          >Stock overlay<select id="stockMode">
+            <option value="show">Show stock gates</option>
+            <option value="hide">Hide stock gates</option>
+          </select></label
+        ><b id="experiment">Experiment truth loading</b>
+      </section>
+      <section id="kpis" class="kpis"></section>
+      <div class="workspace">
+        <section>
+          <section class="placements" id="placements">
+            <header>
+              <span>PLACEMENT OUTCOMES</span>
+              <h2>Commercial constellation</h2>
+            </header>
+            <div id="placementCards"></div>
+          </section>
+          <section class="collections">
+            <header>
+              <span>COLLECTION SCORECARDS</span>
+              <h2>Curated surfaces</h2>
+            </header>
+            <div id="collectionCards"></div>
+          </section>
+          <section class="network">
+            <header>
+              <span>AFFINITY + BUNDLE NETWORK</span>
+              <h2>Select a source–candidate beam</h2>
+            </header>
+            <div id="network"></div>
+          </section>
+          <section class="variants">
+            <header>
+              <span>VARIANT COMPARISON</span>
+              <h2>Experiment outcomes</h2>
+            </header>
+            <div id="variantCards"></div>
+          </section>
+        </section>
+        <aside id="dossier" tabindex="-1">
+          <span>PINNED REASON + STOCK DOSSIER</span>
+          <h2>Select a recommendation pair</h2>
+        </aside>
+      </div>
+      <nav
+        class="faces"
+        role="tablist"
+        aria-label="Merchandising representations"
+      >
+        <button role="tab" data-face="visual" aria-selected="true">
+          Visual</button
+        ><button role="tab" data-face="narrative">Narrative</button
+        ><button role="tab" data-face="table">Table</button
+        ><button role="tab" data-face="json">JSON</button
+        ><button role="tab" data-face="explain">Explain</button>
+      </nav>
+      <section id="twin"></section>
+    </main>
+    <dialog id="stateDialog">
+      <h2>Operational states</h2>
+      <ul>
+        <li>Loading preserves placement and network topology.</li>
+        <li>Empty distinguishes no events from no eligible recommendations.</li>
+        <li>
+          Partial names missing reasons, eligibility, stock, or experiment
+          evidence.
+        </li>
+        <li>Stale retains event and stock observation times.</li>
+        <li>Offline uses labeled local last-known-good.</li>
+        <li>Error preserves selected pair and unaffected scorecards.</li>
+        <li>Mixed truth remains explicit per placement and pair.</li>
+        <li>
+          Privacy suppresses protected values before every representation.
+        </li>
+      </ul>
+      <button id="closeStates">Close</button>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/web/merchandising-flight-deck.js"></script>
+  </body>
+</html>

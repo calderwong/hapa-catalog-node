@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demand Command Center · .hapaCatalog</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302060d'/%3E%3Cpath d='M3 22l7-8 6 4 7-11 6 4' fill='none' stroke='%2300f3ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/web/demand-command-center.css">
+</head>
+<body>
+<a href="#horizon" class="skip">Skip to uncertainty horizon</a>
+<header>
+<div>
+<span>PLANNING ANALYTICS · OBSERVED ACTUALS</span>
+<h1>Demand Command Center</h1>
+<p>Uncertainty, accuracy, drivers, supply, overrides, and exact SKU-to-portfolio reconciliation.</p>
+</div>
+<aside>
+<b id="truthBoundary">Actual truth is loading</b>
+<small>Fixture demonstrations never become observations.</small>
+<button id="states">States</button>
+</aside>
+</header>
+<main>
+<section class="context">
+<label>Grain<select id="grain">
+<option value="portfolio">Portfolio</option>
+<option value="sku">SKU</option>
+</select>
+</label>
+<label>SKU<select id="sku">
+<option value="">All SKUs</option>
+</select>
+</label>
+<label>Version<select id="version">
+<option value="latest">Latest model version</option>
+</select>
+</label>
+<div>
+<button data-toggle="drivers" aria-pressed="true">Drivers</button>
+<button data-toggle="supply" aria-pressed="true">Supply</button>
+<button data-toggle="overrides" aria-pressed="true">Overrides</button>
+<button id="zoom">Brush / zoom</button>
+</div>
+</section>
+<section id="metrics" class="metrics" aria-label="Forecast quality metrics">
+</section>
+<div class="workspace">
+<div>
+<section class="horizon" id="horizon">
+<header>
+<div>
+<span>P10 / P50 / P90 AURORA</span>
+<h2>Observed actuals meet the forecast boundary</h2>
+</div>
+<b id="scope">
+</b>
+</header>
+<svg id="chart" viewBox="0 0 1000 390" role="img" aria-labelledby="chartTitle chartDesc">
+<title id="chartTitle">Actual and forecast uncertainty horizon</title>
+<desc id="chartDesc">Keyboard-selectable periods with actuals, forecast intervals, and supply overlay.</desc>
+</svg>
+<div id="legend">
+</div>
+</section>
+<section class="lower">
+<article id="drivers">
+<span>DRIVERS</span>
+<h2>Model explanation</h2>
+<div>
+</div>
+</article>
+<article id="overrides">
+<span>OVERRIDES</span>
+<h2>Governed markers</h2>
+<div>
+</div>
+</article>
+<article id="supply">
+<span>SUPPLY OVERLAY</span>
+<h2>Observed inventory</h2>
+<div>
+</div>
+</article>
+</section>
+<section class="reconcile">
+<strong id="reconcile">
+</strong>
+<p>Portfolio P50 is recomputed from exact SKU cells; no hidden allocation remainder.</p>
+</section>
+</div>
+<aside id="dossier" tabindex="-1">
+<span>RESIDENT PERIOD DOSSIER</span>
+<h2>Select a forecast cell</h2>
+</aside>
+</div>
+<nav class="faces" role="tablist" aria-label="Demand representations">
+<button role="tab" data-face="visual" aria-selected="true">Visual</button>
+<button role="tab" data-face="narrative">Narrative</button>
+<button role="tab" data-face="table">Table</button>
+<button role="tab" data-face="json">JSON</button>
+<button role="tab" data-face="explain">Explain</button>
+</nav>
+<section id="twin" class="twin">
+</section>
+</main>
+<dialog id="stateDialog">
+<h2>Operational states</h2>
+<ul>
+<li>Loading preserves the boundary and final chart topology.</li>
+<li>Empty distinguishes no forecast from no actual observations.</li>
+<li>Partial names missing periods or hierarchy members.</li>
+<li>Stale retains source observation time.</li>
+<li>Offline uses labeled local last-known-good.</li>
+<li>Error preserves selected cell and unaffected periods.</li>
+<li>Mixed truth never merges observed and fixture actuals.</li>
+<li>Privacy excludes protected planning sources.</li>
+</ul>
+<button id="closeStates">Close</button>
+</dialog>
+<div id="toast" role="status" aria-live="polite">
+</div>
+<script type="module" src="/web/demand-command-center.js">
+</script>
+<script src="/web/demand-command-center-selection.js">
+</script>
+</body>
+</html>

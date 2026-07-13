@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "contract_id": "hapa.analytics.release-evidence-manifest.v1",
+  "task_id": "HCAT-671",
+  "verified_at": "2026-07-12T08:00:00Z",
+  "artifacts": [
+    {
+      "path": "docs/ANALYTICS_API.md",
+      "bytes": 1079,
+      "sha256": "cd1bdfeb644729b02f8d07ae01e28d883d26deb03f3a582faf23d176263ffacc"
+    },
+    {
+      "path": "docs/HAPA_ANALYTICS_CLI_AGENT_PARITY.md",
+      "bytes": 582,
+      "sha256": "138e9d80b2713595bdf3de3c0f42cca3edf4cf6c98540aa859c8c84dc13c4d0e"
+    },
+    {
+      "path": "docs/OPERATOR_GUIDE.md",
+      "bytes": 3469,
+      "sha256": "c86f6427ccdaf9cdd7bb887a4d683ba8d7b5ad8a7656d8cea8b65acf03474817"
+    },
+    {
+      "path": "docs/ANALYTICS_METRIC_GUIDE.md",
+      "bytes": 574,
+      "sha256": "885087b3acd4cb99d53a56081c2d18b3bb33b825444de6840c3e43a6ce4f9e12"
+    },
+    {
+      "path": "docs/SEMANTIC_QUERY_PLANNER.md",
+      "bytes": 1110,
+      "sha256": "da2e3505eb8e520cdff844c7d42f9c1e93ec15684ae01cad0d5221b726fa4436"
+    },
+    {
+      "path": "docs/ANALYTICS_DASHBOARD_GUIDE.md",
+      "bytes": 553,
+      "sha256": "db026e3917bfd7d2215db9c3dc383c2bef60cd5bf9869080bec1182adc059524"
+    },
+    {
+      "path": "docs/ANALYTICS_PRIVACY_GUIDE.md",
+      "bytes": 860,
+      "sha256": "90f3b4a604f868405fec89df3222dc3071788b0b8dd60f0dba37036355f36fbc"
+    },
+    {
+      "path": "docs/ANALYTICS_RECOVERY_GUIDE.md",
+      "bytes": 864,
+      "sha256": "38a2875c1393acb93afa88de1482a995c7a1fdc381863900dbbcf1a8044918d0"
+    },
+    {
+      "path": "docs/release-evidence-constellation.html",
+      "bytes": 4024,
+      "sha256": "ca3b99907f3926d2b2da38190c1bc4e1d6567c49a4da496db851301971e8d5f5"
+    },
+    {
+      "path": "docs/audits/2026-07-12-analytics-role-suite-acceptance.json",
+      "bytes": 12444,
+      "sha256": "5307b52677807b7e9f5f6b066d85667288e465b39e8ae091dc6c76efc7a6bed7"
+    },
+    {
+      "path": "docs/audits/2026-07-12-business-role-golden-journeys.json",
+      "bytes": 10440,
+      "sha256": "07eff279d984ec9f4d976f787e06bbca1914a3b51e3d4a73582c85e8c4d38b17"
+    },
+    {
+      "path": "docs/audits/2026-07-12-analytics-cross-cutting-gates.json",
+      "bytes": 5111,
+      "sha256": "fac098371a8747caf6d3aa46138a6f01432d80410c68fe3ec8a8ac8a686f0280"
+    },
+    {
+      "path": "docs/audits/2026-07-12-card-multiverse-final-review.json",
+      "bytes": 5128,
+      "sha256": "298962346105693ce5c5cb62a6e079caa4cce6e2b5a48dcc407bb53e00fd8bb0"
+    }
+  ],
+  "board": {
+    "event_count": 2544,
+    "event_log_sha256": "e40e76ebf7ac4412e850621fc4324f35355dd73d3b412950b3820f9d2c3d92e3",
+    "project_id": "hapa-app-hapa-catalog-node",
+    "direct_review_url": "http://127.0.0.1:5181/?project=hapa-app-hapa-catalog-node"
+  },
+  "blockers": 0,
+  "guide_families": 8,
+  "static_parity": true,
+  "neonblade_score": "10/10 A",
+  "effects": {
+    "source_mutation": false,
+    "external_writes": 0
+  },
+  "manifest_sha256": "8bcbe3d6f81a2a577a8497b3ab136144a664022092c420d4c21a6b7d15f90a31"
+}

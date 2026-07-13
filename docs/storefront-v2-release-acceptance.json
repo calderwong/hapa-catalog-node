@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "release": "hapa-storefront-v2",
+  "board_range": "HCAT-496..HCAT-560",
+  "tasks_audited": 65,
+  "blockers": 0,
+  "grade": "A",
+  "score": 10,
+  "runtime": {
+    "products": 2021,
+    "offers": 4042,
+    "registered_media": 7915,
+    "accessible_media": 7915,
+    "unresolved_media": 0,
+    "projection_ms": 186.29,
+    "full_catalog_offset_verified": 500,
+    "holds_verified": true,
+    "atomic_order_verified": true,
+    "complete_manifest_items": 846,
+    "external_writes": 0
+  },
+  "screenshots": [
+    {
+      "name": "storefront-home-desktop.png",
+      "exists": true,
+      "bytes": 3741877
+    },
+    {
+      "name": "storefront-motion-wall-desktop.png",
+      "exists": true,
+      "bytes": 4774836
+    },
+    {
+      "name": "storefront-product-detail-desktop.png",
+      "exists": true,
+      "bytes": 1300844
+    },
+    {
+      "name": "storefront-card-theater-desktop.png",
+      "exists": true,
+      "bytes": 983599
+    },
+    {
+      "name": "storefront-stock-lens-desktop.png",
+      "exists": true,
+      "bytes": 1308694
+    },
+    {
+      "name": "storefront-deck-builder-desktop.png",
+      "exists": true,
+      "bytes": 345456
+    },
+    {
+      "name": "storefront-constellation-atlas-desktop.png",
+      "exists": true,
+      "bytes": 382745
+    },
+    {
+      "name": "storefront-cart-desktop.png",
+      "exists": true,
+      "bytes": 233037
+    },
+    {
+      "name": "storefront-checkout-desktop.png",
+      "exists": true,
+      "bytes": 253066
+    },
+    {
+      "name": "storefront-home-mobile.png",
+      "exists": true,
+      "bytes": 1303301
+    }
+  ],
+  "verification": [
+    "media-readiness",
+    "api",
+    "cli",
+    "browser",
+    "electron",
+    "accessibility",
+    "responsive",
+    "performance",
+    "entitlement",
+    "atomic-checkout",
+    "visual-evidence"
+  ],
+  "truth_boundary": "Qualified accessible local media; fixture-reference price/tax; entitlement-gated originals; deterministic test payment; zero external writes."
+}

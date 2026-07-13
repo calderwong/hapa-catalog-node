@@ -1,0 +1,36 @@
+const models=[
+ {id:'browse',label:'Browse',count:176,domains:['source','identity','eligibility'],version:'idx 3'},
+ {id:'dossier',label:'Dossier',count:211,domains:['all Card domains'],version:'idx 3'},
+ {id:'lineage',label:'Typed lineage',count:138,domains:['identity','relationship'],version:'graph 4'},
+ {id:'similarity',label:'Similarity',count:34,domains:['relationship','experience'],version:'strategy 2'},
+ {id:'compatibility',label:'Compatibility',count:91,domains:['eligibility','composition'],version:'rules 5'},
+ {id:'composition',label:'Composition',count:26,domains:['composition'],version:'deck 2'},
+ {id:'merchandising',label:'Merchandising',count:64,domains:['eligibility','merchandising'],version:'merch 3'},
+ {id:'owned',label:'Owned',count:18,domains:['ownership'],version:'ledger 1'}
+];
+const views=['Visual','Narrative','Table','JSON','Explain'];
+const stateMessages={ready:'Ready · watermark matches event head and every expected ID reconciles.',loading:'Loading · resident model stays visible while the next checkpoint streams.',empty:'Empty · this projection has zero eligible IDs; the checkpoint and reason remain visible.',partial:'Partial · one provider partition is unavailable; known IDs and missing scope are explicit.',stale:'Stale · event head advanced beyond this watermark; last-known-good remains readable.',offline:'Offline · serving the verified last-known-good checkpoint with rebuild disabled.',error:'Error · rebuild stopped safely and did not replace the last-known-good model.',mixed_truth:'Mixed truth · source-backed records and derived recommendations remain labeled and separate.',privacy_suppressed:'Privacy suppressed · unauthorized values are absent from the visual and accessibility trees.'};
+const state={model:'browse',view:'Visual',lane:'lineage',operational:'ready',rebuilding:false,trace:false,degraded:false};
+const $=selector=>document.querySelector(selector);
+const active=()=>models.find(model=>model.id===state.model);
+function renderModels(){
+ $('#modelGrid').innerHTML=models.map(model=>`<button class="model-card" role="listitem" data-model="${model.id}" aria-current="${model.id===state.model}"><small>${model.version} · watermark 2,431</small><b>${model.label}</b><strong>${model.count}</strong><small class="fresh">Fresh · lag 0</small></button>`).join('');
+ document.querySelectorAll('.model-card').forEach(button=>button.onclick=()=>{state.model=button.dataset.model;render()});
+}
+function renderReconciliation(){
+ $('#reconcileRows').innerHTML=models.map(model=>`<tr data-row="${model.id}"><td>${model.label}</td><td>${model.count}</td><td>${model.count}</td><td class="zero">0</td></tr>`).join('');
+}
+function renderGraph(){
+ const model=models.find(item=>item.id===state.lane);$('#dependencyGraph').innerHTML=model.domains.map(domain=>`<div class="dependency"><b>${domain}</b><span>→ ${model.label} cache</span></div>`).join('')+`<div class="dependency"><b>Lane contract</b><span>${state.lane==='lineage'?'source-backed typed edges only':'recommendation_only · never ancestry'}</span></div>`;
+ document.querySelectorAll('[data-lane]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.lane===state.lane));button.onclick=()=>{state.lane=button.dataset.lane;renderGraph()}});
+}
+function renderReplayPath(){ $('#replayPath').innerHTML=models.map(model=>`<span class="replay-step ${model.id}" title="${model.label}"></span>`).join('') }
+function renderViews(){
+ const model=active();$('.view-tabs').innerHTML=views.map(view=>`<button role="tab" data-view="${view}" aria-selected="${view===state.view}">${view}</button>`).join('');document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{state.view=button.dataset.view;renderViews()});
+ const payload={projection:model.id,record_count:model.count,watermark:2431,lag_events:0,provider_version:'providers:7',index_version:model.version,strategy_version:'strategy:2',freshness_state:state.degraded?'degraded':'fresh',last_known_good:true,variance:0,external_writes:0};
+ const content={Visual:`EVENT 2,431  ━━━  ${model.label.toUpperCase()}  ━━━  ${model.count} IDs  ━━━  VARIANCE 0\n${model.domains.join(' + ')} → cache:${model.id}:card:red`,Narrative:`${model.label} is resident at watermark 2,431 with ${model.count} records. It depends on ${model.domains.join(', ')}. A failed rebuild serves the same last-known-good records and exposes degradation.`,Table:`field                 value\nprojection            ${model.id}\nrecord count          ${model.count}\nwatermark             2,431\nevent lag             0\nvariance              0\nfreshness             ${state.degraded?'degraded':'fresh'}`,JSON:JSON.stringify(payload,null,2),Explain:`This model is rebuilt from the append-only Card event stream. IDs are compared with source-implied eligibility before the checkpoint seals. Provider, index, and strategy versions make cache meaning explicit. Similarity is recommendation-only and cannot become typed lineage.`};$('#viewPanel').textContent=content[state.view];
+}
+function render(){renderModels();renderReconciliation();renderGraph();renderReplayPath();renderViews();$('#inspectorTitle').textContent=`${active().label} · selected resident model`;$('#stateLab').value=state.operational;$('#stateMessage').textContent=stateMessages[state.operational]}
+async function animate(kind){if(state.rebuilding)return;state.rebuilding=true;const steps=[...document.querySelectorAll('.replay-step')];$('#replayStatus').textContent=kind==='degraded'?'Rebuild failed at index boundary. Holding last-known-good…':'Replaying events from checkpoint…';for(const [index,step] of steps.entries()){step.classList.add('active');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,70));$('#eventLag').textContent=String(Math.max(0,31-Math.round((index+1)*31/steps.length)))}if(kind==='degraded'){state.degraded=true;$('#freshness').textContent='Degraded';$('#replayStatus').textContent='Degraded · index_unavailable · last-known-good remains resident; 0 records replaced.';$('#stateLab').value='error';state.operational='error'}else{state.degraded=false;$('#freshness').textContent='Fresh';$('#variance').textContent='0';$('#eventLag').textContent='0';$('#replayStatus').textContent='Reconciled · 31 events applied · 8 projections sealed · variance 0.';$('#reconcileSeal').textContent='Rebuild sealed · all expected IDs present · zero unexpected IDs'}steps.forEach(step=>step.classList.remove('active'));state.rebuilding=false;renderViews();$('#stateMessage').textContent=stateMessages[state.operational]}
+$('#traceEvent').onclick=()=>{document.querySelectorAll('.model-card').forEach((card,index)=>{if(['browse','dossier','lineage','similarity'].includes(card.dataset.model))setTimeout(()=>card.classList.add('pulse'),index*70);setTimeout(()=>card.classList.remove('pulse'),850)});$('#replayStatus').textContent='Event 2,431 invalidates browse, dossier, typed lineage, and similarity cache keys on their own lanes.'};
+$('#rebuild').onclick=()=>animate('success');$('#degrade').onclick=()=>animate('degraded');$('#stateLab').onchange=event=>{state.operational=event.target.value;$('#stateMessage').textContent=stateMessages[state.operational]};render();

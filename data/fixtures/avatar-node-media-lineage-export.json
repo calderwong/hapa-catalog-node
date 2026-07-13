@@ -1,0 +1,63 @@
+{
+  "provider_id": "provider:hapa-avatar-node-media",
+  "export_id": "avatar-node-export:2026-07-10:44",
+  "export_version": "4.2.0",
+  "exported_at": "2026-07-10T20:00:00.000Z",
+  "evidence": [{ "ref": "avatar-node:export-manifest:44", "truth_status": "source_backed", "observed_at": "2026-07-10T20:00:00.000Z" }],
+  "credentials": { "api_key": "sk-private-credential-never-project" },
+  "generation_controls": { "sampler": "private-sampler", "steps": 44 },
+  "known_card_refs": [
+    { "provider_id": "hapa.avatar-builder.v1", "source_id": "avatar-red-reaper" },
+    { "provider_id": "hapa.item-manager.v1", "source_id": "signal-lantern" }
+  ],
+  "records": [
+    {
+      "provider_id": "provider:hapa-avatar-node-media",
+      "media_id": "media:red-reaper:portrait",
+      "card_ref": { "provider_id": "hapa.avatar-builder.v1", "source_id": "avatar-red-reaper" },
+      "public_media": { "media_type": "image", "mime_type": "image/webp", "public_url": "/media/red-reaper/portrait.webp", "alt": "Red Reaper portrait", "width": 1024, "height": 1024, "source_path": "/Users/private/avatar-node/red-reaper.png" },
+      "lineage": { "variant": "portrait-master", "parent_media_id": null, "variant_of_media_id": null, "depth": 0, "evidence": [{ "ref": "lineage:red-reaper:portrait", "truth_status": "source_backed", "observed_at": "2026-07-10T19:50:00.000Z" }] },
+      "export_provenance": { "artifact_checksum": "sha256:red-reaper-portrait", "local_path": "/Users/private/exports/red-reaper.webp" },
+      "evidence": [{ "ref": "media-record:red-reaper:portrait", "truth_status": "source_backed", "observed_at": "2026-07-10T19:50:00.000Z" }],
+      "analytics": { "media_role": "portrait", "variant_rank": 1, "generation_prompt": "private prompt", "private_seed": 987654 }
+    },
+    {
+      "provider_id": "provider:hapa-avatar-node-media",
+      "media_id": "media:red-reaper:loop",
+      "card_ref": { "provider_id": "hapa.avatar-builder.v1", "source_id": "avatar-red-reaper" },
+      "public_media": { "media_type": "video", "mime_type": "video/mp4", "public_url": "/media/red-reaper/loop.mp4", "alt": "Red Reaper animated loop", "width": 1080, "height": 1080, "duration_seconds": 6 },
+      "lineage": { "variant": "animated-loop", "parent_media_id": "media:red-reaper:portrait", "variant_of_media_id": "media:red-reaper:portrait", "depth": 1, "evidence": [{ "ref": "lineage:red-reaper:loop", "truth_status": "source_backed", "observed_at": "2026-07-10T19:51:00.000Z" }] },
+      "export_provenance": { "artifact_checksum": "sha256:red-reaper-loop" },
+      "evidence": [{ "ref": "media-record:red-reaper:loop", "truth_status": "source_backed", "observed_at": "2026-07-10T19:51:00.000Z" }],
+      "analytics": { "media_role": "hero_loop", "variant_rank": 2, "workflow": { "command": "private generation command", "token": "secret-token" } }
+    },
+    {
+      "provider_id": "provider:hapa-avatar-node-media",
+      "media_id": "media:signal-lantern:orphan-preview",
+      "card_ref": { "provider_id": "hapa.item-manager.v1", "source_id": "signal-lantern" },
+      "public_media": { "media_type": "image", "mime_type": "image/webp", "public_url": "/media/signal-lantern/orphan.webp", "alt": "Signal Lantern preview", "width": 640, "height": 640 },
+      "lineage": { "variant": "preview", "parent_media_id": "media:missing:parent", "variant_of_media_id": "media:missing:master", "depth": 2, "evidence": [{ "ref": "lineage:signal-lantern:orphan", "truth_status": "source_backed", "observed_at": "2026-07-10T19:52:00.000Z" }] },
+      "export_provenance": { "artifact_checksum": "sha256:signal-lantern-orphan" },
+      "evidence": [{ "ref": "media-record:signal-lantern:orphan", "truth_status": "source_backed", "observed_at": "2026-07-10T19:52:00.000Z" }],
+      "analytics": { "media_role": "preview", "variant_rank": 3 }
+    },
+    {
+      "provider_id": "provider:hapa-avatar-node-media",
+      "media_id": "media:unknown-card",
+      "card_ref": { "provider_id": "hapa.avatar-builder.v1", "source_id": "avatar-does-not-exist" },
+      "public_media": { "media_type": "image", "public_url": "/media/unknown.webp" },
+      "lineage": { "variant": "unknown", "evidence": [{ "ref": "lineage:unknown", "truth_status": "source_backed", "observed_at": "2026-07-10T19:53:00.000Z" }] },
+      "export_provenance": { "artifact_checksum": "sha256:unknown-card" },
+      "evidence": [{ "ref": "media-record:unknown", "truth_status": "source_backed", "observed_at": "2026-07-10T19:53:00.000Z" }]
+    },
+    {
+      "provider_id": "provider:impersonating-avatar-node",
+      "media_id": "media:mismatched-provider",
+      "card_ref": { "provider_id": "hapa.avatar-builder.v1", "source_id": "avatar-red-reaper" },
+      "public_media": { "media_type": "image", "public_url": "/media/mismatch.webp" },
+      "lineage": { "variant": "unknown", "evidence": [{ "ref": "lineage:mismatch", "truth_status": "unverified", "observed_at": "2026-07-10T19:54:00.000Z" }] },
+      "export_provenance": { "artifact_checksum": "sha256:mismatch" },
+      "evidence": [{ "ref": "media-record:mismatch", "truth_status": "unverified", "observed_at": "2026-07-10T19:54:00.000Z" }]
+    }
+  ]
+}

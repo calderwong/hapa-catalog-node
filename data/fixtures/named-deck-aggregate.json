@@ -1,0 +1,53 @@
+{
+  "create_command": {
+    "type": "create",
+    "idempotency_key": "deck:create:signal-expedition:v1",
+    "deck_id": "buyer-deck:signal-expedition",
+    "name": "Signal Expedition",
+    "zones": {
+      "library": [
+        { "card_identity_id": "card:library-compass", "role": "candidate" },
+        { "card_identity_id": "card:library-map", "role": "candidate" }
+      ],
+      "active": [
+        { "card_identity_id": "card:active-navigator", "role": "leader" },
+        { "card_identity_id": "card:active-lantern", "role": "utility" }
+      ],
+      "sideboard": [
+        { "card_identity_id": "card:sideboard-ward", "role": "substitute" }
+      ]
+    },
+    "relations": [
+      { "relation_type": "seeded_from_source_forged_set", "target_record_kind": "source_forged_set", "target_id": "source-set:expedition-alpha", "evidence": [{ "ref": "set-manifest:expedition-alpha", "truth_status": "source_backed", "observed_at": "2026-07-10T18:00:00.000Z" }] },
+      { "relation_type": "references_tarot_deck", "target_record_kind": "tarot_source_deck", "target_id": "tarot-deck:orientation", "evidence": [{ "ref": "tarot-link:orientation", "truth_status": "curator_asserted", "observed_at": "2026-07-10T18:01:00.000Z" }] },
+      { "relation_type": "references_avatar_inventory", "target_record_kind": "avatar_inventory", "target_id": "avatar-inventory:buyer-7", "evidence": [{ "ref": "inventory-reference:buyer-7", "truth_status": "buyer_local", "observed_at": "2026-07-10T18:02:00.000Z" }] },
+      { "relation_type": "references_equipped_loadout", "target_record_kind": "equipped_loadout", "target_id": "loadout:buyer-7:field", "evidence": [{ "ref": "loadout-reference:field", "truth_status": "buyer_local", "observed_at": "2026-07-10T18:03:00.000Z" }] },
+      { "relation_type": "references_cart", "target_record_kind": "cart", "target_id": "cart:buyer-7", "evidence": [{ "ref": "cart-reference:buyer-7", "truth_status": "buyer_local", "observed_at": "2026-07-10T18:04:00.000Z" }] }
+    ],
+    "provenance": {
+      "truth_class": "buyer_authored_composition",
+      "evidence": [{ "ref": "deck-authoring-session:44", "truth_status": "buyer_local", "observed_at": "2026-07-10T18:05:00.000Z" }]
+    },
+    "actor": { "actor_id": "buyer:7", "actor_type": "human" },
+    "reason": "Create an expedition capability composition.",
+    "occurred_at": "2026-07-10T18:05:00.000Z"
+  },
+  "source_run_seed_command": {
+    "type": "import_seed",
+    "idempotency_key": "deck:seed:run-44:v1",
+    "deck_id": "buyer-deck:run-44-study",
+    "name": "Run 44 Study",
+    "seed": {
+      "record_kind": "source_run",
+      "source_id": "source-run:44",
+      "cards": [
+        { "card_identity_id": "card:run-44-a", "role": "seed_member" },
+        { "card_identity_id": "card:run-44-b", "role": "seed_member" }
+      ],
+      "evidence": [{ "ref": "run-manifest:44", "truth_status": "source_backed", "observed_at": "2026-07-10T18:10:00.000Z" }]
+    },
+    "actor": { "actor_id": "agent:deck-curator", "actor_type": "agent" },
+    "reason": "Seed a buyer-local study Deck from an immutable source run.",
+    "occurred_at": "2026-07-10T18:11:00.000Z"
+  }
+}

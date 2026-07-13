@@ -1,0 +1,21 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://cscs.io/contracts/hapa.analytics-api.v1.schema.json",
+  "title":"Hapa Analytics API v1",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract_id","version","routes","schemas","pagination","authorization","cancellation","read_effects","save_effects"],
+  "properties":{
+    "contract_id":{"const":"hapa.analytics-api.v1"},
+    "version":{"type":"string"},
+    "routes":{"type":"object","additionalProperties":{"type":"string"}},
+    "schemas":{"type":"object","required":["saved_query","dashboard","watch","query","explain","cancellation"],"additionalProperties":{"type":"object"}},
+    "pagination":{"type":"object","required":["cursor","default_limit","max_limit"]},
+    "authorization":{"type":"object","required":["read","configure","tenant_isolation"]},
+    "cancellation":{"type":"object","required":["cooperative","receipt","persistent_write"]},
+    "truth":{"type":"string"},
+    "read_effects":{"$ref":"#/$defs/effects"},
+    "save_effects":{"$ref":"#/$defs/effects"}
+  },
+  "$defs":{"effects":{"type":"object","additionalProperties":false,"required":["operational_writes","configuration_writes","external_writes"],"properties":{"operational_writes":{"type":"integer","minimum":0},"configuration_writes":{"type":"integer","minimum":0},"external_writes":{"const":0}}}}
+}

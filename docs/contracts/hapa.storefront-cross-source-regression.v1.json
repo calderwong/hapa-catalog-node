@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.storefront-cross-source-regression.v1",
+  "contract_id": "hapa.storefront-cross-source-regression.v1",
+  "truth_class": "verified_read_only_source_projection_plus_local_test_commerce",
+  "source_mutation": false,
+  "external_writes": 0,
+  "required_forms": [
+    "avatar", "item", "scene", "place", "episode", "volume", "tarot_card", "song",
+    "hell_week_rule", "hell_week_concept", "hell_week_entity", "hell_week_quest",
+    "set", "media_derivative", "pointer", "unknown"
+  ],
+  "required_identity_cases": [
+    "exact_item_tarot_projection", "duplicate_place_claim", "distinct_hell_week_edition",
+    "orphan_media", "unresolved_parent", "unknown_form"
+  ],
+  "journeys": [
+    {"id":"browse","evidence":"scripts/storefront-multiverse-web-smoke.mjs","visual":"docs/audits/assets/2026-07-10/storefront-multiverse/storefront-multiverse-desktop.png"},
+    {"id":"search","evidence":"scripts/storefront-multiverse-web-smoke.mjs","visual":"docs/audits/assets/2026-07-10/storefront-multiverse/relationship-discovery-radar.png"},
+    {"id":"dossier","evidence":"scripts/living-card-dossier-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/living-card-dossier/living-card-dossier-desktop.png"},
+    {"id":"full_media","evidence":"scripts/asset-family-theater-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/asset-family-theater/asset-family-desktop.png"},
+    {"id":"lineage","evidence":"scripts/true-lineage-atlas-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/true-lineage-atlas/lineage-atlas-desktop.png"},
+    {"id":"mixed_compare","evidence":"scripts/schema-aware-compare-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/schema-aware-compare/compare-desktop.png"},
+    {"id":"deck","evidence":"scripts/capability-deck-v3-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/capability-deck-v3/capability-deck-desktop.png"},
+    {"id":"recipe","evidence":"scripts/guided-starter-recipes-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/guided-starter-recipes/recipes-desktop.png"},
+    {"id":"equip","evidence":"scripts/avatar-equip-chamber-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/avatar-equip-chamber/avatar-equip-desktop.png"},
+    {"id":"cart_diff","evidence":"scripts/build-comparator-cart-diff-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/build-comparator-cart-diff/exact-cart-diff-desktop.png"},
+    {"id":"checkout","evidence":"scripts/storefront-interaction-truth-smoke.mjs","visual":"docs/audits/assets/2026-07-10/storefront-checkout-desktop.png"},
+    {"id":"owned_equip","evidence":"scripts/owned-capability-vault-web-smoke.mjs","visual":"docs/audits/assets/2026-07-11/owned-capability-vault/owned-vault-desktop.png"},
+    {"id":"mobile","evidence":"scripts/mobile-buyer-builder-utility-web-smoke.mjs","visual":"docs/audits/assets/2026-07-10/storefront-multiverse/storefront-multiverse-mobile.png"},
+    {"id":"reduced_motion_data","evidence":"scripts/storefront-equivalent-operation-accessibility-smoke.mjs","visual":"docs/audits/assets/2026-07-12/equivalent-operation-layer/compare-high-contrast-reduced-motion.png"},
+    {"id":"static_boundary","evidence":"scripts/storefront-multiverse-web-smoke.mjs","visual":"docs/storefront.html"},
+    {"id":"electron","evidence":"scripts/desktop-smoke.mjs","visual":"electron/main.cjs"}
+  ],
+  "safety_evidence": [
+    "test/buyer-projection-safety.test.mjs",
+    "test/hapa-card-identity-resolution.test.mjs",
+    "test/hapa-card-relationship-graph.test.mjs",
+    "test/hapa-card-v2-persistence.test.mjs",
+    "test/hapa-hell-week-v2-adapter.test.mjs",
+    "test/hapa-scene-world-graph-adapter.test.mjs",
+    "test/hapa-avatar-node-media-lineage.test.mjs",
+    "test/card-commerce-boundary.test.mjs"
+  ],
+  "authority": {
+    "provider_sources": "read_only",
+    "catalog_projection": "local_append_only",
+    "buyer_composition": "local_proposal_only",
+    "test_checkout": "deterministic_local_test",
+    "external_network": "forbidden"
+  }
+}

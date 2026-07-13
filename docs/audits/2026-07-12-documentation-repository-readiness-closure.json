@@ -1,0 +1,202 @@
+{
+  "ok": true,
+  "status": "closed",
+  "contract_id": "hapa.catalog.documentation-repository-readiness-closure.v1",
+  "receipt_id": "hcat_docs_repo_readiness_closure_20260712",
+  "release_candidate": "internal-pilot-2026-07-12-docs-repo-ready",
+  "project_id": "hapa-app-hapa-catalog-node",
+  "tranche": {
+    "task_ids": [
+      "HCAT-698",
+      "HCAT-699",
+      "HCAT-700",
+      "HCAT-701",
+      "HCAT-702",
+      "HCAT-703",
+      "HCAT-704",
+      "HCAT-705",
+      "HCAT-706",
+      "HCAT-707"
+    ],
+    "all_done": true,
+    "future_cards_excluded": true,
+    "future_card_rule": "Cards appended after the closure checkpoint sequence are outside this documentation and repository-readiness tranche and do not retroactively change this receipt."
+  },
+  "preclosure": {
+    "recorded_at": "2026-07-12T18:09:47Z",
+    "board_sequence": 2615,
+    "board_event_log_sha256": "ca01008c7acfcb5631971c2365ff4a797f92acba1e0ad9a7a8e8236f6b530a30",
+    "board_counts": {
+      "backlog": 0,
+      "ready": 0,
+      "in_progress": 1,
+      "blocked": 0,
+      "review": 0,
+      "done": 711
+    }
+  },
+  "closure": {
+    "closed_at": "2026-07-12T18:12:48Z",
+    "task_done_sequence": 2616,
+    "checkpoint_sequence": 2617,
+    "board_event_log_before_checkpoint_sha256": "207df456424340927b3e5f59339b1fb9c201d224f4197c92eac55f7a1d427dde",
+    "board_counts": {
+      "backlog": 0,
+      "ready": 0,
+      "in_progress": 0,
+      "blocked": 0,
+      "review": 0,
+      "done": 712
+    },
+    "dependency_issues": {
+      "unknown": 0,
+      "cycles": 0,
+      "ready_violations": 0,
+      "milestone_inversions": 0,
+      "prose_dependency_gaps": 0,
+      "unrooted_gates": 0,
+      "critical_path_inversions": 0
+    }
+  },
+  "surface_census": {
+    "http_method_route_declarations": 487,
+    "api_families": 127,
+    "cli_command_signatures": 283,
+    "cli_families": 85,
+    "ui_views": 21,
+    "storefront_universes": 11,
+    "manifest_contracts": 24,
+    "contract_artifacts": 86,
+    "markdown_documents": 231,
+    "npm_scripts": 123,
+    "generated_by": "scripts/generate-documentation-surfaces.mjs"
+  },
+  "documentation": {
+    "repository_front_door": [
+      "README.md",
+      "AGENTS.md",
+      "docs/INDEX.md",
+      "docs/DOCUMENT_CATALOG.md",
+      "docs/CONTRACT_INDEX.md",
+      "docs/API_REFERENCE.md",
+      "docs/CLI.md",
+      "docs/HAPA_CATALOG_FEATURE_GUIDE.md",
+      "docs/REPOSITORY_READINESS.md"
+    ],
+    "ecosystem_surfaces": [
+      "$HAPA_ROOT/docs/HAPA_CATALOG.md",
+      "$HAPA_WIKI_ROOT/Nodes/Existing/hapa-catalog-node.md",
+      "$HAPA_WIKI_ROOT/Operations/Hapa Catalog API CLI UI Protocol Surface Matrix.md",
+      "$HAPA_SECOND_BRAIN_ROOT/wiki_articles/hapa-catalog-agent-native-retail-operations.md",
+      "$HAPA_OVERWATCH_ROOT/CHECK_IN_2026-07-12_HAPA_CATALOG_DOCUMENTATION_GIT_READINESS.md",
+      "$HAPA_AGENT_SKILLS_ROOT/hapa-node-hapa-catalog-node/SKILL.md"
+    ],
+    "second_brain": {
+      "health": "healthy",
+      "canonical_hapa_nodes": 139,
+      "node_skills": 278,
+      "catalog_canonical_nodes": 1,
+      "catalog_using_skills": 1,
+      "catalog_enhancing_skills": 1,
+      "catalog_retrieval_probe": "Avatar Equip",
+      "catalog_retrieval_found": true,
+      "dry_run_smoke_steps": 8,
+      "installed_hapa_skill_manifest_count": 106
+    }
+  },
+  "repository": {
+    "is_git_repository": true,
+    "branch": "main",
+    "origin": "https://github.com/calderwong/hapa-catalog-node.git",
+    "base_head": "7850f7fc93d0f723a77a9d85850c2710166b0cc9",
+    "origin_main": "7850f7fc93d0f723a77a9d85850c2710166b0cc9",
+    "remote_head": "7850f7fc93d0f723a77a9d85850c2710166b0cc9",
+    "ahead": 0,
+    "behind": 0,
+    "remote_visibility": "public",
+    "branch_protection_observed": "unprotected",
+    "staged_files": 0,
+    "modified_files_after_receipt": 37,
+    "untracked_files_after_receipt": 813,
+    "candidate_files": 1222,
+    "candidate_size_mib": 26.33,
+    "largest_candidate": {
+      "path": "docs/demo-data.json",
+      "bytes": 13299956
+    },
+    "commit_created": false,
+    "push_performed": false,
+    "maintainer_review_stage_commit_required": true
+  },
+  "verification": {
+    "node_tests": {
+      "passed": 661,
+      "failed": 0
+    },
+    "documentation_generation_and_drift": "pass",
+    "documentation_links": "pass",
+    "repository_readiness": "pass",
+    "git_diff_check": "pass",
+    "dependency_security_audit": {
+      "status": "pass",
+      "vulnerabilities": 0
+    },
+    "self_test": "pass",
+    "browser_e2e": "pass",
+    "electron_desktop": "pass_isolated_user_data",
+    "pages_static_demo": "pass",
+    "guide_ui": "pass",
+    "workspace_independent_scroll": "pass_three_viewports",
+    "hapa_front_door": "pass",
+    "wiki_viewer": {
+      "passed": 18,
+      "failed": 0
+    },
+    "second_brain_health_and_retrieval": "pass",
+    "board_smoke": {
+      "status": "pass",
+      "run_id": "overwatch_smoke_1783879982281",
+      "events": 2616,
+      "tasks": 712,
+      "progress_percent": 100,
+      "blocked": 0
+    }
+  },
+  "fingerprints": {
+    "documentation_index_sha256": "68aa3c5f47cdc37748b15ead95b70638100f046c37c8a5815fe766ab855fc2ee",
+    "surface_census_sha256": "a12cab94f870273e7f280464deb0f1d3d4e657506c8dd5621135284b912183a0",
+    "api_reference_sha256": "8b48ed19dae0a3e17d67f5fb1c8e294062fe6432ec8fdaf791d46b0d2fd027e8",
+    "cli_reference_sha256": "8dfd1f1785d3cce600b15b7cee601aefdbc9a4fa02d97c5808f117aff0d350c9",
+    "feature_guide_sha256": "087136b87a7ce1116632b8ca56465691cd564fb82de67df0b427c292bc12ad02",
+    "repository_readiness_sha256": "8941f88dc11e8060555aa61abeb747d96ab6e18f43850988ec3b721abc314d7f",
+    "hapa_node_manifest_sha256": "c068a38c144982a73e53fd3b5c2419ce3d2a645f052c6a3bdeee7c230e953d24",
+    "app_manifest_sha256": "0f16fe04836bf520f2654a661ca14971e51e9fe2cd67b53215911556eeed9d9b",
+    "repository_check_sha256": "1625e5a6a7f19ef8a090447b08ce8b34060c8361bf0101557d9c0c1d26f5fe39",
+    "ci_workflow_sha256": "edda9de76d31df7a892df0d3acab6ac168e3c0709da7771d268998d2c86da986",
+    "package_lock_sha256": "1781217f2c3d222a263c40caf9ce399eacbbc2a2aecb24c9f63e41ba13ce533e",
+    "hapa_front_door_sha256": "b35f0904c63c95b2e8a129413d87977254588d54c61db63121b8489f34ee4381",
+    "wiki_surface_matrix_sha256": "7530fbcc9762fc6b459b1785199da300c7dd21100bc5a765051a30d0758f29f8",
+    "overwatch_checkin_sha256": "2938ddca20c682f84715da374f0dc1f1a6721a55fba276d3e1649b2bf64ef40a",
+    "second_brain_article_sha256": "fe35eed764ebdec1922b62e694ec0b25a9e9c39f9e4dce0ee9ea9efa8de930d1",
+    "installed_catalog_skill_sha256": "426bd5ec7c0cabf859a5f940c5629acb59428b18d5397adc2b19d7329813fff5",
+    "closure_narrative_sha256": "437b4cb98fecc2c141e0f99bf448d6a0a17e0b167a4d564e44293e688bfcdcc7",
+    "board_drained_pages_data_sha256": "5ea35c62b8c873c9579daa27315a32a70d5d6bae13881c4de0cafac7a5eabd71"
+  },
+  "known_limits": [
+    "The public main branch still represents the base commit; this working tree has not been staged, committed, or pushed.",
+    "The new CI workflow cannot execute on the remote until a maintainer reviews and commits the working tree.",
+    "The working tree intentionally contains a large prior implementation surface; readiness gates pass, but file-by-file staging review remains required.",
+    "Companion Hapa Wiki pages remain ignored in their local repository until the publication boundary is explicitly chosen; no force-add was performed.",
+    "Remote branch protection and repository policy settings remain remote-owner actions.",
+    "Large raw/generated audit evidence remains ignored and must use an approved artifact channel if publication is desired.",
+    "Future board cards appended after the closure checkpoint are outside this tranche."
+  ],
+  "effects": {
+    "unauthorized_external_writes": 0,
+    "source_mutation": false,
+    "git_stage_operations": 0,
+    "git_commits": 0,
+    "git_pushes": 0,
+    "force_adds": 0
+  }
+}

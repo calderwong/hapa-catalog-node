@@ -1,0 +1,186 @@
+{
+  "ok": true,
+  "contract_id": "hapa.analytics.cross-cutting-acceptance-gate.v1",
+  "task_id": "HCAT-670",
+  "verified_at": "2026-07-12T06:20:00Z",
+  "commands": [
+    [
+      "privacy_security",
+      "node",
+      [
+        "--test",
+        "test/analytics-api-surface.test.mjs",
+        "test/analytics-customer-cohort.test.mjs",
+        "test/semantic-query-planner.test.mjs"
+      ]
+    ],
+    [
+      "storefront_accessibility",
+      "node",
+      [
+        "scripts/storefront-equivalent-operation-accessibility-smoke.mjs"
+      ]
+    ],
+    [
+      "analytics_accessibility_resilience",
+      "node",
+      [
+        "scripts/trust-observatory-web-smoke.mjs"
+      ]
+    ],
+    [
+      "large_data",
+      "node",
+      [
+        "--test",
+        "test/storefront-performance-budget.test.mjs"
+      ]
+    ]
+  ],
+  "results": [
+    {
+      "name": "privacy_security",
+      "ok": true,
+      "status": 0,
+      "duration_ms": 370.338,
+      "summary": [
+        "✔ query fingerprints are stable across object key order and plans are deeply immutable (0.671416ms)",
+        "✔ tenant, sphere, scenario, and read permissions fail closed (0.18975ms)",
+        "✔ unknown metrics, dimensions, operators, raw SQL fields, and incompatible dimensions are typed refusals (0.607917ms)",
+        "✔ cardinality, period, sort, duplicate, and cross-fact-grain constraints are enforced (1.010917ms)",
+        "✔ cancellation is typed before and during planning without partial effects (0.344375ms)",
+        "✔ caller input is byte-identical and no SQL control token can enter generated statements (0.337917ms)",
+        "ℹ tests 16",
+        "ℹ suites 0",
+        "ℹ pass 16",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 334.791417"
+      ]
+    },
+    {
+      "name": "storefront_accessibility",
+      "ok": true,
+      "status": 0,
+      "duration_ms": 12778.355,
+      "summary": [
+        "    \"forced-colors\",",
+        "    \"reduced-motion\",",
+        "    \"reduced-data\",",
+        "    \"escape-return-focus\",",
+        "    \"no-keyboard-trap\",",
+        "    \"zero-console-errors\",",
+        "    \"zero-external-requests\",",
+        "    \"zero-orders\"",
+        "  ],",
+        "  \"proof\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-12/equivalent-operation-layer\",",
+        "  \"source_writes\": 0,",
+        "  \"avatar_builder_writes\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "analytics_accessibility_resilience",
+      "ok": true,
+      "status": 0,
+      "duration_ms": 1815.695,
+      "summary": [
+        "{",
+        "  \"ok\": true,",
+        "  \"checks\": 28,",
+        "  \"proof\": \"$HAPA_CATALOG_ROOT/docs/audits/assets/2026-07-12/trust-observatory\",",
+        "  \"source_mutations\": 0,",
+        "  \"reprocess_actions\": 0,",
+        "  \"dashboard_mutations\": 0,",
+        "  \"external_writes\": 0",
+        "}"
+      ]
+    },
+    {
+      "name": "large_data",
+      "ok": true,
+      "status": 0,
+      "duration_ms": 81.941,
+      "summary": [
+        "✔ several-thousand identity audit preserves every page and bounded surface (1.747584ms)",
+        "✔ duplicates gaps hidden last records leaks and unbounded focusables fail explicitly (0.426917ms)",
+        "✔ every declared timing and static-size budget is enforced (0.103791ms)",
+        "ℹ tests 3",
+        "ℹ suites 0",
+        "ℹ pass 3",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 47.7525"
+      ]
+    }
+  ],
+  "performance": {
+    "common_queries": [
+      {
+        "name": "deterministic_watch_query",
+        "runs": 200,
+        "p95_ms": 0.232,
+        "max_ms": 7.51,
+        "target_ms": 250,
+        "pass": true
+      },
+      {
+        "name": "attention_ranking_query",
+        "runs": 200,
+        "p95_ms": 0.296,
+        "max_ms": 0.701,
+        "target_ms": 250,
+        "pass": true
+      },
+      {
+        "name": "data_health_trace_query",
+        "runs": 200,
+        "p95_ms": 0.116,
+        "max_ms": 0.738,
+        "target_ms": 250,
+        "pass": true
+      }
+    ],
+    "bounded_queries": [
+      {
+        "name": "bounded_600_node_lineage_query",
+        "runs": 12,
+        "p95_ms": 6.997,
+        "max_ms": 6.997,
+        "target_ms": 1000,
+        "pass": true
+      }
+    ],
+    "targets": {
+      "common_local_ms": 250,
+      "bounded_cohort_graph_ms": 1000
+    }
+  },
+  "coverage": {
+    "keyboard_chart_traversal": true,
+    "screen_reader_tables": true,
+    "forced_colors": true,
+    "color_vision_text_redundancy": true,
+    "zoom_200_percent": true,
+    "reduced_motion": true,
+    "states": [
+      "stale",
+      "offline",
+      "partial",
+      "error"
+    ],
+    "tenant_isolation": true,
+    "query_injection_refusal": true,
+    "privacy_suppression": true,
+    "large_data": true
+  },
+  "effects": {
+    "business_mutations": 0,
+    "external_writes": 0
+  }
+}
