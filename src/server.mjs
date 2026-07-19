@@ -55,7 +55,20 @@ export async function startServer(options = {}) {
   });
   await new Promise(resolve => server.listen(config.port, config.host, resolve));
   if (process.env.HAPA_CATALOG_OVERWIND_SUBSCRIBER_SYNC !== '0' && !process.env.NODE_TEST_CONTEXT) {
-    subscriberSyncTimer = setTimeout(() => core.overwindCards.sync().catch(error => console.warn(`.hapaCatalog Overwind subscriber sync deferred: ${error.message}`)), 5000);
+    const intervalMs = Math.max(1000, Number(process.env.HAPA_CATALOG_OVERWIND_SUBSCRIBER_INTERVAL_MS || 5000));
+    const scheduleSubscriberSync = delay => {
+      subscriberSyncTimer = setTimeout(async () => {
+        try {
+          await core.overwindCards.sync();
+        } catch (error) {
+          console.warn(`.hapaCatalog Overwind subscriber sync deferred: ${error.message}`);
+        } finally {
+          if (subscriberSyncTimer) scheduleSubscriberSync(intervalMs);
+        }
+      }, delay);
+      subscriberSyncTimer.unref?.();
+    };
+    scheduleSubscriberSync(5000);
   }
   const address = server.address();
   const runtime = {
@@ -635,6 +648,10 @@ async function route(req, res, core, sessions) {
   if (req.method === 'GET' && path === '/v1/overwind/subscriber/status') return sendJson(res,200,core.overwindCards.status());
   if (req.method === 'POST' && path === '/v1/overwind/subscriber/rebuild') { const body=await parseBody(req);const authz=await enforceScope(req,res,core,'catalog:write',body);if(!authz)return undefined;return sendJson(res,200,await core.overwindCards.rebuild()); }
   if (req.method === 'POST' && path === '/v1/overwind/subscriber/sync') { const body=await parseBody(req);const authz=await enforceScope(req,res,core,'catalog:write',body);if(!authz)return undefined;return sendJson(res,200,await core.overwindCards.sync()); }
+  const overwindProjectionStatusMatch=path.match(/^\/v1\/overwind\/cards\/([^/]+)\/projection-status$/);
+  if (overwindProjectionStatusMatch) {
+    if (req.method === 'GET') return sendJson(res,200,core.overwindCards.statusForCard(decodeURIComponent(overwindProjectionStatusMatch[1]),Number(url.searchParams.get('expected_revision')||0)));
+  }
   const overwindCardMatch=path.match(/^\/v1\/overwind\/cards\/([^/]+)(?:\/(history|comments|lineage))?$/);
   if(overwindCardMatch){const cardId=decodeURIComponent(overwindCardMatch[1]),surface=overwindCardMatch[2]||'card';if(req.method==='GET'){const result=surface==='history'?await core.overwindCards.history(cardId):surface==='comments'?await core.overwindCards.comments(cardId):surface==='lineage'?await core.overwindCards.lineage(cardId):await core.overwindCards.get(cardId);return sendJson(res,200,result);}if(surface==='comments'&&req.method==='POST'){const body=await parseBody(req);return sendJson(res,201,await core.overwindCards.comment(cardId,body));}}
   if (req.method === 'GET' && path === '/v2/card-query/contract') return sendJson(res,200,core.hapaCardMultiverseContract());

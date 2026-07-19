@@ -102,6 +102,7 @@
     "analytics_dashboards": "/v1/analytics/dashboards",
     "analytics_watches": "/v1/analytics/watches",
     "overwind_cards": "/v1/overwind/cards",
+    "overwind_card_projection_status": "/v1/overwind/cards/:card_id/projection-status",
     "overwind_subscriber_status": "/v1/overwind/subscriber/status",
     "overwind_subscriber_rebuild": "/v1/overwind/subscriber/rebuild",
     "overwind_subscriber_sync": "/v1/overwind/subscriber/sync",

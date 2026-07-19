@@ -14,7 +14,7 @@ Default base URL: `http://127.0.0.1:8770`. Public loopback resources are `GET /`
 - Pagination, watermarks, freshness, truth class, privacy suppression, and degraded/local-stale state remain explicit on supporting families.
 - External writes are disabled unless a separately governed provider/action contract is configured and authorized.
 
-## Declared routes (488)
+## Declared routes (489)
 
 ### `auth` (3)
 
@@ -633,7 +633,7 @@ Default base URL: `http://127.0.0.1:8770`. Public loopback resources are `GET /`
 - `GET /v1/outcomes/:id` — read; pattern route
 - `GET /v1/outcomes/contract` — read
 
-### `v1/overwind` (9)
+### `v1/overwind` (10)
 
 - `GET /v1/overwind/cards` — read
 - `GET /v1/overwind/cards/:id` — read; pattern route
@@ -641,6 +641,7 @@ Default base URL: `http://127.0.0.1:8770`. Public loopback resources are `GET /`
 - `POST /v1/overwind/cards/:id/comments` — mutation or command; pattern route
 - `GET /v1/overwind/cards/:id/history` — read; pattern route
 - `GET /v1/overwind/cards/:id/lineage` — read; pattern route
+- `GET /v1/overwind/cards/:id/projection-status` — read; pattern route
 - `POST /v1/overwind/subscriber/rebuild` — mutation or command
 - `GET /v1/overwind/subscriber/status` — read
 - `POST /v1/overwind/subscriber/sync` — mutation or command

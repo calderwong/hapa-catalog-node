@@ -44,6 +44,9 @@
     "search_backend": "Elasticsearch",
     "point_read_backend": "Redis plus authoritative Postgres fallback",
     "commerce_projection_owner": ".hapaCatalog",
+    "source_origins": ["hapa-catalog-node", "hapa-avatar-builder"],
+    "stargate_context_projection": "source-only, exact-revision, non-sellable unless later governed",
+    "projection_status_endpoint": "/v1/overwind/cards/:card_id/projection-status",
     "documentation": "docs/OVERWIND_CARD_SUBSCRIBER.md"
   },
   "canonical_source": "$HAPA_CATALOG_ROOT",

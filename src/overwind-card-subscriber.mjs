@@ -5,11 +5,42 @@ import { join } from 'node:path';
 
 const ORIGIN = 'hapa-catalog-node';
 const PRODUCT_TYPE = 'catalog_commerce_product';
+const DEFAULT_SOURCE_ORIGINS = Object.freeze(['hapa-catalog-node', 'hapa-avatar-builder']);
+const FORBIDDEN_STARGATE_KEYS = /(?:cohort.?secret|rendezvous.?topic|raw.?invite|invitation.?token|gate.?pass|private.?key|bearer|credential|profile.?path)/i;
+const FULL_GATE_ADDRESS = /hapa-gate:v[1-9][0-9]*:[a-z2-7]{52}/i;
+const LOCAL_PATH = /^(?:file:\/\/|\/Users\/|\/var\/folders\/|[A-Za-z]:\\)/;
 const sha = value => `sha256:${createHash('sha256').update(String(value)).digest('hex')}`;
 const decodeLocalId = cardId => {
   try { return Buffer.from(String(cardId).split(':').at(-1), 'base64url').toString('utf8'); } catch { return ''; }
 };
 const productId = cardId => decodeLocalId(cardId).replace(/^commerce-product\//, '');
+const sourceOrigin = cardId => {
+  try { return Buffer.from(String(cardId).split(':').at(-2), 'base64url').toString('utf8'); } catch { return ''; }
+};
+
+function stargateProjectionViolation(item = {}) {
+  if (item.card_type !== 'stargate_context') return '';
+  if (sourceOrigin(item.card_id) !== 'hapa-avatar-builder') return 'stargate_context_origin_not_allowed';
+  const authoritative = item.envelope?.content?.authoritative || item.content?.authoritative || {};
+  const context = authoritative.stargateContext || authoritative.enrichment?.media?.stargateContext;
+  if (context?.schemaVersion !== 'hapa.stargate-context-card.v1') return 'stargate_context_schema_unsupported';
+  if (context.connectionPolicy !== 'requires-fresh-gate-pass') return 'stargate_context_connection_policy_unsafe';
+  const walk = (value, trail = '$') => {
+    if (Array.isArray(value)) return value.map((entry, index) => walk(entry, `${trail}[${index}]`)).find(Boolean) || '';
+    if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) {
+        if (FORBIDDEN_STARGATE_KEYS.test(key) && child !== null && child !== '' && child !== false) return `${trail}.${key}`;
+        const violation = walk(child, `${trail}.${key}`);
+        if (violation) return violation;
+      }
+      return '';
+    }
+    if (typeof value === 'string' && (FULL_GATE_ADDRESS.test(value) || LOCAL_PATH.test(value))) return trail;
+    return '';
+  };
+  const violation = walk(authoritative);
+  return violation ? `stargate_context_unsafe_field:${violation}` : '';
+}
 
 export function resolveOverwindConfig(env = process.env) {
   const direct = String(env.HAPA_CATALOG_OVERWIND_TOKEN || env.HAPA_OVERWIND_TOKEN || '').trim();
@@ -30,6 +61,8 @@ export class CatalogOverwindSubscriber {
     this.baseUrl = String(options.baseUrl || resolved.baseUrl).replace(/\/$/, '');
     this.token = options.token ?? resolved.token;
     this.subscriberId = options.subscriberId || 'hapa-catalog-node';
+    const configuredOrigins = options.sourceOrigins || String(process.env.HAPA_CATALOG_OVERWIND_SOURCES || '').split(',').map(value => value.trim()).filter(Boolean);
+    this.sourceOrigins = new Set(configuredOrigins.length ? configuredOrigins : DEFAULT_SOURCE_ORIGINS);
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS overwind_card_projection_heads(
         card_id TEXT PRIMARY KEY, origin_local_id TEXT NOT NULL, card_type TEXT NOT NULL,
@@ -45,6 +78,10 @@ export class CatalogOverwindSubscriber {
       );
       CREATE INDEX IF NOT EXISTS idx_overwind_catalog_projection_events_card ON overwind_card_projection_events(card_id,revision);
       CREATE TABLE IF NOT EXISTS overwind_card_projection_state(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS overwind_card_projection_quarantine(
+        card_id TEXT PRIMARY KEY, reason TEXT NOT NULL, revision INTEGER NOT NULL,
+        event_id TEXT NOT NULL, observed_at TEXT NOT NULL
+      );
     `);
   }
 
@@ -63,7 +100,7 @@ export class CatalogOverwindSubscriber {
 
   search(params = {}) {
     const query = new URLSearchParams({
-      q: String(params.q || ''), sources: ORIGIN, statuses: String(params.statuses || 'active'),
+      q: String(params.q || ''), sources: String(params.sources || [...this.sourceOrigins].join(',')), statuses: String(params.statuses || 'active'),
       limit: String(Math.max(1, Math.min(200, Number(params.limit) || 100))), sort: String(params.sort || 'title,card_id')
     });
     if (params.cursor) query.set('cursor', String(params.cursor));
@@ -81,7 +118,17 @@ export class CatalogOverwindSubscriber {
       ledger_position=excluded.ledger_position,document_json=excluded.document_json,updated_at=excluded.updated_at`);
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      for (const item of items) upsert.run(item.card_id, decodeLocalId(item.card_id), item.card_type || '', item.title || item.card_id, item.status || 'active', Number(item.revision || 0), item.event_id || '', item.event_digest || '', Number(item.ledger_position || watermark || 0), JSON.stringify(item), now);
+      for (const item of items) {
+        const violation = stargateProjectionViolation(item);
+        if (violation) {
+          this.db.prepare(`INSERT INTO overwind_card_projection_quarantine(card_id,reason,revision,event_id,observed_at)
+            VALUES(?,?,?,?,?) ON CONFLICT(card_id) DO UPDATE SET reason=excluded.reason,revision=excluded.revision,event_id=excluded.event_id,observed_at=excluded.observed_at`)
+            .run(item.card_id, violation, Number(item.revision || 0), item.event_id || '', now);
+          continue;
+        }
+        this.db.prepare('DELETE FROM overwind_card_projection_quarantine WHERE card_id=?').run(item.card_id);
+        upsert.run(item.card_id, decodeLocalId(item.card_id), item.card_type || '', item.title || item.card_id, item.status || 'active', Number(item.revision || 0), item.event_id || '', item.event_digest || '', Number(item.ledger_position || watermark || 0), JSON.stringify(item), now);
+      }
       if (watermark) this.setState('cursor', watermark);
       this.setState('synced_at', now);
       this.setState('truth_state', 'overwind-acknowledged');
@@ -123,7 +170,7 @@ export class CatalogOverwindSubscriber {
     while (true) {
       const page = await this.request(`/v1/cards/subscriptions/deltas?${new URLSearchParams({ subscriber_id: this.subscriberId, after: String(cursor), limit: '500' })}`);
       const items = page.items || []; head = Number(page.head || head); this.rememberEvents(items);
-      for (const item of items) if (item.event?.origin?.node === ORIGIN) {
+      for (const item of items) if (this.sourceOrigins.has(item.event?.origin?.node)) {
         if (item.event_type === 'card.tombstoned') this.db.prepare("UPDATE overwind_card_projection_heads SET status='tombstoned',revision=?,event_id=?,event_digest=?,ledger_position=?,updated_at=? WHERE card_id=?").run(Number(item.event?.revision?.resulting || 0), item.event_id, item.event?.digests?.event || '', Number(item.cursor), new Date().toISOString(), item.card_id);
         else { const full = await this.request(`/v1/cards/${encodeURIComponent(item.card_id)}`); this.rememberDocuments([{ ...full.card, envelope: full.envelope }], item.cursor); }
       }
@@ -139,7 +186,7 @@ export class CatalogOverwindSubscriber {
     const catalogOnlyFilters = ['source_family','category','topic','team','media_type','stock_state','offer_type','entity_id','group_id','min_price_minor','max_price_minor'].some(key => options[key] != null && options[key] !== '');
     if (catalogOnlyFilters) return { ...hydrate(null, options), candidate_backend: 'catalog-commerce-projection', truth_state: 'overwind-acknowledged', fallback_reason: 'commerce_only_filter' };
     try {
-      const page = await this.search({ q: options.q || options.query || '', cursor: options.cursor || '', limit: options.limit || 100, sort: options.sort || 'title,card_id', types: [PRODUCT_TYPE] });
+      const page = await this.search({ q: options.q || options.query || '', cursor: options.cursor || '', limit: options.limit || 100, sort: options.sort || 'title,card_id', types: [PRODUCT_TYPE], sources: ORIGIN });
       this.rememberDocuments(page.items || [], page.as_of_watermark);
       const ids = (page.items || []).map(item => productId(item.card_id));
       const hydrated = hydrate(ids, options);
@@ -155,7 +202,37 @@ export class CatalogOverwindSubscriber {
   counts() { return Object.fromEntries(this.db.prepare('SELECT card_type,count(*) n FROM overwind_card_projection_heads GROUP BY card_type').all().map(row => [row.card_type, Number(row.n)])); }
   commerceCounts() { const one = name => Number(this.db.prepare(`SELECT count(*) n FROM ${name}`).get()?.n || 0); return { products: Number(this.db.prepare("SELECT count(*) n FROM products WHERE id LIKE 'hapa-card:%'").get()?.n || 0), all_products: one('products'), governance_cards: one('hapa_cards'), source_snapshots: one('card_source_snapshots'), offers: one('card_offers'), pools: one('card_media_pools') }; }
   digest() { const rows = this.db.prepare('SELECT card_id,revision,event_digest FROM overwind_card_projection_heads ORDER BY card_id').all(); return sha(rows.map(row => `${row.card_id}|${row.revision}|${row.event_digest}`).join('\n')); }
-  status() { const counts = this.counts(); return { ok: true, subscriber_id: this.subscriberId, cursor: Number(this.state('cursor') || 0), counts, total: Object.values(counts).reduce((a,b) => a+b,0), digest: this.digest(), preserved: this.commerceCounts(), truth_state: this.state('truth_state') || 'local-stale', synced_at: this.state('synced_at') || null, token_configured: Boolean(this.token) }; }
+  status() { const counts = this.counts(); return { ok: true, subscriber_id: this.subscriberId, cursor: Number(this.state('cursor') || 0), counts, total: Object.values(counts).reduce((a,b) => a+b,0), digest: this.digest(), preserved: this.commerceCounts(), truth_state: this.state('truth_state') || 'local-stale', synced_at: this.state('synced_at') || null, token_configured: Boolean(this.token), source_origins:[...this.sourceOrigins].sort(), quarantine:Number(this.db.prepare('SELECT count(*) n FROM overwind_card_projection_quarantine').get()?.n||0) }; }
+  statusForCard(cardId, expectedRevision = 0) {
+    const row = this.db.prepare('SELECT * FROM overwind_card_projection_heads WHERE card_id=?').get(cardId);
+    const quarantine = this.db.prepare('SELECT * FROM overwind_card_projection_quarantine WHERE card_id=?').get(cardId);
+    const truthState = this.state('truth_state') || 'local-stale';
+    const expected = Math.max(0, Number(expectedRevision || 0));
+    let state = 'catalog_pending';
+    if (quarantine) state = 'quarantined';
+    else if (row && expected && Number(row.revision) !== expected) state = 'revision_mismatch';
+    else if (row && truthState === 'overwind-acknowledged') state = 'catalog_indexed';
+    else if (row) state = 'local-stale';
+    return {
+      ok: !['quarantined','revision_mismatch'].includes(state),
+      schemaVersion: 'hapa.catalog.card-projection-status.v1',
+      state,
+      card_id: cardId,
+      expected_revision: expected || null,
+      indexed_revision: row ? Number(row.revision) : null,
+      card_type: row?.card_type || null,
+      source_origin: sourceOrigin(cardId),
+      event_id: row?.event_id || null,
+      event_digest: row?.event_digest || null,
+      ledger_position: row ? Number(row.ledger_position) : null,
+      subscriber_cursor: Number(this.state('cursor') || 0),
+      truth_state: truthState,
+      freshness: { synced_at: this.state('synced_at') || null, status: row ? truthState : 'not_observed' },
+      quarantine: quarantine ? { reason: quarantine.reason, revision: Number(quarantine.revision), event_id: quarantine.event_id } : null,
+      identity: { second_card_head_created: false, projection_owner: '.hapaCatalog', record_owner: 'Overwind' },
+      commerce: { eligibility: 'not_inferred', source_only: true, offer_count: 0, sellable: false }
+    };
+  }
   cardIdForProduct(id) { return this.db.prepare('SELECT card_id FROM overwind_card_projection_heads WHERE origin_local_id=?').get(`commerce-product/${id}`)?.card_id || ''; }
   get(cardId) { return this.request(`/v1/cards/${encodeURIComponent(cardId)}`); }
   history(cardId) { return this.request(`/v1/cards/${encodeURIComponent(cardId)}/history`); }

@@ -90,6 +90,7 @@ This generated catalog links every Markdown document beneath `docs/`. Inclusion 
 - [audits/2026-07-12-trust-observatory.md](audits/2026-07-12-trust-observatory.md)
 - [audits/2026-07-12-value-cascade-reaudit.md](audits/2026-07-12-value-cascade-reaudit.md)
 - [audits/2026-07-12-workspace-scroll-cutoff-fix.md](audits/2026-07-12-workspace-scroll-cutoff-fix.md)
+- [audits/2026-07-18-stargate-context-subscriber.md](audits/2026-07-18-stargate-context-subscriber.md)
 
 ## Core documents
 

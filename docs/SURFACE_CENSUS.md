@@ -9,10 +9,10 @@ This census is derived from live source rather than manually maintained feature 
 
 | Surface | Count | Owning source |
 | --- | ---: | --- |
-| HTTP route declarations | 488 | `src/server.mjs` |
+| HTTP route declarations | 489 | `src/server.mjs` |
 | HTTP route families | 127 | generated grouping |
-| CLI commands | 283 | `hapa-catalog help` |
-| CLI command families | 85 | generated grouping |
+| CLI commands | 285 | `hapa-catalog help` |
+| CLI command families | 86 | generated grouping |
 | Management UI views | 22 | `VIEW_NODE_LABELS` |
 | Storefront universes | 11 | `STOREFRONT_UNIVERSES` |
 | Manifest contract declarations | 25 | source-safe manifests |
@@ -151,7 +151,7 @@ This census is derived from live source rather than manually maintained feature 
 - `v1/ops`: 1 declared routes
 - `v1/organizations`: 2 declared routes
 - `v1/outcomes`: 4 declared routes
-- `v1/overwind`: 9 declared routes
+- `v1/overwind`: 10 declared routes
 - `v1/performance`: 2 declared routes
 - `v1/permissions`: 1 declared routes
 - `v1/pilot`: 4 declared routes
@@ -248,6 +248,7 @@ Full route-level inventory: [API reference](API_REFERENCE.md).
 - `ops`: 1 commands
 - `org`: 1 commands
 - `outcomes`: 3 commands
+- `overwind`: 2 commands
 - `performance`: 1 commands
 - `pilot`: 2 commands
 - `platform`: 1 commands
@@ -294,9 +295,9 @@ Full command inventory: [CLI reference](CLI.md).
 
 ## Source fingerprints
 
-- `server_sha256`: `dde5731359929eeb2afffc2095ff940a8c9b4f3676d82fe0d715d28421ba3702`
-- `cli_sha256`: `addead53d8da919b458feecce183e02e84bcc19b77929fccf42c1527c42e531c`
+- `server_sha256`: `614bfe496d13a0e1ac83b9dc2cfbb5326fd01e3fffe1627b1cd74b5114cd4857`
+- `cli_sha256`: `dfc3a4be82f0027ec3328c10236005dd853f6d35245def6afeb92410acced3fb`
 - `web_app_sha256`: `ab54a5a34ef8a40478ed6f2ae6f5e8fed4912e3660c5fb1f170eacf3c1272efd`
 - `web_index_sha256`: `b80744fe7c31b06114d3126a1fcda301d2e64fd809efe93474610fb6275ef384`
-- `hapa_node_sha256`: `343dc4540f344039f7b23e46e9e67e575649373f3bfc34a3a302f892f561013d`
-- `manifest_sha256`: `cbdefc9d514a05658fdaf22972055e8eb26d8c87c4971d1c6c7a4017f10448c8`
+- `hapa_node_sha256`: `01ae59f470de34c2b9e5d859d2a4930012be377e510cbe4647413d4854cb1321`
+- `manifest_sha256`: `7f769ef3c5ae4ed48c2801473ccc3e94e749439e53947712c27515f8ed3c142d`

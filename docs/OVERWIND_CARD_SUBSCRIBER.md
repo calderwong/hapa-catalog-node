@@ -14,6 +14,8 @@ Catalog-only filters such as offer type, stock state, media type, rights party, 
 
 The additive `overwind_card_projection_heads`, `overwind_card_projection_events`, and `overwind_card_projection_state` tables are subscriber materializations. Snapshot rebuilds upsert heads but never delete event history, source snapshots, product revisions, offers, media pools, tombstones, orders, receipts, or entitlements. Delta events are inserted with `INSERT OR IGNORE`, and tombstones change projection state without deleting commerce history.
 
+The same subscriber also consumes acknowledged `stargate_context` Cards originating from `hapa-avatar-builder`; it never reads Avatar Builder storage or manually imports another Card head. Stargate projection is fail-closed and source-only. It requires `hapa.stargate-context-card.v1` plus `requires-fresh-gate-pass`, and quarantines secret-bearing keys, a full private Gate address, or local paths. Commerce stays independent: no offer or sellability is inferred.
+
 If Overwind is unavailable, the API returns an explicit `local-stale` / `bounded_stale_local_fallback` response from the last acknowledged projection. The fallback is bounded, reversible, and never presented as current Overwind truth.
 
 ## Surfaces
@@ -23,7 +25,10 @@ If Overwind is unavailable, the API returns an explicit `local-stale` / `bounded
 - `GET /v1/overwind/cards/{card_id}/history` — append-only revision history.
 - `GET|POST /v1/overwind/cards/{card_id}/comments` — temporal comments and append feedback.
 - `GET /v1/overwind/cards/{card_id}/lineage` — parent, child, ancestor, and relationship view.
+- `GET /v1/overwind/cards/{card_id}/projection-status?expected_revision=N` — exact indexed revision, event/digest, ledger position, cursor, freshness, quarantine, and one-head boundary.
 - `GET /v1/overwind/subscriber/status` — cursor, counts, digest, and preserved commerce counts.
 - `POST /v1/overwind/subscriber/rebuild` and `/sync` — authenticated operator controls.
 
 The subscriber authenticates with the shared Overwind node token, registers as `hapa-catalog-node`, and acknowledges snapshot/delta checkpoints only after local projection commits.
+
+CLI parity is `hapa-catalog overwind status --card-id <global-id> --expected-revision <n>` and `hapa-catalog overwind sync`.

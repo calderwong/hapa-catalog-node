@@ -7,6 +7,7 @@ import { CatalogStore } from '../src/store.mjs';
 import { CatalogOverwindSubscriber } from '../src/overwind-card-subscriber.mjs';
 
 const id = local => `hapa-card:v1:${Buffer.from('hapa-catalog-node').toString('base64url')}:${Buffer.from(local).toString('base64url')}`;
+const avatarId = local => `hapa-card:v1:${Buffer.from('hapa-avatar-builder').toString('base64url')}:${Buffer.from(local).toString('base64url')}`;
 const docs = [
   { card_id:id('commerce-product/hapa-card:a'),card_type:'catalog_commerce_product',title:'A',status:'active',revision:1,event_id:'e1',event_digest:'d1',ledger_position:3 },
   { card_id:id('commerce-product/hapa-card:b'),card_type:'catalog_commerce_product',title:'B',status:'active',revision:1,event_id:'e2',event_digest:'d2',ledger_position:3 },
@@ -54,6 +55,34 @@ test('Catalog subscriber rebuilds append-only projection and uses Overwind candi
     assert.deepEqual(subscriber.commerceCounts(),before);
   }finally{
     globalThis.fetch=originalFetch;
+    store.close();
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
+
+test('Catalog projects one exact Stargate Context head as source-only and quarantines unsafe authority', () => {
+  const dir=mkdtempSync(path.join(os.tmpdir(),'hapa-catalog-stargate-'));
+  const store=new CatalogStore(path.join(dir,'catalog.db'));
+  const subscriber=new CatalogOverwindSubscriber(store,{token:'token'});
+  const before=subscriber.commerceCounts();
+  const cardId=avatarId('tarot-stargate-context:demo');
+  const authoritative={
+    id:'tarot-stargate-context:demo',title:'Build Week Return Card',tarotMainType:'stargate_context',
+    stargateContext:{schemaVersion:'hapa.stargate-context-card.v1',connectionPolicy:'requires-fresh-gate-pass',contextDigest:'safe-commitment',gate:{addressRedacted:'hapa-gate:v1:abc…xyz'},formation:{members:[{position:0,cardId:'card-a'},{position:1,cardId:'card-b'}]}}
+  };
+  const document={card_id:cardId,card_type:'stargate_context',title:authoritative.title,status:'active',revision:1,event_id:'stargate-event-1',event_digest:'sha256:event-one',ledger_position:11,envelope:{content:{authoritative}}};
+  try {
+    subscriber.rememberDocuments([document],11);
+    const exact=subscriber.statusForCard(cardId,1);
+    assert.equal(exact.state,'catalog_indexed');
+    assert.equal(exact.indexed_revision,1);
+    assert.equal(exact.identity.second_card_head_created,false);
+    assert.deepEqual(exact.commerce,{eligibility:'not_inferred',source_only:true,offer_count:0,sellable:false});
+    assert.deepEqual(subscriber.commerceCounts(),before);
+    assert.equal(subscriber.statusForCard(cardId,2).state,'revision_mismatch');
+    subscriber.rememberDocuments([{...document,card_id:avatarId('tarot-stargate-context:unsafe'),event_id:'unsafe-1',envelope:{content:{authoritative:{...authoritative,gatePass:'secret'}}}}],12);
+    assert.equal(subscriber.statusForCard(avatarId('tarot-stargate-context:unsafe'),1).state,'quarantined');
+  } finally {
     store.close();
     rmSync(dir,{recursive:true,force:true});
   }

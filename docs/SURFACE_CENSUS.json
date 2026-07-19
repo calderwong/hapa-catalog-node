@@ -11,24 +11,24 @@
     "package.json"
   ],
   "source_fingerprints": {
-    "server_sha256": "dde5731359929eeb2afffc2095ff940a8c9b4f3676d82fe0d715d28421ba3702",
-    "cli_sha256": "addead53d8da919b458feecce183e02e84bcc19b77929fccf42c1527c42e531c",
+    "server_sha256": "614bfe496d13a0e1ac83b9dc2cfbb5326fd01e3fffe1627b1cd74b5114cd4857",
+    "cli_sha256": "dfc3a4be82f0027ec3328c10236005dd853f6d35245def6afeb92410acced3fb",
     "web_app_sha256": "ab54a5a34ef8a40478ed6f2ae6f5e8fed4912e3660c5fb1f170eacf3c1272efd",
     "web_index_sha256": "b80744fe7c31b06114d3126a1fcda301d2e64fd809efe93474610fb6275ef384",
-    "hapa_node_sha256": "343dc4540f344039f7b23e46e9e67e575649373f3bfc34a3a302f892f561013d",
-    "manifest_sha256": "cbdefc9d514a05658fdaf22972055e8eb26d8c87c4971d1c6c7a4017f10448c8"
+    "hapa_node_sha256": "01ae59f470de34c2b9e5d859d2a4930012be377e510cbe4647413d4854cb1321",
+    "manifest_sha256": "7f769ef3c5ae4ed48c2801473ccc3e94e749439e53947712c27515f8ed3c142d"
   },
   "counts": {
-    "api_routes": 488,
+    "api_routes": 489,
     "api_route_families": 127,
-    "cli_commands": 283,
-    "cli_families": 85,
+    "cli_commands": 285,
+    "cli_families": 86,
     "ui_views": 22,
     "storefront_universes": 11,
     "protocol_contracts": 25,
     "manifest_contract_declarations": 25,
     "contract_artifacts": 88,
-    "narrative_documents": 235,
+    "narrative_documents": 236,
     "npm_scripts": 123
   },
   "authority": {
@@ -2540,6 +2540,13 @@
         "effect": "read"
       },
       {
+        "method": "GET",
+        "path": "/v1/overwind/cards/:id/projection-status",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
         "method": "POST",
         "path": "/v1/overwind/subscriber/rebuild",
         "shape": "exact",
@@ -3554,7 +3561,7 @@
       "v1/ops": 1,
       "v1/organizations": 2,
       "v1/outcomes": 4,
-      "v1/overwind": 9,
+      "v1/overwind": 10,
       "v1/performance": 2,
       "v1/permissions": 1,
       "v1/pilot": 4,
@@ -4517,6 +4524,16 @@
         "effect": "consult_owning_protocol"
       },
       {
+        "command": "overwind status [--card-id <global-card-id>] [--expected-revision <n>]",
+        "family": "overwind",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "overwind sync",
+        "family": "overwind",
+        "effect": "consult_owning_protocol"
+      },
+      {
         "command": "card-catalog products [--query <text>] [--source-family <id>] [--category <id>] [--media-type <type>] [--stock-state <state>] [--group-id <id>]",
         "family": "card-catalog",
         "effect": "consult_owning_protocol"
@@ -5067,6 +5084,7 @@
       "ops": 1,
       "org": 1,
       "outcomes": 3,
+      "overwind": 2,
       "performance": 1,
       "pilot": 2,
       "platform": 1,
@@ -5742,6 +5760,7 @@
       "audits/2026-07-12-trust-observatory.md",
       "audits/2026-07-12-value-cascade-reaudit.md",
       "audits/2026-07-12-workspace-scroll-cutoff-fix.md",
+      "audits/2026-07-18-stargate-context-subscriber.md",
       "provider-ingestion.md"
     ]
   },

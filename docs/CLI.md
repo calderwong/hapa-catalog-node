@@ -28,7 +28,7 @@ The CLI emits JSON. It uses the same core feature spine as API, web, Electron, t
 - Local mutation/governed-command verbs include `save`, `create`, `upsert`, `append`, `import`, `commit`, `execute`, `run`, `transition`, `apply`, `generate`, `promote`, `rebuild`, `sync`, `rotate`, `reconcile`, `rollback`, `retire`, `revoke`, `place`, and `merge`.
 - No verb alone authorizes an external write. Provider and source effects require the independent Action Contract, authority, credential reference, precondition, idempotency, receipt, and reconciliation path.
 
-## Commands (283)
+## Commands (285)
 
 ### `a2a` (7)
 
@@ -387,6 +387,11 @@ The CLI emits JSON. It uses the same core feature spine as API, web, Electron, t
 - `outcomes contract` — consult owning protocol
 - `outcomes list [--shell-id <id>]` — consult owning protocol
 - `outcomes record --file <path>` — consult owning protocol
+
+### `overwind` (2)
+
+- `overwind status [--card-id <global-card-id>] [--expected-revision <n>]` — consult owning protocol
+- `overwind sync` — consult owning protocol
 
 ### `performance` (1)
 

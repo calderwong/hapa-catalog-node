@@ -2,6 +2,7 @@
 import { createCore, readRecordsFromFile } from '../src/catalog-core.mjs';
 import { startServer } from '../src/server.mjs';
 import { ANALYTICS_CONTEXT_FIELDS, analyticsContextEnvelope } from '../src/domains/analytics/context.mjs';
+import { CatalogOverwindSubscriber } from '../src/overwind-card-subscriber.mjs';
 
 const args = process.argv.slice(2);
 const command = ['--help', '-h'].includes(args[0]) ? 'help' : (args[0] || 'help');
@@ -224,6 +225,8 @@ if (command === 'help') {
       'forecast plan promote --run-id <id> --rationale <text>',
       'digital list [--sku <sku>]',
       'card-catalog contract|status',
+      'overwind status [--card-id <global-card-id>] [--expected-revision <n>]',
+      'overwind sync',
       'card-catalog products [--query <text>] [--source-family <id>] [--category <id>] [--media-type <type>] [--stock-state <state>] [--group-id <id>]',
       'card-catalog query-v2 [--query <text>] [--source <id>] [--schema-kind <kind>] [--semantic-type <type>] [--canon <state>] [--formation <state>] [--run <id>] [--collection <id>] [--hardpoint <id>] [--relationship <type>] [--history <type>] [--media-role <role>] [--commerce-state <state>]',
       'card-catalog composition-contract|validate --file <rules-cards-inputs-proposal.json>',
@@ -1028,6 +1031,14 @@ if (command === 'help') {
     sku: flag('--sku', ''),
     limit: Number(flag('--limit', 100))
   }));
+} else if (command === 'overwind' && args[1] === 'status') {
+  await withCore(core => {
+    const subscriber = new CatalogOverwindSubscriber(core.store);
+    const cardId = flag('--card-id', '');
+    return cardId ? subscriber.statusForCard(cardId, Number(flag('--expected-revision', 0))) : subscriber.status();
+  });
+} else if (command === 'overwind' && args[1] === 'sync') {
+  await withCore(async core => new CatalogOverwindSubscriber(core.store).sync());
 } else if (command === 'card-catalog' && args[1] === 'contract') {
   await withCore(core => core.hapaCardCatalogContract());
 } else if (command === 'card-catalog' && args[1] === 'status') {
