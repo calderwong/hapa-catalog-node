@@ -161,12 +161,25 @@ export class CatalogOverwindSubscriber {
     for (const item of items) insert.run(item.event_id, item.card_id, item.event_type || '', Number(item.event?.revision?.resulting || 0), item.event?.digests?.event || '', Number(item.cursor || 0), JSON.stringify(item), now);
   }
 
+  async hydrateSecuritySensitiveDocuments(items = []) {
+    return Promise.all(items.map(async item => {
+      if (item.card_type !== 'stargate_context' || item.envelope?.content?.authoritative) return item;
+      try {
+        const full = await this.request(`/v1/cards/${encodeURIComponent(item.card_id)}`);
+        return { ...item, ...(full.card || {}), envelope: full.envelope || null };
+      } catch {
+        return item;
+      }
+    }));
+  }
+
   async rebuild() {
     await this.request('/v1/cards/subscriptions/register', { method: 'POST', body: { subscriber_id: this.subscriberId, max_batch: 500, backpressure_threshold: 5000, config: { consumer: '.hapaCatalog', projection: 'commerce-preserving' } } });
     let cursor = '', watermark = 0, total = 0;
     do {
       const page = await this.search({ cursor, limit: 200, statuses: 'active,tombstoned' });
-      this.rememberDocuments(page.items || [], page.as_of_watermark);
+      const documents = await this.hydrateSecuritySensitiveDocuments(page.items || []);
+      this.rememberDocuments(documents, page.as_of_watermark);
       total += (page.items || []).length;
       watermark = Number(page.as_of_watermark || watermark);
       cursor = String(page.next_cursor || '');

@@ -43,6 +43,14 @@ try{
   await page.screenshot({path:join(output,'stargate-convergence-composed.png'),fullPage:true});
   await page.locator('[data-convergence-action="preview_context"]').click();
   assert.match(await page.locator('#sfStatus').textContent(),/Peer connection remains false/i);
+  await page.locator('[data-convergence-action="add_to_deck"]').click();
+  await page.waitForFunction(()=>/Return Card staged in a new buyer-local Deck revision/i.test(document.querySelector('#sfStatus')?.textContent||''));
+  assert.match(await page.locator('#sfStatus').textContent(),/Return Card staged in a new buyer-local Deck revision/i);
+  const deckState=await page.evaluate(()=>fetch(`/v1/storefront/decks?session_key=${encodeURIComponent(localStorage.getItem('hapaCatalogStorefrontSession.v1')||'')}`).then(response=>response.json()));
+  const currentDeck=deckState.state.decks.find(deck=>deck.status==='active');
+  const currentRevision=currentDeck.revisions.find(revision=>revision.revision_id===currentDeck.current_revision_id);
+  assert.ok(Object.values(currentRevision.zones).flat().some(entry=>entry.card_identity_id===cardId));
+  assert.deepEqual(currentDeck.relations,[], 'Card membership belongs in immutable Deck zones, not an invented relationship type');
   await page.locator('[data-convergence-action="add_to_shared_hand"]').click();
   assert.match(await page.locator('#sfStatus').textContent(),/no peer or upstream write occurred/i);
   await page.evaluate(()=>{window.__hapaOpened=[];window.open=(url)=>{window.__hapaOpened.push(String(url));return{opener:null};};});
@@ -67,5 +75,5 @@ try{
   assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true);
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
-  console.log(JSON.stringify({ok:true,checks:24,output,screenshots:['stargate-convergence-arrival.png','stargate-convergence-composed.png','stargate-convergence-formation.png','stargate-convergence-mobile.png'],truth_class:'isolated_fixture_visual_proof',p2p_joined:false,external_writes:0},null,2));
+  console.log(JSON.stringify({ok:true,checks:28,output,screenshots:['stargate-convergence-arrival.png','stargate-convergence-composed.png','stargate-convergence-formation.png','stargate-convergence-mobile.png'],truth_class:'isolated_fixture_visual_proof',p2p_joined:false,external_writes:0},null,2));
 }finally{await browser.close();handle.server.closeAllConnections?.();handle.server.close();handle.core.close();}

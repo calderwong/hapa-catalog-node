@@ -95,3 +95,36 @@ test('Catalog projects one exact Stargate Context head as source-only and quaran
     rmSync(dir,{recursive:true,force:true});
   }
 });
+
+test('Catalog rebuild hydrates a Stargate search projection before applying its security gate', async () => {
+  const dir=mkdtempSync(path.join(os.tmpdir(),'hapa-catalog-stargate-rebuild-'));
+  const store=new CatalogStore(path.join(dir,'catalog.db'));
+  const originalFetch=globalThis.fetch;
+  const cardId=avatarId('tarot-stargate-context:rebuild');
+  const authoritative={
+    id:'tarot-stargate-context:rebuild',title:'Hydrated Return Card',tarotMainType:'stargate_context',
+    stargateContext:{schemaVersion:'hapa.stargate-context-card.v1',connectionPolicy:'requires-fresh-gate-pass',contextDigest:'safe-commitment',gate:{addressRedacted:'hapa-gate:redacted'},formation:{members:[{position:0,cardId:'card-a'},{position:1,cardId:'card-b'}]}}
+  };
+  const projected={card_id:cardId,card_type:'stargate_context',title:authoritative.title,status:'active',revision:1,event_id:'stargate-rebuild-1',event_digest:'sha256:rebuild-one',ledger_position:41};
+  const calls=[];
+  globalThis.fetch=async(url)=>{
+    const parsed=new URL(url);calls.push(parsed.pathname);
+    if(parsed.pathname.endsWith('/subscriptions/register')||parsed.pathname.endsWith('/subscriptions/ack'))return response({ok:true});
+    if(parsed.pathname.endsWith('/subscriptions/deltas'))return response({head:41,items:[{cursor:41,event_id:projected.event_id}],has_more:false});
+    if(parsed.pathname.endsWith('/cards/search'))return response({ok:true,items:[projected],next_cursor:null,as_of_watermark:41});
+    if(parsed.pathname.endsWith(`/v1/cards/${encodeURIComponent(cardId)}`))return response({ok:true,card:projected,envelope:{content:{authoritative}}});
+    return response({error:'unexpected request'},404);
+  };
+  const subscriber=new CatalogOverwindSubscriber(store,{token:'token'});
+  try {
+    const rebuilt=await subscriber.rebuild();
+    assert.equal(rebuilt.total,1);
+    assert.ok(calls.some(pathname=>pathname.endsWith(`/v1/cards/${encodeURIComponent(cardId)}`)),'the authoritative envelope is fetched before projection');
+    assert.equal(subscriber.statusForCard(cardId,1).state,'catalog_indexed');
+    assert.equal(store.db.prepare('SELECT count(*) n FROM overwind_card_projection_quarantine').get().n,0);
+  } finally {
+    globalThis.fetch=originalFetch;
+    store.close();
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
