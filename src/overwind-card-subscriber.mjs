@@ -72,6 +72,14 @@ export class CatalogOverwindSubscriber {
         document_json TEXT NOT NULL, updated_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS idx_overwind_catalog_projection_type ON overwind_card_projection_heads(card_type,status,title);
+      CREATE TABLE IF NOT EXISTS overwind_card_projection_revisions(
+        card_id TEXT NOT NULL, revision INTEGER NOT NULL, origin_local_id TEXT NOT NULL,
+        card_type TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL,
+        event_id TEXT NOT NULL, event_digest TEXT NOT NULL, ledger_position INTEGER NOT NULL,
+        document_json TEXT NOT NULL, observed_at TEXT NOT NULL,
+        PRIMARY KEY(card_id,revision)
+      );
+      CREATE INDEX IF NOT EXISTS idx_overwind_catalog_projection_revisions_card ON overwind_card_projection_revisions(card_id,revision);
       CREATE TABLE IF NOT EXISTS overwind_card_projection_events(
         event_id TEXT PRIMARY KEY, card_id TEXT NOT NULL, event_type TEXT NOT NULL,
         revision INTEGER NOT NULL, event_digest TEXT NOT NULL, ledger_position INTEGER NOT NULL,
@@ -84,6 +92,10 @@ export class CatalogOverwindSubscriber {
         event_id TEXT NOT NULL, observed_at TEXT NOT NULL
       );
     `);
+    this.db.exec(`INSERT OR IGNORE INTO overwind_card_projection_revisions
+      (card_id,revision,origin_local_id,card_type,title,status,event_id,event_digest,ledger_position,document_json,observed_at)
+      SELECT card_id,revision,origin_local_id,card_type,title,status,event_id,event_digest,ledger_position,document_json,updated_at
+      FROM overwind_card_projection_heads`);
   }
 
   state(key) { return this.db.prepare('SELECT value FROM overwind_card_projection_state WHERE key=?').get(key)?.value || ''; }
@@ -117,6 +129,9 @@ export class CatalogOverwindSubscriber {
       origin_local_id=excluded.origin_local_id,card_type=excluded.card_type,title=excluded.title,status=excluded.status,
       revision=excluded.revision,event_id=excluded.event_id,event_digest=excluded.event_digest,
       ledger_position=excluded.ledger_position,document_json=excluded.document_json,updated_at=excluded.updated_at`);
+    const preserveRevision = this.db.prepare(`INSERT OR IGNORE INTO overwind_card_projection_revisions
+      (card_id,revision,origin_local_id,card_type,title,status,event_id,event_digest,ledger_position,document_json,observed_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?)`);
     this.db.exec('BEGIN IMMEDIATE');
     try {
       for (const item of items) {
@@ -128,7 +143,9 @@ export class CatalogOverwindSubscriber {
           continue;
         }
         this.db.prepare('DELETE FROM overwind_card_projection_quarantine WHERE card_id=?').run(item.card_id);
-        upsert.run(item.card_id, decodeLocalId(item.card_id), item.card_type || '', item.title || item.card_id, item.status || 'active', Number(item.revision || 0), item.event_id || '', item.event_digest || '', Number(item.ledger_position || watermark || 0), JSON.stringify(item), now);
+        const row = [item.card_id, decodeLocalId(item.card_id), item.card_type || '', item.title || item.card_id, item.status || 'active', Number(item.revision || 0), item.event_id || '', item.event_digest || '', Number(item.ledger_position || watermark || 0), JSON.stringify(item), now];
+        upsert.run(...row);
+        preserveRevision.run(item.card_id, Number(item.revision || 0), decodeLocalId(item.card_id), item.card_type || '', item.title || item.card_id, item.status || 'active', item.event_id || '', item.event_digest || '', Number(item.ledger_position || watermark || 0), JSON.stringify(item), now);
       }
       if (watermark) this.setState('cursor', watermark);
       this.setState('synced_at', now);
@@ -206,26 +223,30 @@ export class CatalogOverwindSubscriber {
   status() { const counts = this.counts(); return { ok: true, subscriber_id: this.subscriberId, cursor: Number(this.state('cursor') || 0), counts, total: Object.values(counts).reduce((a,b) => a+b,0), digest: this.digest(), preserved: this.commerceCounts(), truth_state: this.state('truth_state') || 'local-stale', synced_at: this.state('synced_at') || null, token_configured: Boolean(this.token), source_origins:[...this.sourceOrigins].sort(), quarantine:Number(this.db.prepare('SELECT count(*) n FROM overwind_card_projection_quarantine').get()?.n||0) }; }
   statusForCard(cardId, expectedRevision = 0) {
     const row = this.db.prepare('SELECT * FROM overwind_card_projection_heads WHERE card_id=?').get(cardId);
+    const exactRow = expectedRevision ? this.db.prepare('SELECT * FROM overwind_card_projection_revisions WHERE card_id=? AND revision=?').get(cardId, Number(expectedRevision)) : row;
     const quarantine = this.db.prepare('SELECT * FROM overwind_card_projection_quarantine WHERE card_id=?').get(cardId);
     const truthState = this.state('truth_state') || 'local-stale';
     const expected = Math.max(0, Number(expectedRevision || 0));
     let state = 'catalog_pending';
     if (quarantine) state = 'quarantined';
-    else if (row && expected && Number(row.revision) !== expected) state = 'revision_mismatch';
-    else if (row && truthState === 'overwind-acknowledged') state = 'catalog_indexed';
-    else if (row) state = 'local-stale';
+    else if (row && expected && !exactRow) state = 'revision_mismatch';
+    else if (exactRow && truthState === 'overwind-acknowledged') state = 'catalog_indexed';
+    else if (exactRow) state = 'local-stale';
     return {
       ok: !['quarantined','revision_mismatch'].includes(state),
       schemaVersion: 'hapa.catalog.card-projection-status.v1',
       state,
       card_id: cardId,
       expected_revision: expected || null,
-      indexed_revision: row ? Number(row.revision) : null,
-      card_type: row?.card_type || null,
+      indexed_revision: exactRow ? Number(exactRow.revision) : row ? Number(row.revision) : null,
+      source_head_revision: row ? Number(row.revision) : null,
+      newer_revision_available: Boolean(expected && row && Number(row.revision) > expected),
+      exact_revision_available: Boolean(exactRow),
+      card_type: exactRow?.card_type || row?.card_type || null,
       source_origin: sourceOrigin(cardId),
-      event_id: row?.event_id || null,
-      event_digest: row?.event_digest || null,
-      ledger_position: row ? Number(row.ledger_position) : null,
+      event_id: exactRow?.event_id || row?.event_id || null,
+      event_digest: exactRow?.event_digest || row?.event_digest || null,
+      ledger_position: exactRow ? Number(exactRow.ledger_position) : row ? Number(row.ledger_position) : null,
       subscriber_cursor: Number(this.state('cursor') || 0),
       truth_state: truthState,
       freshness: { synced_at: this.state('synced_at') || null, status: row ? truthState : 'not_observed' },
@@ -239,11 +260,19 @@ export class CatalogOverwindSubscriber {
     if (!row) return null;
     return { ...JSON.parse(row.document_json), origin_local_id: row.origin_local_id, card_id: row.card_id, card_type: row.card_type, title: row.title, status: row.status, revision: Number(row.revision), event_id: row.event_id, event_digest: row.event_digest, ledger_position: Number(row.ledger_position), projection_updated_at: row.updated_at };
   }
+  localRevisionDocument(cardId, revision = 0) {
+    const expected = Number(revision || 0);
+    if (!expected) return this.localDocument(cardId);
+    const row = this.db.prepare('SELECT * FROM overwind_card_projection_revisions WHERE card_id=? AND revision=?').get(cardId, expected);
+    if (!row) return null;
+    return { ...JSON.parse(row.document_json), origin_local_id: row.origin_local_id, card_id: row.card_id, card_type: row.card_type, title: row.title, status: row.status, revision: Number(row.revision), event_id: row.event_id, event_digest: row.event_digest, ledger_position: Number(row.ledger_position), projection_updated_at: row.observed_at };
+  }
   async convergencePortal(cardId, expectedRevision = 0) {
-    const document = this.localDocument(cardId);
+    const document = this.localRevisionDocument(cardId, expectedRevision);
     if (!document) {
-      const error = new Error('Stargate Context Card is not present in the local Catalog projection.');
-      error.statusCode = 404;
+      const head = this.localDocument(cardId);
+      const error = new Error(head && expectedRevision ? `Pinned revision ${expectedRevision} is not present in the local Catalog projection; revision ${head.revision} was not substituted.` : 'Stargate Context Card is not present in the local Catalog projection.');
+      error.statusCode = head ? 409 : 404;
       throw error;
     }
     const projection = this.statusForCard(cardId, expectedRevision);

@@ -80,6 +80,8 @@ export function buildStargateConvergencePortal({ document = {}, projection = {},
     invitation: context.gate?.invitationCommitment ? short(context.gate.invitationCommitment) : null
   };
   const truthState = text(projection.state || projection.truth_state) || 'local-stale';
+  const sourceHeadRevision = Number(projection.source_head_revision || revision || 0);
+  const newerRevisionAvailable = Boolean(projection.newer_revision_available || sourceHeadRevision > revision);
   const freshness = {
     state: text(projection.freshness?.status || projection.truth_state) || 'not_observed',
     observed_at: observedAt || projection.freshness?.synced_at || null,
@@ -96,7 +98,7 @@ export function buildStargateConvergencePortal({ document = {}, projection = {},
     privacy: { scope: text(context.gate?.privacyScope) || 'invite_only', address: text(context.gate?.addressRedacted) || 'withheld', connection_policy: context.connectionPolicy, auto_connect: false, durable_join_authority: false },
     commitments,
     lineage: { parent_card_ids: list(context.lineage?.parentCardIds).map(text), relationship: text(context.lineage?.relationship) || 'ordered-formation-context', observed_records: lineageRows.length, state: lineage === null ? 'unavailable' : 'observed' },
-    history: { observed_revisions: historyRows.length, latest_revision: revision, state: history === null ? 'unavailable' : 'observed' },
+    history: { observed_revisions: historyRows.length, pinned_revision: revision, source_head_revision: sourceHeadRevision, newer_revision_available: newerRevisionAvailable, state: history === null ? 'unavailable' : 'observed' },
     comments: { observed_comments: commentRows.length, state: comments === null ? 'unavailable' : 'observed' },
     freshness
   };
@@ -116,8 +118,9 @@ export function buildStargateConvergencePortal({ document = {}, projection = {},
     { id: 'add_to_shared_hand', label: 'Add to Shared Hand', enabled: true, authority: 'buyer_local', effect: 'local_composition_only' },
     { id: 'inspect_lineage', label: 'Open Live Lineage', enabled: true, authority: 'read_only', effect: 'none' },
     { id: 'compare_revisions', label: 'Compare revisions', enabled: historyRows.length > 1, authority: 'read_only', effect: 'none', reason: historyRows.length > 1 ? null : 'A second observed revision is required.' },
-    { id: 'open_avatar_builder', label: 'Open in Avatar Builder', enabled: false, authority: 'resolver_required', effect: 'restore_disconnected', reason: 'The verified source resolver is delivered by the next gated task.' },
-    { id: 'request_gate_pass', label: 'Request Gate Pass', enabled: false, authority: 'explicit_local_consent', effect: 'transient_request', reason: 'Pass negotiation is intentionally separate from preview.' },
+    { id: 'view_source_head', label: newerRevisionAvailable ? `View newer revision ${sourceHeadRevision}` : 'No newer revision', enabled: newerRevisionAvailable, authority: 'explicit_revision_choice', effect: 'reload_exact_revision', target_revision: newerRevisionAvailable ? sourceHeadRevision : null, reason: newerRevisionAvailable ? 'The pinned revision stays unchanged until this explicit choice.' : 'The pinned revision is the observed source head.' },
+    { id: 'open_avatar_builder', label: 'Open in Avatar Builder', enabled: true, authority: 'source_exact_revision_resolver', effect: 'restore_disconnected', handoff_intent: 'restore_disconnected' },
+    { id: 'request_gate_pass', label: 'Request Gate Pass', enabled: true, authority: 'explicit_local_consent', effect: 'open_source_pass_request', handoff_intent: 'request_pass', reason: 'Opens the source node at the pinned Card revision; it does not transport or mint a Pass.' },
     { id: 'join_gate', label: 'Join Stargate', enabled: false, authority: 'fresh_verified_pass_and_local_consent', effect: 'p2p_connect', reason: 'No fresh verified Gate Pass is present.' }
   ];
   const resultCardBody = {
@@ -140,6 +143,18 @@ export function buildStargateConvergencePortal({ document = {}, projection = {},
     source: { label: 'Hapa Avatar Builder / Overwind', contract: context.schemaVersion, role: 'authority', mutation_mode: 'read_only' },
     identity: { id: cardId, title, kind: 'stargate_context', truth: truthState, revision },
     dossier,
+    pin: { requested_revision: revision, exact_projection_available: projection.exact_revision_available !== false, source_head_revision: sourceHeadRevision, newer_revision_available: newerRevisionAvailable, automatic_upgrade: false },
+    source_resolver: {
+      schemaVersion: 'hapa.stargate-source-resolver-handoff.v1',
+      sourceNode: 'hapa-avatar-builder',
+      route: { view: 'tarot', cardParam: 'stargate_card', revisionParam: 'stargate_revision', sourceParam: 'stargate_source', intentParam: 'stargate_intent' },
+      identity: { globalCardId: cardId, pinnedRevision: revision },
+      allowedIntents: ['restore_disconnected','request_pass'],
+      defaultIntent: 'restore_disconnected',
+      includesJoinAuthority: false,
+      includesPass: false,
+      includesLocalPath: false
+    },
     steps,
     actions,
     result_card: resultCard,

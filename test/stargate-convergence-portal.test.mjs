@@ -32,11 +32,16 @@ test('Convergence Portal presents ordered Card custody and refuses commerce or c
   assert.deepEqual(portal.dossier.formation.members.map(row=>row.card_id),['card:red','card:blue','card:green']);
   assert.equal(portal.steps.length,8);
   assert.equal(portal.actions.find(row=>row.id==='preview_context').effect,'restore_disconnected');
+  assert.equal(portal.actions.find(row=>row.id==='open_avatar_builder').enabled,true);
+  assert.equal(portal.actions.find(row=>row.id==='request_gate_pass').enabled,true);
   assert.equal(portal.actions.find(row=>row.id==='join_gate').enabled,false);
   assert.equal(portal.actions.find(row=>row.id==='compare_revisions').enabled,true);
   assert.deepEqual(portal.availability,{discoverable:true,deckable:true,owned:false,joinable:false,entitled:false,commerce_eligible:false,source_only:true,sellable:false});
   assert.equal(portal.result_card.canonical,false);
   assert.equal(portal.effects.external_writes,0);
+  assert.equal(portal.source_resolver.identity.globalCardId,globalId);
+  assert.equal(portal.source_resolver.identity.pinnedRevision,2);
+  assert.equal(portal.source_resolver.includesPass,false);
   assert.equal(JSON.stringify(portal).includes('rendezvousTopic'),false);
 });
 

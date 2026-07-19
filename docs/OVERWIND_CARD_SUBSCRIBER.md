@@ -12,9 +12,11 @@ Catalog-only filters such as offer type, stock state, media type, rights party, 
 
 ## Projection and history safety
 
-The additive `overwind_card_projection_heads`, `overwind_card_projection_events`, and `overwind_card_projection_state` tables are subscriber materializations. Snapshot rebuilds upsert heads but never delete event history, source snapshots, product revisions, offers, media pools, tombstones, orders, receipts, or entitlements. Delta events are inserted with `INSERT OR IGNORE`, and tombstones change projection state without deleting commerce history.
+The additive `overwind_card_projection_heads`, `overwind_card_projection_revisions`, `overwind_card_projection_events`, and `overwind_card_projection_state` tables are subscriber materializations. Snapshot rebuilds upsert heads and preserve every exact observed revision with `INSERT OR IGNORE`; they never delete revision/event history, source snapshots, product revisions, offers, media pools, tombstones, orders, receipts, or entitlements. Delta events are inserted with `INSERT OR IGNORE`, and tombstones change projection state without deleting commerce history.
 
 The same subscriber also consumes acknowledged `stargate_context` Cards originating from `hapa-avatar-builder`; it never reads Avatar Builder storage or manually imports another Card head. Stargate projection is fail-closed and source-only. It requires `hapa.stargate-context-card.v1` plus `requires-fresh-gate-pass`, and quarantines secret-bearing keys, a full private Gate address, or local paths. Commerce stays independent: no offer or sellability is inferred.
+
+An `expected_revision` lookup resolves that exact archived projection. If the source head advances, the response keeps the requested pin stable and separately reports `source_head_revision` plus `newer_revision_available`. The Convergence Portal's Builder handoff contains only the global Card ID, positive pinned revision, source node, and an allowlisted disconnected-restore or Pass-request intent; it never carries a Pass or Join authority.
 
 If Overwind is unavailable, the API returns an explicit `local-stale` / `bounded_stale_local_fallback` response from the last acknowledged projection. The fallback is bounded, reversible, and never presented as current Overwind truth.
 

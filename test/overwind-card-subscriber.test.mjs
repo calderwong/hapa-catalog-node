@@ -80,6 +80,14 @@ test('Catalog projects one exact Stargate Context head as source-only and quaran
     assert.deepEqual(exact.commerce,{eligibility:'not_inferred',source_only:true,offer_count:0,sellable:false});
     assert.deepEqual(subscriber.commerceCounts(),before);
     assert.equal(subscriber.statusForCard(cardId,2).state,'revision_mismatch');
+    subscriber.rememberDocuments([{...document,revision:2,event_id:'stargate-event-2',event_digest:'sha256:event-two',ledger_position:12,title:'Build Week Return Card r2'}],12);
+    const pinned=subscriber.statusForCard(cardId,1);
+    assert.equal(pinned.state,'catalog_indexed');
+    assert.equal(pinned.indexed_revision,1);
+    assert.equal(pinned.source_head_revision,2);
+    assert.equal(pinned.newer_revision_available,true);
+    assert.equal(subscriber.localRevisionDocument(cardId,1).title,'Build Week Return Card');
+    assert.equal(subscriber.localRevisionDocument(cardId,2).title,'Build Week Return Card r2');
     subscriber.rememberDocuments([{...document,card_id:avatarId('tarot-stargate-context:unsafe'),event_id:'unsafe-1',envelope:{content:{authoritative:{...authoritative,gatePass:'secret'}}}}],12);
     assert.equal(subscriber.statusForCard(avatarId('tarot-stargate-context:unsafe'),1).state,'quarantined');
   } finally {

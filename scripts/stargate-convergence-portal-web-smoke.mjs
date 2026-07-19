@@ -18,6 +18,7 @@ const document={card_id:cardId,card_type:'stargate_context',title:authoritative.
 const handle=await startServer({root,port:0,token:'stargate-convergence-smoke',dataDir:join(temp,'data'),artifactDir:join(temp,'artifacts'),overwind:{baseUrl:'http://127.0.0.1:1',token:'fixture'}});
 handle.core.importHapaCardCatalog({actor:'stargate-convergence-smoke'});
 handle.core.overwindCards.rememberDocuments([document],711);
+handle.core.overwindCards.rememberDocuments([{...document,revision:3,title:`${authoritative.title} · r3`,event_id:'evt:build-week-gate:r3',event_digest:'sha256:build-week-gate-r3',ledger_position:712,envelope:{content:{authoritative:{...authoritative,title:`${authoritative.title} · r3`}}}}],712);
 const browser=await chromium.launch({executablePath:process.env.HAPA_CATALOG_CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-background-networking']});
 try{
   const page=await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1}),errors=[],external=[];
@@ -28,7 +29,8 @@ try{
   assert.equal(await page.locator('.convergence-member').count(),6);
   assert.match(await page.locator('.convergence-truth').textContent(),/Revision.*2.*Catalog Indexed.*6 ordered Cards.*Fresh Pass required.*Source-only/is);
   assert.equal(await page.locator('[data-convergence-action="join_gate"]').isDisabled(),true);
-  assert.equal(await page.locator('[data-convergence-action="request_gate_pass"]').isDisabled(),true);
+  assert.equal(await page.locator('[data-convergence-action="request_gate_pass"]').isEnabled(),true);
+  assert.match(await page.locator('.convergence-revision-choice').textContent(),/Pinned Revision 2.*Revision 3 is available/is);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
   await page.waitForTimeout(1700);
   await page.screenshot({path:join(output,'stargate-convergence-arrival.png'),fullPage:false});
@@ -43,6 +45,16 @@ try{
   assert.match(await page.locator('#sfStatus').textContent(),/Peer connection remains false/i);
   await page.locator('[data-convergence-action="add_to_shared_hand"]').click();
   assert.match(await page.locator('#sfStatus').textContent(),/no peer or upstream write occurred/i);
+  await page.evaluate(()=>{window.__hapaOpened=[];window.open=(url)=>{window.__hapaOpened.push(String(url));return{opener:null};};});
+  await page.locator('[data-convergence-action="open_avatar_builder"]').click();
+  const handoff=await page.evaluate(()=>window.__hapaOpened.at(-1));
+  const handoffUrl=new URL(handoff);
+  assert.equal(handoffUrl.origin,'http://127.0.0.1:8797');
+  assert.equal(handoffUrl.searchParams.get('view'),'tarot');
+  assert.equal(handoffUrl.searchParams.get('stargate_card'),cardId);
+  assert.equal(handoffUrl.searchParams.get('stargate_revision'),'2');
+  assert.equal(handoffUrl.searchParams.get('stargate_intent'),'restore_disconnected');
+  assert.equal([...handoffUrl.searchParams.keys()].some(key=>/pass|secret|topic|credential|token|path/i.test(key)),false);
   await page.locator('[data-convergence-view="formation"]').click();
   assert.equal(await page.locator('.convergence-member-ledger li').count(),6);
   await page.screenshot({path:join(output,'stargate-convergence-formation.png'),fullPage:true});
@@ -55,5 +67,5 @@ try{
   assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),true);
   assert.deepEqual(errors,[]);
   assert.deepEqual(external,[]);
-  console.log(JSON.stringify({ok:true,checks:16,output,screenshots:['stargate-convergence-arrival.png','stargate-convergence-composed.png','stargate-convergence-formation.png','stargate-convergence-mobile.png'],truth_class:'isolated_fixture_visual_proof',p2p_joined:false,external_writes:0},null,2));
+  console.log(JSON.stringify({ok:true,checks:24,output,screenshots:['stargate-convergence-arrival.png','stargate-convergence-composed.png','stargate-convergence-formation.png','stargate-convergence-mobile.png'],truth_class:'isolated_fixture_visual_proof',p2p_joined:false,external_writes:0},null,2));
 }finally{await browser.close();handle.server.closeAllConnections?.();handle.server.close();handle.core.close();}
