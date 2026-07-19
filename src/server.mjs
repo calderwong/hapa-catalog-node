@@ -652,6 +652,13 @@ async function route(req, res, core, sessions) {
   if (overwindProjectionStatusMatch) {
     if (req.method === 'GET') return sendJson(res,200,core.overwindCards.statusForCard(decodeURIComponent(overwindProjectionStatusMatch[1]),Number(url.searchParams.get('expected_revision')||0)));
   }
+  const overwindConvergencePortalMatch=path.match(/^\/v1\/overwind\/cards\/([^/]+)\/convergence-portal$/);
+  if (overwindConvergencePortalMatch) {
+    if (req.method === 'GET') {
+      const result=await core.overwindCards.convergencePortal(decodeURIComponent(overwindConvergencePortalMatch[1]),Number(url.searchParams.get('expected_revision')||0));
+      return sendJson(res,200,result);
+    }
+  }
   const overwindCardMatch=path.match(/^\/v1\/overwind\/cards\/([^/]+)(?:\/(history|comments|lineage))?$/);
   if(overwindCardMatch){const cardId=decodeURIComponent(overwindCardMatch[1]),surface=overwindCardMatch[2]||'card';if(req.method==='GET'){const result=surface==='history'?await core.overwindCards.history(cardId):surface==='comments'?await core.overwindCards.comments(cardId):surface==='lineage'?await core.overwindCards.lineage(cardId):await core.overwindCards.get(cardId);return sendJson(res,200,result);}if(surface==='comments'&&req.method==='POST'){const body=await parseBody(req);return sendJson(res,201,await core.overwindCards.comment(cardId,body));}}
   if (req.method === 'GET' && path === '/v2/card-query/contract') return sendJson(res,200,core.hapaCardMultiverseContract());

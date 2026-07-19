@@ -26,9 +26,10 @@ If Overwind is unavailable, the API returns an explicit `local-stale` / `bounded
 - `GET|POST /v1/overwind/cards/{card_id}/comments` — temporal comments and append feedback.
 - `GET /v1/overwind/cards/{card_id}/lineage` — parent, child, ancestor, and relationship view.
 - `GET /v1/overwind/cards/{card_id}/projection-status?expected_revision=N` — exact indexed revision, event/digest, ledger position, cursor, freshness, quarantine, and one-head boundary.
+- `GET /v1/overwind/cards/{card_id}/convergence-portal?expected_revision=N` — finite source-only Stargate living dossier with ordered Formation, Scene/commitment fingerprints, append-only provider states, safe actions, and a non-canonical local Result Card.
 - `GET /v1/overwind/subscriber/status` — cursor, counts, digest, and preserved commerce counts.
 - `POST /v1/overwind/subscriber/rebuild` and `/sync` — authenticated operator controls.
 
 The subscriber authenticates with the shared Overwind node token, registers as `hapa-catalog-node`, and acknowledges snapshot/delta checkpoints only after local projection commits.
 
-CLI parity is `hapa-catalog overwind status --card-id <global-id> --expected-revision <n>` and `hapa-catalog overwind sync`.
+CLI parity is `hapa-catalog overwind status --card-id <global-id> --expected-revision <n>`, `hapa-catalog overwind convergence-portal --card-id <global-id> --expected-revision <n>`, and `hapa-catalog overwind sync`.

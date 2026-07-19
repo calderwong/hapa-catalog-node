@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { buildStargateConvergencePortal } from './domains/stargate-convergence-portal.mjs';
 
 const ORIGIN = 'hapa-catalog-node';
 const PRODUCT_TYPE = 'catalog_commerce_product';
@@ -231,6 +232,36 @@ export class CatalogOverwindSubscriber {
       quarantine: quarantine ? { reason: quarantine.reason, revision: Number(quarantine.revision), event_id: quarantine.event_id } : null,
       identity: { second_card_head_created: false, projection_owner: '.hapaCatalog', record_owner: 'Overwind' },
       commerce: { eligibility: 'not_inferred', source_only: true, offer_count: 0, sellable: false }
+    };
+  }
+  localDocument(cardId) {
+    const row = this.db.prepare('SELECT * FROM overwind_card_projection_heads WHERE card_id=?').get(cardId);
+    if (!row) return null;
+    return { ...JSON.parse(row.document_json), origin_local_id: row.origin_local_id, card_id: row.card_id, card_type: row.card_type, title: row.title, status: row.status, revision: Number(row.revision), event_id: row.event_id, event_digest: row.event_digest, ledger_position: Number(row.ledger_position), projection_updated_at: row.updated_at };
+  }
+  async convergencePortal(cardId, expectedRevision = 0) {
+    const document = this.localDocument(cardId);
+    if (!document) {
+      const error = new Error('Stargate Context Card is not present in the local Catalog projection.');
+      error.statusCode = 404;
+      throw error;
+    }
+    const projection = this.statusForCard(cardId, expectedRevision);
+    if (projection.card_type !== 'stargate_context') {
+      const error = new Error('Only projected Stargate Context Cards can open a Convergence Portal.');
+      error.statusCode = 422;
+      throw error;
+    }
+    const settled = await Promise.allSettled([this.history(cardId), this.lineage(cardId), this.comments(cardId)]);
+    const value = index => settled[index].status === 'fulfilled' ? settled[index].value : null;
+    const portal = buildStargateConvergencePortal({ document, projection, history: value(0), lineage: value(1), comments: value(2), observedAt: new Date().toISOString() });
+    return {
+      ...portal,
+      provider_states: {
+        history: settled[0].status === 'fulfilled' ? 'observed' : 'unavailable',
+        lineage: settled[1].status === 'fulfilled' ? 'observed' : 'unavailable',
+        comments: settled[2].status === 'fulfilled' ? 'observed' : 'unavailable'
+      }
     };
   }
   cardIdForProduct(id) { return this.db.prepare('SELECT card_id FROM overwind_card_projection_heads WHERE origin_local_id=?').get(`commerce-product/${id}`)?.card_id || ''; }
