@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { CatalogStore } from '../src/store.mjs';
-import { importGeneratedHapaCardCatalog, loadGeneratedHapaCardCatalog } from '../src/domains/hapa-card-catalog-import.mjs';
+import { importGeneratedHapaCardCatalog, isExtensionCatalog, loadGeneratedHapaCardCatalog } from '../src/domains/hapa-card-catalog-import.mjs';
 import { buildCatalogSource, HapaCatalogOverwindOrigin } from '../src/domains/overwind-card-origin.mjs';
 
 function flag(name, fallback = null) {
@@ -17,7 +17,10 @@ let origin;
 try {
   const catalog = loadGeneratedHapaCardCatalog(catalogDir);
   let overwindOrigin = { staged: false, replicated: false, reason: 'dry_run' };
-  if (!dryRun) {
+  // Reconciling tombstones every Card absent from the set it is given, so an extension catalog,
+  // which holds only its own products, must never be reconciled on its own.
+  if (!dryRun && isExtensionCatalog(catalog)) overwindOrigin = { staged: false, replicated: false, reason: 'extension_catalog_not_reconciled_alone' };
+  else if (!dryRun) {
     origin = new HapaCatalogOverwindOrigin(outboxDb);
     const governance = store.db.prepare('SELECT * FROM hapa_cards ORDER BY id').all();
     const reconcile = origin.reconcile(buildCatalogSource(catalog, governance));

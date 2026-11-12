@@ -634,11 +634,11 @@ async function route(req, res, core, sessions) {
   if (req.method === 'GET' && path === '/v1/card-catalog/status') return sendJson(res, 200, core.hapaCardCatalogStatus());
   if (req.method === 'POST' && path === '/v1/card-catalog/generate') {
     const body=await parseBody(req);const authz=await enforceScope(req,res,core,'catalog:write',body);if(!authz)return undefined;
-    return sendJson(res,200,core.generateHapaCardCatalog({commit:Boolean(body.commit),actor:body.actor||'api_client'}));
+    return sendJson(res,200,core.generateHapaCardCatalog({commit:Boolean(body.commit),actor:body.actor||'api_client',extension:body.extension||''}));
   }
   if (req.method === 'POST' && path === '/v1/card-catalog/import') {
     const body=await parseBody(req);const authz=await enforceScope(req,res,core,'catalog:write',body);if(!authz)return undefined;
-    return sendJson(res,200,core.importHapaCardCatalog({dry_run:Boolean(body.dry_run),actor:body.actor||'api_client'}));
+    return sendJson(res,200,core.importHapaCardCatalog({dry_run:Boolean(body.dry_run),actor:body.actor||'api_client',extension:body.extension||''}));
   }
   if (req.method === 'GET' && path === '/v1/card-products') {
     const options = queryObject(url);

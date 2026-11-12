@@ -7,10 +7,10 @@
   "properties": {
     "schema_version": { "const": "hapa.card-taxonomy.v1" },
     "source_family": {
-      "enum": ["hapa_dev_proto", "hapa_avatar_builder"]
+      "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
     },
     "product_class": {
-      "enum": ["protocol_card", "avatar_card"]
+      "enum": ["protocol_card", "avatar_card", "tarot_card", "song_card"]
     },
     "primary_category": {
       "enum": [
@@ -25,6 +25,8 @@
         "quests_and_missions",
         "nodes",
         "avatars",
+        "tarot",
+        "songs",
         "uncategorized"
       ]
     },

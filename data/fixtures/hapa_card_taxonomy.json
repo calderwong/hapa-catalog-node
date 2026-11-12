@@ -4,11 +4,15 @@
   "title": "Hapa Card commerce taxonomy",
   "source_families": [
     { "id": "hapa_dev_proto", "label": "Hapa Dev Proto" },
-    { "id": "hapa_avatar_builder", "label": "Hapa Avatar Builder" }
+    { "id": "hapa_avatar_builder", "label": "Hapa Avatar Builder" },
+    { "id": "hapa_avatar_builder_tarot", "label": "Hapa Avatar Builder Tarot" },
+    { "id": "hapa_avatar_builder_song", "label": "Hapa Avatar Builder Songs" }
   ],
   "product_classes": [
     { "id": "protocol_card", "label": "Protocol Card", "source_family": "hapa_dev_proto" },
-    { "id": "avatar_card", "label": "Avatar Card", "source_family": "hapa_avatar_builder" }
+    { "id": "avatar_card", "label": "Avatar Card", "source_family": "hapa_avatar_builder" },
+    { "id": "tarot_card", "label": "Tarot Card", "source_family": "hapa_avatar_builder_tarot" },
+    { "id": "song_card", "label": "Song Card", "source_family": "hapa_avatar_builder_song" }
   ],
   "categories": [
     { "id": "rules", "label": "Rules and Mechanics" },
@@ -22,6 +26,8 @@
     { "id": "quests_and_missions", "label": "Quests and Missions" },
     { "id": "nodes", "label": "Hapa Nodes" },
     { "id": "avatars", "label": "Avatars and Phamiliars" },
+    { "id": "tarot", "label": "Tarot Cards" },
+    { "id": "songs", "label": "Song Cards" },
     { "id": "uncategorized", "label": "Uncategorized" }
   ],
   "dev_proto_card_type_rules": [
@@ -43,6 +49,20 @@
     "topic_sources": ["teams.name"],
     "tag_sources": ["avatar.tags", "avatar.aliases"],
     "facet_sources": ["avatar.teams", "avatar.assets.type", "avatar.slots.status"]
+  },
+  "avatar_builder_tarot_rule": {
+    "rule_id": "tarot-card",
+    "primary_category": "tarot",
+    "topic_sources": ["decks.title", "sets.title"],
+    "tag_sources": ["card.keywords", "card.cardType"],
+    "facet_sources": ["card.cardType", "card.status", "card.deckIds", "card.setIds", "card.assets.type"]
+  },
+  "avatar_builder_song_rule": {
+    "rule_id": "song-card",
+    "primary_category": "songs",
+    "topic_sources": ["song.albumTitle"],
+    "tag_sources": ["song.tags"],
+    "facet_sources": ["song.albumId", "song.performancePerspective", "song.status", "song.media.type"]
   },
   "fallback_rule": {
     "rule_id": "unknown-card-type",

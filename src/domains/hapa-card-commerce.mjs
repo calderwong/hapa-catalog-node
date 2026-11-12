@@ -29,7 +29,16 @@ const CATEGORY_BASE_PRICE_MINOR = Object.freeze({
   quests_and_missions: 1400,
   nodes: 3000,
   avatars: 3500,
+  tarot: 900,
+  songs: 700,
   uncategorized: 800
+});
+
+const SOURCE_FAMILY_GROUP_LABEL = Object.freeze({
+  hapa_dev_proto: 'Hapa Dev Proto Cards',
+  hapa_avatar_builder: 'Hapa Avatar Builder Cards',
+  hapa_avatar_builder_tarot: 'Hapa Tarot Cards',
+  hapa_avatar_builder_song: 'Hapa Song Cards'
 });
 
 function slug(value) {
@@ -212,7 +221,7 @@ export function buildProductGroups(products = [], inventory = []) {
     const product = record.product;
     const taxonomy = product.taxonomy;
     const inv = inventoryByProduct.get(product.product_id);
-    add(`group:source:${slug(product.source_family)}`, product.source_family === 'hapa_dev_proto' ? 'Hapa Dev Proto Cards' : 'Hapa Avatar Builder Cards', 'source_family', product.product_id, `Source family ${product.source_family}`);
+    add(`group:source:${slug(product.source_family)}`, SOURCE_FAMILY_GROUP_LABEL[product.source_family] || 'Hapa Avatar Builder Cards', 'source_family', product.product_id, `Source family ${product.source_family}`);
     add(`group:category:${slug(taxonomy.primary_category)}`, taxonomy.primary_category.replaceAll('_', ' '), 'category', product.product_id, `Primary category ${taxonomy.primary_category}`);
     for (const topic of taxonomy.topics || []) add(`group:topic:${slug(topic)}`, topic, 'topic', product.product_id, `Taxonomy topic ${topic}`);
     for (const team of taxonomy.facets?.team || []) add(`group:team:${slug(team)}`, team, 'team', product.product_id, `Avatar team ${team}`);

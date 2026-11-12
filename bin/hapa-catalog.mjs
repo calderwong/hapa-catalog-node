@@ -245,8 +245,8 @@ if (command === 'help') {
       'card-catalog groups [--group-id <id>] [--group-type <type>] [--product-id <id>]',
       'card-catalog inventory [--product-id <id>|--sku <sku>]',
       'card-catalog quarantine [--status <status>] [--reason-code <code>]',
-      'card-catalog generate [--commit]',
-      'card-catalog import [--dry-run]',
+      'card-catalog generate [--commit] [--extension <id>]',
+      'card-catalog import [--dry-run] [--extension <id>]',
       'storefront contract|catalog [--query <text>] [--category <id>] [--media-type <type>] [--stock-state <state>] [--sort <mode>]',
       'storefront get --id <product-id-or-sku> [--session-key <key>]',
       'storefront recommendations [--product-id <id>] [--session-key <key>]',
@@ -1083,9 +1083,9 @@ if (command === 'help') {
 } else if (command === 'card-catalog' && args[1] === 'quarantine') {
   await withCore(core => core.hapaCardQuarantine({status:flag('--status',''),reason_code:flag('--reason-code','')}));
 } else if (command === 'card-catalog' && args[1] === 'generate') {
-  await withCore(core => core.generateHapaCardCatalog({commit:has('--commit'),actor:flag('--actor','cli')}));
+  await withCore(core => core.generateHapaCardCatalog({commit:has('--commit'),actor:flag('--actor','cli'),extension:flag('--extension','')}));
 } else if (command === 'card-catalog' && args[1] === 'import') {
-  await withCore(core => core.importHapaCardCatalog({dry_run:has('--dry-run'),actor:flag('--actor','cli')}));
+  await withCore(core => core.importHapaCardCatalog({dry_run:has('--dry-run'),actor:flag('--actor','cli'),extension:flag('--extension','')}));
 } else if (command === 'storefront' && args[1] === 'contract') {
   await withCore(core => core.storefrontContract());
 } else if (command === 'storefront' && args[1] === 'catalog') {

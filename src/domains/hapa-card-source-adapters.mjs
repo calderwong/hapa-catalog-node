@@ -9,7 +9,7 @@ export const DEFAULT_AVATAR_STORE_PATH = join(HAPA_AVATAR_BUILDER_ROOT, 'data', 
 export const DEFAULT_TAXONOMY_PATH = new URL('../../data/fixtures/hapa_card_taxonomy.json', import.meta.url);
 
 const MEDIA_TYPES = new Set(['image', 'video', 'model', 'audio', 'document', 'other']);
-const EMPTY_BUCKETS = Object.freeze({ image: 0, video: 0, model: 0, audio: 0, document: 0, other: 0 });
+export const EMPTY_BUCKETS = Object.freeze({ image: 0, video: 0, model: 0, audio: 0, document: 0, other: 0 });
 
 function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
@@ -54,13 +54,21 @@ export function normalizeSkuToken(value) {
   return normalizeSlug(value).toUpperCase();
 }
 
-function sortedUnique(values) {
+export function sortedUnique(values) {
   return [...new Set((values || []).map(normalizeSlug).filter(Boolean))].sort();
 }
 
-function sourceIdentity(sourceFamily, sourceId) {
-  const familySlug = sourceFamily === 'hapa_dev_proto' ? 'dev-proto' : 'avatar-builder';
-  const skuPrefix = sourceFamily === 'hapa_dev_proto' ? 'DEV' : 'AVATAR';
+const SOURCE_FAMILY_IDENTITY = Object.freeze({
+  hapa_dev_proto: { familySlug: 'dev-proto', skuPrefix: 'DEV' },
+  hapa_avatar_builder: { familySlug: 'avatar-builder', skuPrefix: 'AVATAR' },
+  hapa_avatar_builder_tarot: { familySlug: 'avatar-builder-tarot', skuPrefix: 'TAROT' },
+  hapa_avatar_builder_song: { familySlug: 'avatar-builder-song', skuPrefix: 'SONG' }
+});
+
+export function sourceIdentity(sourceFamily, sourceId) {
+  const family = SOURCE_FAMILY_IDENTITY[sourceFamily];
+  if (!family) throw new Error(`Unknown Hapa Card source family: ${sourceFamily}`);
+  const { familySlug, skuPrefix } = family;
   return {
     productId: `hapa-card:${familySlug}:${sourceId}`,
     skuId: `hapa-card-sku:${familySlug}:${sourceId}`,
@@ -76,7 +84,7 @@ function section(markdown, heading) {
   return match ? match[1].trim() : '';
 }
 
-function mediaType(value, mimeType = '') {
+export function mediaType(value, mimeType = '') {
   const normalized = normalizeSlug(value || String(mimeType).split('/')[0]);
   if (normalized === '3d' || normalized === 'mesh' || normalized === 'gltf' || normalized === 'glb') return 'model';
   if (MEDIA_TYPES.has(normalized)) return normalized;
@@ -88,7 +96,7 @@ function mediaType(value, mimeType = '') {
   return 'other';
 }
 
-function loadVocabulary(taxonomyPath = DEFAULT_TAXONOMY_PATH) {
+export function loadVocabulary(taxonomyPath = DEFAULT_TAXONOMY_PATH) {
   const path = taxonomyPath instanceof URL ? taxonomyPath : String(taxonomyPath);
   return JSON.parse(readFileSync(path, 'utf8'));
 }
@@ -135,7 +143,7 @@ function avatarTaxonomy(avatar, teams, assets, vocabulary) {
   };
 }
 
-function inventoryRecord({ identity, sourceFamily, units, quarantine = [], sourceSnapshotId = null }) {
+export function inventoryRecord({ identity, sourceFamily, units, quarantine = [], sourceSnapshotId = null }) {
   const buckets = { ...EMPTY_BUCKETS };
   for (const unit of units) buckets[unit.media_type] += 1;
   const total = Object.values(buckets).reduce((sum, count) => sum + count, 0);
@@ -472,17 +480,18 @@ export function readAvatarBuilderCardCatalog({
   };
 }
 
-export function combinedSourceSummary(devProto, avatarBuilder) {
+export function combinedSourceSummary(...sources) {
   const accepted = { ...EMPTY_BUCKETS, total: 0 };
-  for (const source of [devProto, avatarBuilder]) {
+  const sum = key => sources.reduce((total, source) => total + Number(source.summary[key] || 0), 0);
+  for (const source of sources) {
     for (const key of Object.keys(accepted)) accepted[key] += Number(source.summary.accepted_media[key] || 0);
   }
   return {
-    products: devProto.summary.products + avatarBuilder.summary.products,
-    skus: devProto.summary.skus + avatarBuilder.summary.skus,
-    products_with_inventory: devProto.summary.products_with_inventory + avatarBuilder.summary.products_with_inventory,
-    zero_inventory_products: devProto.summary.zero_inventory_products + avatarBuilder.summary.zero_inventory_products,
+    products: sum('products'),
+    skus: sum('skus'),
+    products_with_inventory: sum('products_with_inventory'),
+    zero_inventory_products: sum('zero_inventory_products'),
     accepted_media: accepted,
-    quarantined_media: devProto.summary.quarantined_media + avatarBuilder.summary.quarantined_media
+    quarantined_media: sum('quarantined_media')
   };
 }

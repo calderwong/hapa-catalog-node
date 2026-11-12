@@ -478,6 +478,7 @@ Hapa Cards are specialized products, but the classification does not create a co
 - `GET /v1/card-catalog/status` — artifact, manifest, validation, persisted counts, source snapshots/fingerprints, and last import receipt.
 - `POST /v1/card-catalog/generate` — `{ "commit": false }` previews; `{ "commit": true }` atomically regenerates and imports.
 - `POST /v1/card-catalog/import` — `{ "dry_run": true }` validates without writes; false transactionally replaces Card commerce projections.
+- Both accept `"extension": "avatar-builder-tarot-song"` to act on that extension catalog instead of the base catalog. An extension import only adds and updates its own products; an unknown id returns `unknown_card_catalog_extension`. See [Extension catalogs](HAPA_CARD_COMMERCE_RELEASE.md#extension-catalogs).
 - `GET /v1/card-products` — text plus source/category/topic/team/media/stock/offer/entity/group/price filters, facets, offer summaries, and typed inventory. Set `include_thumbnail=true` to add one page-bounded, image-first `primary_media` preview descriptor per result; the descriptor contains only media identity/type, same-origin preview URLs, readiness, timestamp, and allowlisted geometry.
 - `GET /v1/card-products/:id-or-sku` — one product with offers, parties, groups, inventory, provenance, and the same safe `primary_media` identity preview when available.
 - `GET /v1/card-offers`, `/v1/card-parties`, `/v1/card-groups`, `/v1/card-inventory`, `/v1/card-quarantine` — normalized commerce projections.

@@ -24,7 +24,7 @@
     "schema_version": { "const": "hapa.card-commerce-offer.v1" },
     "offer_id": {
       "type": "string",
-      "pattern": "^offer:hapa-card:(dev-proto|avatar-builder):[^\\s]+:[a-z0-9][a-z0-9-]*$"
+      "pattern": "^offer:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+:[a-z0-9][a-z0-9-]*$"
     },
     "offer_code": {
       "type": "string",
@@ -32,11 +32,11 @@
     },
     "product_id": {
       "type": "string",
-      "pattern": "^hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+      "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
     },
     "sku_id": {
       "type": "string",
-      "pattern": "^hapa-card-sku:(dev-proto|avatar-builder):[^\\s]+$"
+      "pattern": "^hapa-card-sku:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
     },
     "offer_type": {
       "enum": ["individual_license", "team_license", "studio_license", "bundle", "custom"]
@@ -112,7 +112,7 @@
       "properties": {
         "pool_id": {
           "type": "string",
-          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "allocation_mode": { "const": "shared_product_media_pool" },
         "availability_status": {

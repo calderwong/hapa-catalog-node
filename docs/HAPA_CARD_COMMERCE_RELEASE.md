@@ -33,6 +33,30 @@ Each product has one deterministic SKU, one shared typed media pool, one rights-
 - Groups/collections: [`hapa.card-product-group.v1.schema.json`](contracts/hapa.card-product-group.v1.schema.json) and [`HAPA_CARD_GROUPS_AND_COLLECTIONS.md`](HAPA_CARD_GROUPS_AND_COLLECTIONS.md).
 - New Card library: add a read-only adapter in `src/domains/hapa-card-source-adapters.mjs`, preserve source ID/path/fingerprint/lineage, add adapter fixtures, update the exact census, then regenerate.
 
+## Extension catalogs
+
+An extension catalog adds products from further Card libraries beside the base catalog. The base catalog and its accepted 2026-07-10 census (2,021 products, 7,915 media units) are not regenerated or changed by an extension.
+
+`avatar-builder-tarot-song` (added 2026-11-11, First Pass / Prototype Stage) projects Hapa Avatar Builder's Tarot library and song library as `tarot_card` and `song_card` products in the `hapa_avatar_builder_tarot` and `hapa_avatar_builder_song` source families. Product IDs match the browse projection in `src/domains/hapa-tarot-song-v2-adapter.mjs`.
+
+- **Sources, read only:** `$HAPA_AVATAR_BUILDER_ROOT/data/tarot-store.json` and `$HAPA_AVATAR_BUILDER_ROOT/data/hapa-songs-store.json`, through `src/domains/hapa-tarot-song-source-adapter.mjs`.
+- **Census:** these are live libraries with no accepted fixed census. The generator reconciles the catalog against the sum of its own source summaries, and the importer reconciles it against its generated summary.
+- **Not emitted:** lyrics, lyric timings, prompts, prompt notes, OCR text and knowledge notes. Buyer-facing text that holds a workstation path is dropped.
+- **Media:** a Tarot Card's units are its direct assets. A song's units are its linked media, its primary audio, and its registry cover when the cover file sits beside the primary audio. Inline `data:` media is registered without its payload and cannot back a license unit, so a Card with only inline media is out of stock.
+- **Offers and rights:** the same two fixture-reference offers per product and the same seed entity as the base catalog. A song's author and rights status stay in its product attributes. Prices are fixtures, not evidence of a commercial term.
+- **Collection:** `collection:platos-prawn-shop` (curated) holds every Tarot and song Card with at least one registered media unit. Read it with `GET /v1/storefront/catalog?group_id=collection:platos-prawn-shop`.
+- **Card history:** the Overwind Card origin is not updated. Reconciling tombstones every Card absent from the set it is given, so `scripts/import-hapa-card-catalog.mjs` skips it for an extension catalog and reports `extension_catalog_not_reconciled_alone`. Tarot and song products therefore have no Overwind Card history yet.
+- **Preview audio:** a song's primary audio is served whole as its buyer preview on loopback, because only video has a separate protected preview.
+
+```bash
+npm run cards:extension:generate
+npm run cards:extension:import -- --dry-run --db "$HAPA_CATALOG_STATE_ROOT/data/hapa-catalog.db"
+npm run cards:extension:import -- --db "$HAPA_CATALOG_STATE_ROOT/data/hapa-catalog.db"
+node bin/hapa-catalog.mjs card-catalog generate --extension avatar-builder-tarot-song --commit
+```
+
+A running service keeps its media readiness for a day; after a script import, call `GET /v1/storefront/media-readiness?force=true`.
+
 ## Operator workflow
 
 ```bash

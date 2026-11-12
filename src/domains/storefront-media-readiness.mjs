@@ -30,7 +30,7 @@ function candidateRoots(row) {
     }
   }
   if (row.source_family === 'hapa_dev_proto') roots.push(HAPA_WIKI_ROOT);
-  if (row.source_family === 'hapa_avatar_builder') {
+  if (String(row.source_family || '').startsWith('hapa_avatar_builder')) {
     roots.push(HAPA_AVATAR_BUILDER_ROOT);
     roots.push(join(HAPA_PINOKIO_ROOT, 'api', 'hapa-avatar-builder-desktop', 'app', 'data'));
   }

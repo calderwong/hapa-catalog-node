@@ -17,7 +17,7 @@ This census is derived from live source rather than manually maintained feature 
 | Storefront universes | 11 | `STOREFRONT_UNIVERSES` |
 | Manifest contract declarations | 25 | source-safe manifests |
 | Contract/schema artifacts | 88 | `docs/contracts/` |
-| Verification scripts | 123 | `package.json` |
+| Verification scripts | 125 | `package.json` |
 
 ## UI nodes
 
@@ -295,9 +295,9 @@ Full command inventory: [CLI reference](CLI.md).
 
 ## Source fingerprints
 
-- `server_sha256`: `9d8cadcd457ac5d21ae336928d3ded4be97ef278a09041bd392f0eaa07958b77`
-- `cli_sha256`: `c909ba52c7a4da0d5c2b434de44f58c2f97167463b1e6538adeebeff0176e476`
-- `web_app_sha256`: `4a7789333c5d9f89da7ce8f9229c6f69ff2479d09780489d4fa54be078e3d202`
+- `server_sha256`: `65ac5be980a3cc473716df4c01bb86c95e50a9601f434cbf828049ee73e373f6`
+- `cli_sha256`: `b2fb0fbb92325cb91beef254834b44e2f71840ef8ef9ead5a1fd3d72e39d6031`
+- `web_app_sha256`: `c4f37e34f23a10c825fe72efe3772c32f531140d31ce70196ec8876785ffe25c`
 - `web_index_sha256`: `b80744fe7c31b06114d3126a1fcda301d2e64fd809efe93474610fb6275ef384`
 - `hapa_node_sha256`: `01ae59f470de34c2b9e5d859d2a4930012be377e510cbe4647413d4854cb1321`
 - `manifest_sha256`: `7f769ef3c5ae4ed48c2801473ccc3e94e749439e53947712c27515f8ed3c142d`

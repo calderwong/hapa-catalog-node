@@ -4,6 +4,13 @@ import { join, resolve } from 'node:path';
 import { HAPA_AVATAR_BUILDER_ROOT, HAPA_WIKI_ROOT } from '../path-defaults.mjs';
 
 const STABLE_FALLBACK_AT = '2026-07-10T00:00:00.000Z';
+const BASE_SOURCE_FAMILIES = Object.freeze(['hapa_dev_proto', 'hapa_avatar_builder']);
+const SOURCE_FAMILY_PATHS = Object.freeze({
+  hapa_dev_proto: join(HAPA_WIKI_ROOT, 'Cards', 'Hapa Dev Proto Cards'),
+  hapa_avatar_builder: join(HAPA_AVATAR_BUILDER_ROOT, 'data', 'avatar-store.json'),
+  hapa_avatar_builder_tarot: join(HAPA_AVATAR_BUILDER_ROOT, 'data', 'tarot-store.json'),
+  hapa_avatar_builder_song: join(HAPA_AVATAR_BUILDER_ROOT, 'data', 'hapa-songs-store.json')
+});
 
 function encode(value) {
   return JSON.stringify(value ?? null);
@@ -33,7 +40,42 @@ export function loadGeneratedHapaCardCatalog(catalogDir = 'data/generated/hapa-c
   };
 }
 
+export function isExtensionCatalog(catalog) {
+  return catalog?.summary?.catalog_profile === 'extension';
+}
+
+/**
+ * An extension catalog adds products to the base catalog. It has no fixed accepted census, so it is
+ * reconciled against its own generated summary, and it may not restate a base source family.
+ */
+function validateExtensionCatalog(catalog) {
+  const errors = [];
+  const summary = catalog.summary || {};
+  const families = Object.keys(summary.source_summaries || {});
+  if (!catalog.validation?.ok) errors.push('Generated validation receipt is not ok.');
+  if (!String(summary.extension_id || '').trim()) errors.push('Extension catalog is missing extension_id.');
+  if (!families.length) errors.push('Extension catalog names no source families.');
+  for (const family of families) {
+    if (!SOURCE_FAMILY_PATHS[family]) errors.push(`Extension source family ${family} has no registered source path.`);
+    if (BASE_SOURCE_FAMILIES.includes(family)) errors.push(`Extension catalog may not restate base source family ${family}.`);
+  }
+  if (catalog.products.some(record => !families.includes(record.product.source_family))) errors.push('Extension product is outside the declared source families.');
+  if (catalog.products.length !== summary.product_count) errors.push('Product count does not match the extension summary.');
+  if (catalog.offers.length !== summary.offer_count || catalog.offers.length !== catalog.products.length * 2) errors.push('Offer count does not match the extension summary.');
+  if (catalog.inventory.length !== catalog.products.length) errors.push('Every extension product must have one inventory pool.');
+  if (catalog.inventory.reduce((sum, item) => sum + item.pool.total_units, 0) !== summary.accepted_media_inventory?.total) errors.push('Accepted media units do not match the extension summary.');
+  if (catalog.parties.entities.length !== 1) errors.push('Expected one seed commerce entity.');
+  if (catalog.parties.product_rights.length !== catalog.products.length) errors.push('Every extension product must have one product right.');
+  if (catalog.parties.offer_party_assignments.length !== summary.offer_party_assignment_count) errors.push('Offer party assignments do not match the extension summary.');
+  if (catalog.quarantine.length !== summary.quarantined_media_count) errors.push('Quarantine records do not match the extension summary.');
+  const mediaUnits = catalog.inventory.flatMap(record => record.units || []);
+  if (new Set(mediaUnits.map(item => item.media_unit_id)).size !== mediaUnits.length) errors.push('Media unit IDs must be unique.');
+  if (new Set(mediaUnits.map(item => `${item.pool_id}:${item.assignment_key}`)).size !== mediaUnits.length) errors.push('Media pool assignment keys must be unique.');
+  return { ok: errors.length === 0, errors };
+}
+
 export function validateGeneratedHapaCardCatalog(catalog) {
+  if (isExtensionCatalog(catalog)) return validateExtensionCatalog(catalog);
   const errors = [];
   if (!catalog.validation?.ok) errors.push('Generated validation receipt is not ok.');
   if (catalog.products.length !== 2021) errors.push('Expected 2,021 products.');
@@ -51,18 +93,12 @@ export function validateGeneratedHapaCardCatalog(catalog) {
 }
 
 function sourceSnapshots(catalog) {
-  const configs = [
-    {
-      family: 'hapa_dev_proto',
-      sourcePath: join(HAPA_WIKI_ROOT, 'Cards', 'Hapa Dev Proto Cards'),
-      summary: catalog.summary.source_summaries.hapa_dev_proto
-    },
-    {
-      family: 'hapa_avatar_builder',
-      sourcePath: join(HAPA_AVATAR_BUILDER_ROOT, 'data', 'avatar-store.json'),
-      summary: catalog.summary.source_summaries.hapa_avatar_builder
-    }
-  ];
+  const families = isExtensionCatalog(catalog) ? Object.keys(catalog.summary.source_summaries) : BASE_SOURCE_FAMILIES;
+  const configs = families.map(family => ({
+    family,
+    sourcePath: SOURCE_FAMILY_PATHS[family],
+    summary: catalog.summary.source_summaries[family]
+  }));
   return configs.map(config => {
     const fingerprint = config.summary.source_store_sha256 || sha256Json(config.summary);
     return {
@@ -76,7 +112,7 @@ function sourceSnapshots(catalog) {
       status: 'accepted',
       truth_status: 'source_backed',
       summary: config.summary,
-      created_at: STABLE_FALLBACK_AT
+      created_at: isExtensionCatalog(catalog) ? new Date().toISOString() : STABLE_FALLBACK_AT
     };
   });
 }
@@ -104,7 +140,7 @@ export function importGeneratedHapaCardCatalog(store, catalog, { dryRun = false,
     products: catalog.products.length,
     skus: catalog.products.length,
     entities: catalog.parties.entities.length,
-    source_snapshots: 2,
+    source_snapshots: sourceSnapshots(catalog).length,
     media_pools: catalog.inventory.length,
     media_units: catalog.summary.accepted_media_inventory.total,
     quarantine: catalog.quarantine.length,
@@ -189,7 +225,7 @@ export function importGeneratedHapaCardCatalog(store, catalog, { dryRun = false,
     }
 
     const counts = projectionCounts(db);
-    db.prepare('INSERT INTO audit_events (id, actor, action, object_type, object_id, summary, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(`audit_hapa_card_import_${Date.now()}`, actor, 'hapa_card_catalog_import', 'hapa_card_catalog', catalog.summary.schema_version, 'Imported source-backed Hapa Card commerce catalog without destructive projection resets.', encode({ expected, counts, truth_status: catalog.summary.truth_status, source_mutations: 0, projection_mode: 'append_preserving_upsert', history_owner: 'overwind-card-origin.sqlite3' }), ts);
+    db.prepare('INSERT INTO audit_events (id, actor, action, object_type, object_id, summary, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(`audit_hapa_card_import_${Date.now()}`, actor, 'hapa_card_catalog_import', 'hapa_card_catalog', catalog.summary.schema_version, 'Imported source-backed Hapa Card commerce catalog without destructive projection resets.', encode({ expected, counts, catalog_profile: catalog.summary.catalog_profile || 'base', extension_id: catalog.summary.extension_id || null, truth_status: catalog.summary.truth_status, source_mutations: 0, projection_mode: 'append_preserving_upsert', history_owner: 'overwind-card-origin.sqlite3' }), ts);
     db.exec('COMMIT');
     return { ok: true, dry_run: false, committed: true, validation, expected, counts, audit_at: ts };
   } catch (error) {

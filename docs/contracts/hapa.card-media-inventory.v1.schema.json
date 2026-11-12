@@ -36,18 +36,18 @@
       "properties": {
         "pool_id": {
           "type": "string",
-          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "product_id": {
           "type": "string",
-          "pattern": "^hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "sku_id": {
           "type": "string",
-          "pattern": "^hapa-card-sku:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^hapa-card-sku:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "source_family": {
-          "enum": ["hapa_dev_proto", "hapa_avatar_builder"]
+          "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
         },
         "inventory_semantics": { "const": "one_assignable_media_record_one_unit" },
         "buckets": {
@@ -88,15 +88,15 @@
       "properties": {
         "media_unit_id": {
           "type": "string",
-          "pattern": "^media-unit:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^media-unit:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "pool_id": {
           "type": "string",
-          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "product_id": {
           "type": "string",
-          "pattern": "^hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "source_media_id": { "type": "string", "minLength": 1 },
         "media_type": { "$ref": "#/$defs/media_type" },
@@ -108,7 +108,7 @@
         "source_path": { "type": ["string", "null"] },
         "mime_type": { "type": ["string", "null"] },
         "source_authority": {
-          "enum": ["dev_proto_media_projection", "avatar_card_direct_asset"]
+          "enum": ["dev_proto_media_projection", "avatar_card_direct_asset", "tarot_card_direct_asset", "song_card_media_link", "song_card_primary_audio", "song_card_registry_cover"]
         },
         "status": { "const": "assignable" },
         "attributes": { "type": "object" },
@@ -136,7 +136,7 @@
       "properties": {
         "quarantine_id": { "type": "string", "minLength": 1 },
         "source_family": {
-          "enum": ["hapa_dev_proto", "hapa_avatar_builder"]
+          "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
         },
         "source_media_id": { "type": "string", "minLength": 1 },
         "candidate_product_id": { "type": ["string", "null"] },

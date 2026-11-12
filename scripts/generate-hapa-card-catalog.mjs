@@ -32,7 +32,22 @@ function uniqueCount(values) {
   return new Set(values).size;
 }
 
-function validateCatalog(catalog) {
+/** The media and product census accepted for the base catalog on 2026-07-10. */
+export const ACCEPTED_BASE_CENSUS = Object.freeze({
+  products: 2021,
+  media_units: 7915,
+  buckets: Object.freeze({ image: 4506, video: 3408, model: 1, audio: 0, document: 0, other: 0 }),
+  quarantine: 2
+});
+
+const count = value => Number(value).toLocaleString('en-US');
+
+/**
+ * Check a generated catalog's internal contracts and reconcile it against an expected census.
+ * The base catalog reconciles against the accepted census; an extension catalog passes the census
+ * summed from its own source summaries.
+ */
+export function validateCatalog(catalog, expected = ACCEPTED_BASE_CENSUS) {
   const errors = [];
   const products = catalog.products;
   const inventory = catalog.inventory;
@@ -43,7 +58,7 @@ function validateCatalog(catalog) {
   const skuIds = new Set(products.map(record => record.sku.sku_id));
   const poolByProduct = new Map(inventory.map(record => [record.pool.product_id, record.pool]));
 
-  if (products.length !== 2021 || productIds.size !== 2021 || skuIds.size !== 2021) errors.push('Expected 2,021 unique products and SKUs.');
+  if (products.length !== expected.products || productIds.size !== expected.products || skuIds.size !== expected.products) errors.push(`Expected ${count(expected.products)} unique products and SKUs.`);
   if (inventory.length !== products.length) errors.push('Every product must have one inventory pool.');
   if (offers.length !== products.length * 2) errors.push('Every product must have exactly two seed offers.');
   if (uniqueCount(offers.map(offer => offer.offer_id)) !== offers.length) errors.push('Offer IDs must be unique.');
@@ -86,9 +101,9 @@ function validateCatalog(catalog) {
       mediaUnitIds.add(unit.media_unit_id);
     }
   }
-  if (portfolioTotal !== 7915 || mediaUnitIds.size !== 7915) errors.push('Expected 7,915 accepted and unique media units.');
-  if (JSON.stringify(portfolioBuckets) !== JSON.stringify({ image: 4506, video: 3408, model: 1, audio: 0, document: 0, other: 0 })) errors.push('Portfolio media buckets do not match the accepted census.');
-  if (catalog.quarantine.length !== 2) errors.push('Expected two preserved source quarantine records.');
+  if (portfolioTotal !== expected.media_units || mediaUnitIds.size !== expected.media_units) errors.push(`Expected ${count(expected.media_units)} accepted and unique media units.`);
+  if (Object.keys(portfolioBuckets).some(type => portfolioBuckets[type] !== Number(expected.buckets[type] || 0))) errors.push('Portfolio media buckets do not match the accepted census.');
+  if (catalog.quarantine.length !== expected.quarantine) errors.push(expected.quarantine === 2 ? 'Expected two preserved source quarantine records.' : `Expected ${count(expected.quarantine)} preserved source quarantine records.`);
 
   const groupIds = new Set();
   const groupedProducts = new Set();

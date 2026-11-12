@@ -50,6 +50,7 @@ import { createCardProviderConformanceStore } from './domains/card-provider-conf
 import { createCardMerchandisingControl } from './domains/card-merchandising-control.mjs';
 import { createCompositionPersistence } from './domains/composition-persistence.mjs';
 import { generateCatalog, writeCatalogAtomically } from '../scripts/generate-hapa-card-catalog.mjs';
+import { generateTarotSongExtensionCatalog, TAROT_SONG_EXTENSION_DIR, TAROT_SONG_EXTENSION_ID } from '../scripts/generate-hapa-card-extension-catalog.mjs';
 import { GovernedMetricRegistry } from './domains/metric-registry/registry.mjs';
 import { buildCertifiedMetricCatalog } from './domains/metric-library/certified-catalog.mjs';
 import { createSemanticQueryPlanner } from './domains/semantic-query-planner.mjs';
@@ -2418,10 +2419,20 @@ export class CatalogCore {
   storefrontProductMedia(id, options = {}) { return this.storefront.mediaList(id, options); }
   storefrontMediaReadiness(options = {}) { return this.storefront.readiness(options); }
 
-  generateHapaCardCatalog({ commit = false, actor = 'local_operator' } = {}) {
-    const catalog = generateCatalog();
+  /** Extension catalogs add products beside the base catalog; `extension` selects one by id. */
+  hapaCardCatalogExtension(extension = '') {
+    const id = String(extension || '').trim();
+    if (!id) return null;
+    if (id !== TAROT_SONG_EXTENSION_ID) return { ok: false, error: 'unknown_card_catalog_extension', extension: id, known_extensions: [TAROT_SONG_EXTENSION_ID] };
+    return { ok: true, extension: id, artifactRoot: `${this.config.root}/${TAROT_SONG_EXTENSION_DIR}`, generate: generateTarotSongExtensionCatalog };
+  }
+
+  generateHapaCardCatalog({ commit = false, actor = 'local_operator', extension = '' } = {}) {
+    const selected = this.hapaCardCatalogExtension(extension);
+    if (selected && !selected.ok) return selected;
+    const catalog = selected ? selected.generate() : generateCatalog();
     if (!commit) return { ok: true, dry_run: true, committed: false, summary: catalog.summary, validation: catalog.validation };
-    const artifactRoot = `${this.config.root}/data/generated/hapa-card-catalog`;
+    const artifactRoot = selected ? selected.artifactRoot : `${this.config.root}/data/generated/hapa-card-catalog`;
     const write = writeCatalogAtomically(catalog, artifactRoot);
     const loaded = loadGeneratedHapaCardCatalog(artifactRoot);
     const imported = importGeneratedHapaCardCatalog(this.store, loaded, { actor });
@@ -2429,8 +2440,10 @@ export class CatalogCore {
     return { ...imported, generated: true, artifact_root: write.output_dir, summary: catalog.summary };
   }
 
-  importHapaCardCatalog({ dry_run = false, actor = 'local_operator' } = {}) {
-    const root = `${this.config.root}/data/generated/hapa-card-catalog`;
+  importHapaCardCatalog({ dry_run = false, actor = 'local_operator', extension = '' } = {}) {
+    const selected = this.hapaCardCatalogExtension(extension);
+    if (selected && !selected.ok) return selected;
+    const root = selected ? selected.artifactRoot : `${this.config.root}/data/generated/hapa-card-catalog`;
     const result = importGeneratedHapaCardCatalog(this.store, loadGeneratedHapaCardCatalog(root), { dryRun: dry_run, actor });
     if (!dry_run && result.ok) result.media_readiness = this.storefrontMediaReadiness({ force: true });
     return result;

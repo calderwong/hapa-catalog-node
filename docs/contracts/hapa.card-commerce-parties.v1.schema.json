@@ -65,7 +65,7 @@
         "right_id": { "type": "string", "minLength": 1 },
         "product_id": {
           "type": "string",
-          "pattern": "^hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "entity_id": {
           "type": "string",

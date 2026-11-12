@@ -37,16 +37,16 @@
       "properties": {
         "product_id": {
           "type": "string",
-          "pattern": "^hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "source_family": {
-          "enum": ["hapa_dev_proto", "hapa_avatar_builder"]
+          "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
         },
         "source_card_id": { "$ref": "#/$defs/non_empty_string" },
         "name": { "$ref": "#/$defs/non_empty_string" },
         "description": { "type": "string" },
         "product_class": {
-          "enum": ["protocol_card", "avatar_card"]
+          "enum": ["protocol_card", "avatar_card", "tarot_card", "song_card"]
         },
         "lifecycle": {
           "enum": ["draft", "active", "inactive", "archived"]
@@ -95,15 +95,15 @@
       "properties": {
         "sku_id": {
           "type": "string",
-          "pattern": "^hapa-card-sku:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^hapa-card-sku:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "sku": {
           "type": "string",
-          "pattern": "^HCARD-(DEV|AVATAR)-[A-Z0-9-]+$"
+          "pattern": "^HCARD-(DEV|AVATAR|TAROT|SONG)-[A-Z0-9-]+$"
         },
         "product_id": {
           "type": "string",
-          "pattern": "^hapa-card:(dev-proto|avatar-builder):[^\\s]+$"
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
         },
         "name": { "$ref": "#/$defs/non_empty_string" },
         "status": {
@@ -140,12 +140,12 @@
       "properties": {
         "truth_status": { "const": "source_backed" },
         "source_family": {
-          "enum": ["hapa_dev_proto", "hapa_avatar_builder"]
+          "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
         },
         "source_card_id": { "$ref": "#/$defs/non_empty_string" },
         "source_path": { "$ref": "#/$defs/non_empty_string" },
         "source_contract": {
-          "enum": ["hapa_dev_proto_card", "hapa_dev_proto_card_pointer", "hapa.avatar-card.v1"]
+          "enum": ["hapa_dev_proto_card", "hapa_dev_proto_card_pointer", "hapa.avatar-card.v1", "hapa.tarot-card.v1", "hapa.song-card.v1"]
         },
         "source_fingerprint": { "type": ["string", "null"] },
         "source_created_at": { "type": ["string", "null"], "format": "date-time" },
@@ -186,6 +186,38 @@
         "properties": {
           "product": {
             "properties": { "product_class": { "const": "avatar_card" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product": {
+            "properties": { "source_family": { "const": "hapa_avatar_builder_tarot" } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "product": {
+            "properties": { "product_class": { "const": "tarot_card" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product": {
+            "properties": { "source_family": { "const": "hapa_avatar_builder_song" } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "product": {
+            "properties": { "product_class": { "const": "song_card" } }
           }
         }
       }

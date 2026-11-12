@@ -148,8 +148,8 @@ The CLI emits JSON. It uses the same core feature spine as API, web, Electron, t
 - `card-catalog groups [--group-id <id>] [--group-type <type>] [--product-id <id>]` — consult owning protocol
 - `card-catalog inventory [--product-id <id>|--sku <sku>]` — consult owning protocol
 - `card-catalog quarantine [--status <status>] [--reason-code <code>]` — consult owning protocol
-- `card-catalog generate [--commit]` — consult owning protocol
-- `card-catalog import [--dry-run]` — consult owning protocol
+- `card-catalog generate [--commit] [--extension <id>]` — consult owning protocol
+- `card-catalog import [--dry-run] [--extension <id>]` — consult owning protocol
 
 ### `cards` (4)
 
