@@ -9,9 +9,9 @@ This census is derived from live source rather than manually maintained feature 
 
 | Surface | Count | Owning source |
 | --- | ---: | --- |
-| HTTP route declarations | 490 | `src/server.mjs` |
+| HTTP route declarations | 493 | `src/server.mjs` |
 | HTTP route families | 127 | generated grouping |
-| CLI commands | 286 | `hapa-catalog help` |
+| CLI commands | 289 | `hapa-catalog help` |
 | CLI command families | 86 | generated grouping |
 | Management UI views | 22 | `VIEW_NODE_LABELS` |
 | Storefront universes | 11 | `STOREFRONT_UNIVERSES` |
@@ -178,7 +178,7 @@ This census is derived from live source rather than manually maintained feature 
 - `v1/signal-subscriptions`: 2 declared routes
 - `v1/signals`: 3 declared routes
 - `v1/sourcing`: 6 declared routes
-- `v1/storefront`: 30 declared routes
+- `v1/storefront`: 33 declared routes
 - `v1/summary`: 1 declared routes
 - `v1/telemetry`: 4 declared routes
 - `v1/trust`: 2 declared routes
@@ -275,7 +275,7 @@ Full route-level inventory: [API reference](API_REFERENCE.md).
 - `signals`: 7 commands
 - `sourcing`: 2 commands
 - `spend`: 1 commands
-- `storefront`: 16 commands
+- `storefront`: 19 commands
 - `summary`: 1 commands
 - `telemetry`: 2 commands
 - `trust`: 1 commands
@@ -295,8 +295,8 @@ Full command inventory: [CLI reference](CLI.md).
 
 ## Source fingerprints
 
-- `server_sha256`: `65ac5be980a3cc473716df4c01bb86c95e50a9601f434cbf828049ee73e373f6`
-- `cli_sha256`: `b2fb0fbb92325cb91beef254834b44e2f71840ef8ef9ead5a1fd3d72e39d6031`
+- `server_sha256`: `d05e892b15ddb283a6e482a670b9eeeab7bc88a7721469a02dcfac128fb2abb0`
+- `cli_sha256`: `2df82335a55abe5b5ef8ae863a9eecade5298665f948d8539f5c8bef3a290c7f`
 - `web_app_sha256`: `c4f37e34f23a10c825fe72efe3772c32f531140d31ce70196ec8876785ffe25c`
 - `web_index_sha256`: `b80744fe7c31b06114d3126a1fcda301d2e64fd809efe93474610fb6275ef384`
 - `hapa_node_sha256`: `01ae59f470de34c2b9e5d859d2a4930012be377e510cbe4647413d4854cb1321`

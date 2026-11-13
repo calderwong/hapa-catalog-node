@@ -28,7 +28,7 @@ The CLI emits JSON. It uses the same core feature spine as API, web, Electron, t
 - Local mutation/governed-command verbs include `save`, `create`, `upsert`, `append`, `import`, `commit`, `execute`, `run`, `transition`, `apply`, `generate`, `promote`, `rebuild`, `sync`, `rotate`, `reconcile`, `rollback`, `retire`, `revoke`, `place`, and `merge`.
 - No verb alone authorizes an external write. Provider and source effects require the independent Action Contract, authority, credential reference, precondition, idempotency, receipt, and reconciliation path.
 
-## Commands (286)
+## Commands (289)
 
 ### `a2a` (7)
 
@@ -536,7 +536,7 @@ The CLI emits JSON. It uses the same core feature spine as API, web, Electron, t
 
 - `spend cockpit|preview|commit [--id <scenario-id>] [--file <path>]` — consult owning protocol
 
-### `storefront` (16)
+### `storefront` (19)
 
 - `storefront contract|catalog [--query <text>] [--category <id>] [--media-type <type>] [--stock-state <state>] [--sort <mode>]` — consult owning protocol
 - `storefront get --id <product-id-or-sku> [--session-key <key>]` — consult owning protocol
@@ -552,6 +552,9 @@ The CLI emits JSON. It uses the same core feature spine as API, web, Electron, t
 - `storefront deck-compare --file <json>` — consult owning protocol
 - `storefront owned [--session-key <key>] [--equipped-proposal-ids <ids>] [--source-equipped-ids <ids>]` — consult owning protocol
 - `storefront source-reveals` — consult owning protocol
+- `storefront listing-proposals [--session-key <key>]` — consult owning protocol
+- `storefront propose-listing --file <json>` — consult owning protocol
+- `storefront withdraw-listing --id <proposal-id> [--session-key <key>]` — consult owning protocol
 - `storefront order --id <order-id> [--session-key <key>]` — consult owning protocol
 - `storefront cart|compare|wishlist|checkout|place-order --file <json>` — consult owning protocol
 

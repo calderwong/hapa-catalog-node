@@ -2401,6 +2401,9 @@ export class CatalogCore {
   storefrontOrders(sessionKey = '') { return this.storefront.orders(sessionKey); }
   storefrontOrder(id, sessionKey = '') { return this.storefront.order(id, sessionKey); }
   storefrontOwnedVault(sessionKey = '', options = {}) { return this.storefront.ownedVault(sessionKey, options); }
+  storefrontListingProposals(sessionKey = '') { return this.storefront.listingProposals(sessionKey); }
+  storefrontProposeListing(sessionKey = '', input = {}) { return this.storefront.proposeListing(sessionKey, input); }
+  storefrontWithdrawListing(sessionKey = '', proposalId = '') { return this.storefront.withdrawListing(sessionKey, proposalId); }
   storefrontSourceReveals() {
     if (!this._storefrontSourceReveals) this._storefrontSourceReveals = buildSourceSpecificRevealSuite({
       hell_week: buildHellWeekV2Projection(),

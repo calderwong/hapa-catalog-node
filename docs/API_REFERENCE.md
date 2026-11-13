@@ -14,7 +14,7 @@ Default base URL: `http://127.0.0.1:8770`. Public loopback resources are `GET /`
 - Pagination, watermarks, freshness, truth class, privacy suppression, and degraded/local-stale state remain explicit on supporting families.
 - External writes are disabled unless a separately governed provider/action contract is configured and authorized.
 
-## Declared routes (490)
+## Declared routes (493)
 
 ### `auth` (3)
 
@@ -795,7 +795,7 @@ Default base URL: `http://127.0.0.1:8770`. Public loopback resources are `GET /`
 - `GET /v1/sourcing/templates` — read
 - `POST /v1/sourcing/templates` — mutation or command
 
-### `v1/storefront` (30)
+### `v1/storefront` (33)
 
 - `POST /v1/storefront/cart` — mutation or command
 - `GET /v1/storefront/catalog` — read
@@ -808,6 +808,9 @@ Default base URL: `http://127.0.0.1:8770`. Public loopback resources are `GET /`
 - `POST /v1/storefront/decks/compare` — mutation or command
 - `GET /v1/storefront/events` — read
 - `POST /v1/storefront/events` — mutation or command
+- `GET /v1/storefront/listing-proposals` — read
+- `POST /v1/storefront/listing-proposals` — mutation or command
+- `POST /v1/storefront/listing-proposals/:id/withdraw` — mutation or command; pattern route
 - `GET /v1/storefront/media-readiness` — read
 - `GET /v1/storefront/media/:id` — read; pattern route
 - `HEAD /v1/storefront/media/:id` — read; pattern route

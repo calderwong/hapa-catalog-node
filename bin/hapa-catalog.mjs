@@ -261,6 +261,9 @@ if (command === 'help') {
       'storefront deck-compare --file <json>',
       'storefront owned [--session-key <key>] [--equipped-proposal-ids <ids>] [--source-equipped-ids <ids>]',
       'storefront source-reveals',
+      'storefront listing-proposals [--session-key <key>]',
+      'storefront propose-listing --file <json>',
+      'storefront withdraw-listing --id <proposal-id> [--session-key <key>]',
       'storefront order --id <order-id> [--session-key <key>]',
       'storefront cart|compare|wishlist|checkout|place-order --file <json>',
       'mdm detect [--threshold <0-1>]',
@@ -1118,6 +1121,14 @@ if (command === 'help') {
   await withCore(core => core.storefrontOrders(flag('--session-key','local-buyer')));
 } else if (command === 'storefront' && args[1] === 'owned') {
   await withCore(core => core.storefrontOwnedVault(flag('--session-key','local-buyer'),{equipped_proposal_ids:flag('--equipped-proposal-ids',''),source_equipped_ids:flag('--source-equipped-ids','')}));
+} else if (command === 'storefront' && args[1] === 'listing-proposals') {
+  await withCore(core => core.storefrontListingProposals(flag('--session-key','local-buyer')));
+} else if (command === 'storefront' && args[1] === 'propose-listing') {
+  const file=flag('--file');
+  if(!file){print({ok:false,error_code:'missing_file',message:'--file is required'});process.exitCode=1;}
+  else { const body=await readJsonFile(file); await withCore(core => core.storefrontProposeListing(body.session_key||'local-buyer',body)); }
+} else if (command === 'storefront' && args[1] === 'withdraw-listing') {
+  await withCore(core => core.storefrontWithdrawListing(flag('--session-key','local-buyer'),flag('--id','')));
 } else if (command === 'storefront' && args[1] === 'source-reveals') {
   await withCore(core => core.storefrontSourceReveals());
 } else if (command === 'storefront' && args[1] === 'order') {

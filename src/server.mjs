@@ -712,6 +712,9 @@ async function route(req, res, core, sessions) {
   if (req.method === 'GET' && path === '/v1/storefront/quote') return sendJson(res,200,core.storefrontQuote(url.searchParams.get('session_key')||'',queryObject(url)));
   if (req.method === 'GET' && path === '/v1/storefront/orders') return sendJson(res,200,core.storefrontOrders(url.searchParams.get('session_key')||''));
   if (req.method === 'GET' && path === '/v1/storefront/owned') return sendJson(res,200,core.storefrontOwnedVault(url.searchParams.get('session_key')||'',queryObject(url)));
+  if (req.method === 'GET' && path === '/v1/storefront/listing-proposals') return sendJson(res,200,core.storefrontListingProposals(url.searchParams.get('session_key')||''));
+  if (req.method === 'POST' && path === '/v1/storefront/listing-proposals') { const body=await parseBody(req);const result=core.storefrontProposeListing(body.session_key||'',body);return sendJson(res,storefrontStatus(result),result); }
+  if (req.method === 'POST' && /^\/v1\/storefront\/listing-proposals\/[^/]+\/withdraw$/.test(path)) { const body=await parseBody(req);const result=core.storefrontWithdrawListing(body.session_key||'',decodeURIComponent(path.split('/')[4]));return sendJson(res,storefrontStatus(result),result); }
   if (req.method === 'GET' && path === '/v1/storefront/source-reveals') return sendJson(res,200,core.storefrontSourceReveals());
   if (req.method === 'GET' && /^\/v1\/storefront\/orders\/[^/]+$/.test(path)) return sendJson(res,200,core.storefrontOrder(decodeURIComponent(path.split('/').pop()),url.searchParams.get('session_key')||''));
   if (req.method === 'GET' && path === '/v1/storefront/events') return sendJson(res,200,core.storefrontEvents(queryObject(url)));

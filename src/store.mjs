@@ -1191,6 +1191,24 @@ export class CatalogStore {
         created_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS idx_storefront_events_lookup ON storefront_events(event_type, created_at);
+      CREATE TABLE IF NOT EXISTS storefront_listing_proposals (
+        id TEXT PRIMARY KEY,
+        proposal_number TEXT NOT NULL UNIQUE,
+        session_id TEXT NOT NULL REFERENCES storefront_sessions(id),
+        idempotency_key TEXT NOT NULL UNIQUE,
+        entitlement_id TEXT NOT NULL REFERENCES storefront_entitlements(id),
+        product_id TEXT NOT NULL REFERENCES products(id),
+        sku TEXT NOT NULL,
+        seller TEXT NOT NULL DEFAULT '{}',
+        asking_price_minor INTEGER NOT NULL,
+        currency TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'proposed',
+        truth TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_listing_proposals_session ON storefront_listing_proposals(session_id, created_at);
+      CREATE INDEX IF NOT EXISTS idx_storefront_listing_proposals_entitlement ON storefront_listing_proposals(entitlement_id, status);
       CREATE TABLE IF NOT EXISTS storefront_order_lifecycle_facts (
         id TEXT PRIMARY KEY,
         idempotency_key TEXT NOT NULL UNIQUE,

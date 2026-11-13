@@ -13,6 +13,10 @@ const MAX_CART_LINES = 24;
 const MAX_COMPARE = 4;
 const MAX_RECENT = 20;
 const HOLD_MINUTES = 15;
+/** A seller's asking price for a listing proposal, in minor units: 1.00 to 100,000.00. */
+const LISTING_PRICE_MINOR = { min: 100, max: 10_000_000 };
+/** A listing proposal records an intention. It sells, moves and publishes nothing. */
+const LISTING_PROPOSAL_TRUTH = Object.freeze({ sale: 'none', settlement: 'none', money_moved: false, ownership_changed: false, published: false, price: 'seller_asking_price_unverified', review: 'awaiting_operator_review' });
 
 const iso = () => new Date().toISOString();
 const id = prefix => `${prefix}_${randomUUID()}`;
@@ -543,6 +547,79 @@ export function createStorefrontDomain(store) {
     return { ok: true, ...buildOwnedCapabilityVault({ entitlements: rows, products, discoverable, equipped_proposal_ids: split(options.equipped_proposal_ids), source_equipped_ids: split(options.source_equipped_ids) }) };
   }
 
+  // ---- listing proposals: an owner proposes one of their Cards for sale at an asking price ----
+  // Nothing is sold: no entitlement, order, reservation, offer or inventory row is touched, and
+  // no proposal is shown to any buyer. An operator reviews proposals outside this flow.
+
+  function listingProposalView(row) {
+    const product = getHapaCardCatalogProduct(store, row.product_id);
+    const entitlement = db.prepare('SELECT license_terms,status FROM storefront_entitlements WHERE id=?').get(row.entitlement_id);
+    const license = decode(entitlement?.license_terms, {});
+    const transferable = license.transferable === true;
+    return {
+      id: row.id,
+      proposal_number: row.proposal_number,
+      status: row.status,
+      product_id: row.product_id,
+      sku: row.sku,
+      name: product.ok ? product.item.name : null,
+      entitlement_id: row.entitlement_id,
+      seller: decode(row.seller, {}),
+      asking_price: { amount_minor: row.asking_price_minor, currency: row.currency, truth_status: 'seller_asking_price_unverified' },
+      license: { license_type: license.license_type || null, transferable },
+      // what would have to be true before this could ever become a listing
+      requires: [...(transferable ? [] : ['license_transfer_permission']), 'operator_review'],
+      truth: decode(row.truth, {}),
+      created_at: row.created_at,
+      updated_at: row.updated_at
+    };
+  }
+
+  function proposeListing(sessionKey, input = {}) {
+    const session = ensureSession(sessionKey);
+    const key = cleanText(input.idempotency_key, 180);
+    if (key.length < 8) return { ok: false, error_code: 'listing_idempotency_key_required', message: 'A listing proposal needs an idempotency key of at least 8 characters.' };
+    const replay = db.prepare('SELECT * FROM storefront_listing_proposals WHERE idempotency_key=?').get(key);
+    if (replay) {
+      if (replay.session_id !== session.id) return { ok: false, error_code: 'listing_idempotency_conflict', message: 'That idempotency key belongs to another buyer session.' };
+      return { ok: true, idempotent_replay: true, proposal: listingProposalView(replay), external_writes: 0 };
+    }
+    const productId = cleanText(input.product_id, 220);
+    const entitlement = db.prepare(`SELECT e.*,o.totals AS order_totals FROM storefront_entitlements e JOIN storefront_orders o ON o.id=e.order_id WHERE o.session_id=? AND e.product_id=? AND e.status='active' ORDER BY e.created_at,e.id LIMIT 1`).get(session.id, productId);
+    if (!entitlement) return { ok: false, error_code: 'listing_requires_ownership', message: 'Only a Card this buyer owns can be proposed for listing.' };
+    const amount = input.asking_price_minor;
+    if (!Number.isInteger(amount) || amount < LISTING_PRICE_MINOR.min || amount > LISTING_PRICE_MINOR.max) return { ok: false, error_code: 'listing_price_invalid', message: 'Name an asking price between 1.00 and 100,000.00.' };
+    const currency = cleanText(decode(entitlement.order_totals, {}).currency, 3) || 'USD';
+    if (input.currency !== undefined && cleanText(input.currency, 3) !== currency) return { ok: false, error_code: 'listing_currency_invalid', message: `This Card was bought in ${currency}; propose a price in ${currency}.` };
+    const sellerName = cleanText(input.seller?.display_name, 100);
+    if (!sellerName) return { ok: false, error_code: 'listing_seller_required', message: 'Name the seller.' };
+    const open = db.prepare(`SELECT * FROM storefront_listing_proposals WHERE entitlement_id=? AND status='proposed'`).get(entitlement.id);
+    if (open) return { ok: false, error_code: 'listing_conflict_already_proposed', message: 'This Card already has an open listing proposal. Withdraw it before proposing again.', proposal: listingProposalView(open) };
+    const proposalId = id('storefront_listing_proposal');
+    const now = iso();
+    db.prepare(`INSERT INTO storefront_listing_proposals (id,proposal_number,session_id,idempotency_key,entitlement_id,product_id,sku,seller,asking_price_minor,currency,status,truth,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .run(proposalId, `LIST-${Date.now().toString(36).toUpperCase()}-${proposalId.slice(-4).toUpperCase()}`, session.id, key, entitlement.id, productId, entitlement.sku, encode({ display_name: sellerName }), amount, currency, 'proposed', encode(LISTING_PROPOSAL_TRUTH), now, now);
+    record(session, 'listing_proposed', 'listing_proposal', proposalId, { product_id: productId, asking_price_minor: amount, currency });
+    return { ok: true, idempotent_replay: false, proposal: listingProposalView(db.prepare('SELECT * FROM storefront_listing_proposals WHERE id=?').get(proposalId)), external_writes: 0 };
+  }
+
+  function listingProposals(sessionKey = 'local-buyer') {
+    const session = ensureSession(sessionKey);
+    const rows = db.prepare('SELECT * FROM storefront_listing_proposals WHERE session_id=? ORDER BY created_at DESC,id').all(session.id);
+    return { ok: true, proposals: rows.map(listingProposalView), truth_boundary: 'seller proposals only; nothing is listed, sold or transferred', external_writes: 0 };
+  }
+
+  function withdrawListing(sessionKey, proposalId) {
+    const session = ensureSession(sessionKey);
+    const row = db.prepare('SELECT * FROM storefront_listing_proposals WHERE id=? AND session_id=?').get(cleanText(proposalId, 120), session.id);
+    if (!row) return { ok: false, error_code: 'listing_proposal_not_found', message: 'Listing proposal was not found for this buyer session.' };
+    if (row.status === 'proposed') {
+      db.prepare(`UPDATE storefront_listing_proposals SET status='withdrawn',updated_at=? WHERE id=?`).run(iso(), row.id);
+      record(session, 'listing_withdrawn', 'listing_proposal', row.id, { product_id: row.product_id });
+    }
+    return { ok: true, already_withdrawn: row.status !== 'proposed', proposal: listingProposalView(db.prepare('SELECT * FROM storefront_listing_proposals WHERE id=?').get(row.id)), external_writes: 0 };
+  }
+
   function entitlements(orderId) {
     const order = db.prepare('SELECT lines FROM storefront_orders WHERE id=?').get(orderId);
     const lines = decode(order?.lines, []);
@@ -605,7 +682,7 @@ export function createStorefrontDomain(store) {
   }
 
   return {
-    contract: () => ({ ok: true, schema_version: 'hapa.storefront.v2', payment_mode: 'deterministic_test_provider', external_writes: 0, inventory_semantics: 'one qualified accessible media record backs one Card-license capacity unit; one purchase grants a versioned complete Card media bundle', media_access: { preview: 'buyer-safe local preview', original: 'active entitlement required' }, limits: { cart_lines: MAX_CART_LINES, compare_items: MAX_COMPARE, recent_items: MAX_RECENT, hold_minutes: HOLD_MINUTES, product_media_page: 72 }, performance:{contract_id:'hapa.storefront.expanded-catalog-performance.v1',budgets:STOREFRONT_PERFORMANCE_BUDGETS,strategies:STOREFRONT_SCALE_STRATEGIES}, event_types: ['catalog_impression','product_viewed','media_preview_started','media_completed','search_submitted','filter_applied','recommendation_impression','recommendation_clicked','compare_items_added','wishlist_added','cart_add','cart_update','cart_remove','checkout_review_ready','checkout_validation_failed','payment_failed','order_completed','receipt_viewed','entitlement_media_opened'], truth_boundary: 'qualified accessible source media, fixture prices/tax, entitlement-gated originals, atomic local test checkout' }),
+    contract: () => ({ ok: true, schema_version: 'hapa.storefront.v2', payment_mode: 'deterministic_test_provider', external_writes: 0, inventory_semantics: 'one qualified accessible media record backs one Card-license capacity unit; one purchase grants a versioned complete Card media bundle', media_access: { preview: 'buyer-safe local preview', original: 'active entitlement required' }, limits: { cart_lines: MAX_CART_LINES, compare_items: MAX_COMPARE, recent_items: MAX_RECENT, hold_minutes: HOLD_MINUTES, product_media_page: 72 }, performance:{contract_id:'hapa.storefront.expanded-catalog-performance.v1',budgets:STOREFRONT_PERFORMANCE_BUDGETS,strategies:STOREFRONT_SCALE_STRATEGIES}, event_types: ['catalog_impression','product_viewed','media_preview_started','media_completed','search_submitted','filter_applied','recommendation_impression','recommendation_clicked','compare_items_added','wishlist_added','cart_add','cart_update','cart_remove','checkout_review_ready','checkout_validation_failed','payment_failed','order_completed','receipt_viewed','entitlement_media_opened','listing_proposed','listing_withdrawn'], truth_boundary: 'qualified accessible source media, fixture prices/tax, entitlement-gated originals, atomic local test checkout' }),
     catalog,
     product,
     recommend,
@@ -622,6 +699,9 @@ export function createStorefrontDomain(store) {
     orders,
     order,
     ownedVault,
+    proposeListing,
+    listingProposals,
+    withdrawListing,
     events,
     merchandisingOutcomes,
     deleteMerchandisingEvents,

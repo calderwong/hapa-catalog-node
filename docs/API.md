@@ -495,6 +495,7 @@ All `/v1` routes require bearer or same-origin session authentication. Money is 
 - `POST /v1/storefront/cart`, `/compare`, `/wishlist` — local buyer-session mutations.
 - `POST /v1/storefront/checkout` — validates minimal purchaser and test-mode consent data.
 - `GET|POST /v1/storefront/orders`, `GET /v1/storefront/orders/:id` — idempotent order commit, receipts, and entitlements.
+- `GET|POST /v1/storefront/listing-proposals`, `POST /v1/storefront/listing-proposals/:id/withdraw` — an owner's proposal to list an owned Card at an asking price. Nothing is sold, moved or published; see [STOREFRONT.md](STOREFRONT.md#listing-proposals).
 - `GET /v1/storefront/media/:id` — streams only accepted media records resolved from the Card inventory registry.
 - `GET /v1/storefront/events` — local privacy-safe funnel and outcome events.
 

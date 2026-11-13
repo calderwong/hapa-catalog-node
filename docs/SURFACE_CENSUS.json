@@ -11,17 +11,17 @@
     "package.json"
   ],
   "source_fingerprints": {
-    "server_sha256": "65ac5be980a3cc473716df4c01bb86c95e50a9601f434cbf828049ee73e373f6",
-    "cli_sha256": "b2fb0fbb92325cb91beef254834b44e2f71840ef8ef9ead5a1fd3d72e39d6031",
+    "server_sha256": "d05e892b15ddb283a6e482a670b9eeeab7bc88a7721469a02dcfac128fb2abb0",
+    "cli_sha256": "2df82335a55abe5b5ef8ae863a9eecade5298665f948d8539f5c8bef3a290c7f",
     "web_app_sha256": "c4f37e34f23a10c825fe72efe3772c32f531140d31ce70196ec8876785ffe25c",
     "web_index_sha256": "b80744fe7c31b06114d3126a1fcda301d2e64fd809efe93474610fb6275ef384",
     "hapa_node_sha256": "01ae59f470de34c2b9e5d859d2a4930012be377e510cbe4647413d4854cb1321",
     "manifest_sha256": "7f769ef3c5ae4ed48c2801473ccc3e94e749439e53947712c27515f8ed3c142d"
   },
   "counts": {
-    "api_routes": 490,
+    "api_routes": 493,
     "api_route_families": 127,
-    "cli_commands": 286,
+    "cli_commands": 289,
     "cli_families": 86,
     "ui_views": 22,
     "storefront_universes": 11,
@@ -3143,6 +3143,27 @@
       },
       {
         "method": "GET",
+        "path": "/v1/storefront/listing-proposals",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/listing-proposals",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/listing-proposals/:id/withdraw",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
         "path": "/v1/storefront/media-readiness",
         "shape": "exact",
         "family": "v1/storefront",
@@ -3595,7 +3616,7 @@
       "v1/signal-subscriptions": 2,
       "v1/signals": 3,
       "v1/sourcing": 6,
-      "v1/storefront": 30,
+      "v1/storefront": 33,
       "v1/summary": 1,
       "v1/telemetry": 4,
       "v1/trust": 2,
@@ -4711,6 +4732,21 @@
         "effect": "consult_owning_protocol"
       },
       {
+        "command": "storefront listing-proposals [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront propose-listing --file <json>",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront withdraw-listing --id <proposal-id> [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
         "command": "storefront order --id <order-id> [--session-key <key>]",
         "family": "storefront",
         "effect": "consult_owning_protocol"
@@ -5123,7 +5159,7 @@
       "signals": 7,
       "sourcing": 2,
       "spend": 1,
-      "storefront": 16,
+      "storefront": 19,
       "summary": 1,
       "telemetry": 2,
       "trust": 1,

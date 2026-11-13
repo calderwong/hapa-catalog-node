@@ -47,6 +47,8 @@ All routes use the existing bearer or same-origin loopback session:
 - `POST /v1/storefront/decks/commands`
 - `POST /v1/storefront/decks/compare`
 - `GET /v1/storefront/owned`
+- `GET|POST /v1/storefront/listing-proposals`
+- `POST /v1/storefront/listing-proposals/:id/withdraw`
 - `GET /v1/storefront/source-reveals`
 - `GET /v1/storefront/merchandising-outcomes`
 - `GET /v1/storefront/quote`
@@ -75,6 +77,9 @@ node bin/hapa-catalog.mjs storefront cart --file cart-action.json
 node bin/hapa-catalog.mjs storefront checkout --file checkout.json
 node bin/hapa-catalog.mjs storefront place-order --file test-order.json
 node bin/hapa-catalog.mjs storefront orders --session-key local-buyer
+node bin/hapa-catalog.mjs storefront propose-listing --file listing-proposal.json
+node bin/hapa-catalog.mjs storefront listing-proposals --session-key local-buyer
+node bin/hapa-catalog.mjs storefront withdraw-listing --id storefront_listing_proposal_… --session-key local-buyer
 ```
 
 Mutation JSON uses the same body as the HTTP route and must include `session_key`. `place-order` also requires `idempotency_key`; `payment_scenario` is `success`, `declined`, `timeout`, or `cancelled` in the lovable local version.
@@ -121,3 +126,21 @@ Storefront 3.0 broadens the original two-form projection into a source-native Ca
 The buyer experience includes typed lineage and history, schema-aware comparison, guided and named Deck construction, Avatar hardpoint equipment, an Owned capability vault, source portals, collection rooms, relationship trails, forge reveals, Scene and Tarot presentations, honest blank-art identities, and accessible mobile/static/reduced-motion alternatives. Discovery never implies sellability, and source projections remain read-only and sanitized.
 
 The source query and composition layer is exposed under `/v2/card-query`, `/v2/card-compositions`, `/v2/card-capabilities`, `/v2/card-providers`, and `/v2/card-merchandising`. These routes share the authenticated loopback boundary. HCAT-561..HCAT-599 are closed in the immutable Board Drain v1 receipt; later documentation work is a separate tranche and does not rewrite that release history.
+
+## Listing proposals
+
+An owner can propose one of their Cards for sale. A listing proposal records the Card, the asking price and the seller's name, and nothing else happens: no sale, no payment, no change of ownership, no offer shown to any buyer. An operator reviews proposals outside this flow; no review, publishing or settlement route exists.
+
+`POST /v1/storefront/listing-proposals` takes `{session_key, product_id, asking_price_minor, seller: {display_name}, idempotency_key}`, with an optional `currency` that must match the currency the Card was bought in.
+
+- The session must hold an active entitlement for the Card (`listing_requires_ownership`).
+- The asking price is a whole number of minor units from 100 to 10,000,000 (`listing_price_invalid`). It is the seller's figure, recorded as `seller_asking_price_unverified`.
+- Only the seller's display name is kept; any other seller field is dropped.
+- The idempotency key is at least 8 characters. Repeating it returns the first proposal unchanged; another session using it is refused.
+- A Card has at most one open proposal (`listing_conflict_already_proposed`, HTTP 409, with the open proposal). Withdraw it to propose again.
+
+A proposal has `id`, `proposal_number` (`LIST-…`), `status` (`proposed` or `withdrawn`), `product_id`, `sku`, `name`, `entitlement_id`, `seller`, `asking_price`, `license`, `requires`, `truth`, `created_at` and `updated_at`. `truth` states `sale: none`, `settlement: none`, `money_moved: false`, `ownership_changed: false` and `published: false`.
+
+The current individual and team licences are not transferable. A proposal for such a Card is still recorded, and says so: `license.transferable` is `false` and `requires` lists `license_transfer_permission` before `operator_review`.
+
+`GET /v1/storefront/listing-proposals?session_key=…` lists a session's proposals, newest first. `POST /v1/storefront/listing-proposals/:id/withdraw` with `{session_key}` withdraws one; withdrawing twice is harmless. Proposing and withdrawing record `listing_proposed` and `listing_withdrawn` storefront events.
