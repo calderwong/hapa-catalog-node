@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.retail-performance-metric.v1.schema.json",
+  "title": "Hapa Retail Performance Metric v1",
+  "type": "object",
+  "required": ["contract", "id", "name", "domain", "unit", "grain", "time_window", "formula", "source_refs", "owner_ref", "target", "values", "freshness", "drilldown", "truth_boundary"],
+  "properties": {
+    "contract": { "const": "hapa.retail-performance-metric.v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "domain": { "enum": ["business", "catalog", "demand", "inventory", "purchasing", "logistics", "marketing", "ecommerce", "capital", "agent", "operations", "learning"] },
+    "unit": {
+      "type": "object",
+      "required": ["kind", "symbol", "scale"],
+      "properties": {
+        "kind": { "enum": ["count", "currency", "percent", "ratio", "duration", "quantity", "score", "boolean"] },
+        "symbol": { "type": "string" },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      },
+      "additionalProperties": false
+    },
+    "grain": { "enum": ["portfolio", "domain", "sphere", "cohort", "product", "sku", "operation", "agent", "team", "action"] },
+    "time_window": {
+      "type": "object",
+      "required": ["as_of", "from", "through", "grain", "timezone"],
+      "properties": {
+        "as_of": { "type": "string", "format": "date-time" },
+        "from": { "type": "string", "format": "date-time" },
+        "through": { "type": "string", "format": "date-time" },
+        "grain": { "enum": ["hour", "day", "week", "month", "quarter", "year"] },
+        "timezone": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "formula": {
+      "type": "object",
+      "required": ["expression", "version", "input_metric_refs"],
+      "properties": {
+        "expression": { "type": "string", "minLength": 1 },
+        "version": { "type": "integer", "minimum": 1 },
+        "input_metric_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } }
+      },
+      "additionalProperties": false
+    },
+    "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/objectRef" } },
+    "owner_ref": { "$ref": "#/$defs/objectRef" },
+    "target": {
+      "type": "object",
+      "required": ["value", "comparison", "source_ref"],
+      "properties": {
+        "value": { "type": ["number", "boolean"] },
+        "comparison": { "enum": ["at_least", "at_most", "equals", "range"] },
+        "upper_value": { "type": "number" },
+        "source_ref": { "$ref": "#/$defs/objectRef" }
+      },
+      "additionalProperties": false
+    },
+    "values": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind", "truth_class", "value", "period_start", "period_end", "source_ref"],
+        "properties": {
+          "kind": { "enum": ["actual", "forecast", "scenario", "fixture", "production"] },
+          "truth_class": { "enum": ["verified_fact", "assumption", "agent_recommendation", "committed_action", "external_receipt", "measured_outcome", "fixture_proof", "scaffold", "live_integration", "production_evidence"] },
+          "value": { "type": ["number", "boolean"] },
+          "period_start": { "type": "string", "format": "date-time" },
+          "period_end": { "type": "string", "format": "date-time" },
+          "source_ref": { "$ref": "#/$defs/objectRef" },
+          "scenario_ref": { "$ref": "#/$defs/objectRef" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "required": ["status", "updated_at", "age_seconds", "label", "icon"],
+      "properties": {
+        "status": { "enum": ["live", "fresh", "stale", "offline"] },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "age_seconds": { "type": "integer", "minimum": 0 },
+        "label": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "drilldown": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": { "enum": ["business_outcome", "domain_node", "management_sphere", "cohort", "object", "owner", "action", "receipt", "evidence"] }
+    },
+    "truth_boundary": {
+      "type": "object",
+      "required": ["separate_value_kinds", "source_visible", "freshness_visible", "no_ui_only_claims"],
+      "properties": {
+        "separate_value_kinds": { "const": true },
+        "source_visible": { "const": true },
+        "freshness_visible": { "const": true },
+        "no_ui_only_claims": { "const": true }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "objectRef": {
+      "type": "object",
+      "required": ["contract", "id"],
+      "properties": {
+        "contract": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

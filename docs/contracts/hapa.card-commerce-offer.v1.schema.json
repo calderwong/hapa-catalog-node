@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-commerce-offer.v1.schema.json",
+  "title": "Hapa Card Commerce Offer v1",
+  "description": "A channel-, license-, price-, party-, and availability-specific offer for one Hapa Card SKU.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "offer_id",
+    "offer_code",
+    "product_id",
+    "sku_id",
+    "offer_type",
+    "status",
+    "channel",
+    "price",
+    "license_terms",
+    "inventory",
+    "party_assignment_ids",
+    "territories",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": { "const": "hapa.card-commerce-offer.v1" },
+    "offer_id": {
+      "type": "string",
+      "pattern": "^offer:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+:[a-z0-9][a-z0-9-]*$"
+    },
+    "offer_code": {
+      "type": "string",
+      "pattern": "^HOFFER-[A-Z0-9-]+$"
+    },
+    "product_id": {
+      "type": "string",
+      "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+    },
+    "sku_id": {
+      "type": "string",
+      "pattern": "^hapa-card-sku:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+    },
+    "offer_type": {
+      "enum": ["individual_license", "team_license", "studio_license", "bundle", "custom"]
+    },
+    "status": {
+      "enum": ["draft", "active", "paused", "expired", "archived"]
+    },
+    "channel": {
+      "type": "object",
+      "required": ["channel_id", "channel_type"],
+      "properties": {
+        "channel_id": { "type": "string", "minLength": 1 },
+        "channel_type": {
+          "enum": ["direct", "distributor", "marketplace", "storefront", "private"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "price": {
+      "type": "object",
+      "required": ["currency", "amount_minor", "price_type", "truth_status"],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compare_at_minor": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "price_type": {
+          "enum": ["one_time", "subscription", "quote"]
+        },
+        "billing_interval": {
+          "enum": ["none", "month", "quarter", "year"]
+        },
+        "truth_status": {
+          "enum": ["fixture_reference", "operator_asserted", "live_verified"]
+        },
+        "rule_id": { "type": ["string", "null"] },
+        "observed_at": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "license_terms": {
+      "type": "object",
+      "required": ["license_id", "license_type", "seat_count", "commercial_use", "transferable"],
+      "properties": {
+        "license_id": { "type": "string", "minLength": 1 },
+        "license_type": {
+          "enum": ["individual", "team", "studio", "custom"]
+        },
+        "seat_count": { "type": "integer", "minimum": 1 },
+        "commercial_use": { "type": "boolean" },
+        "transferable": { "type": "boolean" },
+        "usage_scope": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "term_days": { "type": ["integer", "null"], "minimum": 1 },
+        "terms_ref": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "required": ["pool_id", "allocation_mode", "availability_status"],
+      "properties": {
+        "pool_id": {
+          "type": "string",
+          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "allocation_mode": { "const": "shared_product_media_pool" },
+        "availability_status": {
+          "enum": ["in_stock", "out_of_stock", "unavailable", "unknown"]
+        },
+        "available_units": { "type": "integer", "minimum": 0 },
+        "observed_at": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "party_assignment_ids": {
+      "type": "object",
+      "required": ["brand", "manufacturer", "distributor", "seller"],
+      "properties": {
+        "brand": { "type": "string", "minLength": 1 },
+        "manufacturer": { "type": "string", "minLength": 1 },
+        "distributor": { "type": "string", "minLength": 1 },
+        "seller": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "territories": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "valid_from": { "type": ["string", "null"], "format": "date-time" },
+    "valid_to": { "type": ["string", "null"], "format": "date-time" },
+    "attributes": { "type": "object" },
+    "provenance": {
+      "type": "object",
+      "required": ["truth_status", "source"],
+      "properties": {
+        "truth_status": {
+          "enum": ["fixture_reference", "operator_asserted", "live_verified"]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "generated_by": { "type": ["string", "null"] },
+        "generated_at": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

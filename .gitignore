@@ -3,10 +3,17 @@
 node_modules/
 artifacts/runtime/
 artifacts/self_test/
+data/generated/
 data/*.db
 data/*.db-*
 data/*.log
 data/imports/
 data/projections/
+**/.data/
+**/*.db
+**/*.db-*
+docs/audits/assets/
+docs/audits/evidence/
+docs/audits/**/.artifacts/
 dist/
 *.log

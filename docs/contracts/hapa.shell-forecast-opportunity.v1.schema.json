@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.shell-forecast-opportunity.v1.schema.json",
+  "title": "Hapa Shell Forecast and Opportunity v1",
+  "type": "object",
+  "required": ["shell_id", "scope_key", "methodology", "assumptions", "drivers", "freshness", "forecast", "uncertainty", "truth_class"],
+  "properties": {
+    "shell_id": { "type": "string", "minLength": 1 },
+    "scope_key": { "type": "string", "minLength": 1 },
+    "methodology": { "type": "object" },
+    "assumptions": { "type": "array" },
+    "drivers": { "type": "array", "items": { "type": "object" } },
+    "freshness": { "type": "object" },
+    "forecast": {
+      "type": "object",
+      "required": ["series", "totals"],
+      "properties": {
+        "series": { "type": "array" },
+        "totals": {
+          "type": "object",
+          "required": ["p10", "p50", "p90"],
+          "properties": {
+            "p10": { "type": "number", "minimum": 0 },
+            "p50": { "type": "number", "minimum": 0 },
+            "p90": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "uncertainty": { "type": "object" },
+    "exposure": { "type": "object" },
+    "share_gap": { "type": "object" },
+    "truth_class": { "enum": ["fixture_proof", "scaffold", "live_integration", "human_review", "production_evidence"] },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["expected_contribution", "urgency", "confidence", "required_spend", "capacity_requirements", "alternatives", "conflicts", "expires_at", "evidence"],
+        "properties": {
+          "expected_contribution": { "type": "object" },
+          "urgency": { "enum": ["low", "medium", "high", "critical"] },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "required_spend": { "type": "object" },
+          "capacity_requirements": { "type": "object" },
+          "alternatives": { "type": "array" },
+          "conflicts": { "type": "array" },
+          "expires_at": { "type": "string", "format": "date-time" },
+          "evidence": { "type": "array" }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.outcome-scorecard-autonomy.v1.schema.json",
+  "title": "Hapa Outcome Scorecard and Earned Autonomy v1",
+  "type": "object",
+  "required": ["shell_id", "action_type", "metrics", "costs", "evidence_summary", "truth_class"],
+  "properties": {
+    "shell_id": { "type": "string" }, "action_type": { "type": "string" },
+    "metrics": { "type": "object" }, "costs": { "type": "object" }, "evidence_summary": { "type": "object" },
+    "truth_class": { "enum": ["fixture_proof", "scaffold", "live_integration", "human_review", "production_evidence"] }
+  },
+  "additionalProperties": true
+}

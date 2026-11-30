@@ -1,0 +1,115 @@
+{
+  "schema_version": "hapa.card-commerce-release.v1",
+  "ok": true,
+  "released_at": "2026-07-10T18:04:37.681Z",
+  "truth_boundary": "source_backed_products_with_fixture_reference_offers",
+  "catalog": {
+    "products": 2021,
+    "skus": 2021,
+    "offers": 4042,
+    "media": {
+      "image": 4506,
+      "video": 3408,
+      "model": 1,
+      "audio": 0,
+      "document": 0,
+      "other": 0,
+      "total": 7915
+    },
+    "entities": 1,
+    "product_rights": 2021,
+    "party_assignments": 16168,
+    "groups": 52,
+    "quarantine": 2
+  },
+  "surfaces": [
+    "core",
+    "API",
+    "CLI",
+    "web",
+    "Electron",
+    "static Pages"
+  ],
+  "source_mutations": 0,
+  "human_gate_project_blockers": 0,
+  "board": {
+    "total_tasks": 420,
+    "done": 420,
+    "active": 0,
+    "backlog": 0,
+    "blocked": 0,
+    "future_backlog": 0,
+    "checkpoints": 43
+  },
+  "checks": [
+    {
+      "name": "generated manifest integrity",
+      "ok": true,
+      "artifacts": 8,
+      "total_bytes": 47776792
+    },
+    {
+      "name": "focused Card contracts and commerce tests",
+      "ok": true,
+      "command": "node --test test/hapa-card-source-adapters.test.mjs test/hapa-card-commerce.test.mjs",
+      "duration_ms": 2150,
+      "output_tail": "✔ failed commerce import rolls back to the complete accepted projection (793.730292ms)\n✔ frontmatter parser retains arrays, pointers, and colon-bearing values (0.789ms)\n✔ Dev Proto adapter emits deterministic products, pointer identity, typed media, and orphan quarantine (9.247709ms)\n✔ Avatar Builder adapter uses direct assets as typed inventory and preserves zero-stock Cards (2.025375ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2111.586959"
+    },
+    {
+      "name": "canonical source census",
+      "ok": true,
+      "command": "npm run cards:source-census",
+      "duration_ms": 1731,
+      "output_tail": "    \"accepted_media\": {\n      \"image\": 4506,\n      \"video\": 3408,\n      \"model\": 1,\n      \"audio\": 0,\n      \"document\": 0,\n      \"other\": 0,\n      \"total\": 7915\n    },\n    \"quarantined_media\": 2\n  }\n}"
+    },
+    {
+      "name": "canonical media audit",
+      "ok": true,
+      "command": "npm run cards:media-audit",
+      "duration_ms": 1790,
+      "output_tail": "      \"source_media_id\": \"loop-video-1779331847759\",\n      \"candidate_product_id\": \"hapa-card:dev-proto:1\",\n      \"media_type\": \"video\",\n      \"reason_code\": \"missing_parent\",\n      \"reason\": \"No canonical Dev Proto Card has card_id 1.\",\n      \"source_record_path\": \"$HAPA_WIKI_ROOT/Cards/Hapa Dev Proto Cards/Media/the-continental-heap-loop-1-loop-video-1779331847759.md\",\n      \"suggested_remediation\": \"Restore or explicitly map the parent Card; do not infer identity from the title.\",\n      \"status\": \"open\"\n    }\n  ],\n  \"errors\": []\n}"
+    },
+    {
+      "name": "full unit and API suite",
+      "ok": true,
+      "command": "npm test",
+      "duration_ms": 3272,
+      "output_tail": "✔ failed commerce import rolls back to the complete accepted projection (1197.621667ms)\n✔ frontmatter parser retains arrays, pointers, and colon-bearing values (0.982791ms)\n✔ Dev Proto adapter emits deterministic products, pointer identity, typed media, and orphan quarantine (9.611584ms)\n✔ Avatar Builder adapter uses direct assets as typed inventory and preserves zero-stock Cards (1.220917ms)\nℹ tests 68\nℹ suites 0\nℹ pass 68\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3129.061917"
+    },
+    {
+      "name": "full rendered web regression",
+      "ok": true,
+      "command": "npm run web:e2e",
+      "duration_ms": 4967,
+      "output_tail": "    \"agent-economics-retirement\",\n    \"import-dry-run\",\n    \"item-browse\",\n    \"import-commit\",\n    \"forecast-run\",\n    \"forecast-dashboard\",\n    \"governance\",\n    \"truth-weighted-ops-freeze\",\n    \"kanban-evidence\"\n  ],\n  \"trace\": \"$HAPA_TEMP_ROOT/22/j2ywzh0x3wjfvwvf31sv8src0000gn/T/hapa-catalog-browser-e2e-HZpWvN/browser-e2e-trace.zip\"\n}"
+    },
+    {
+      "name": "rendered Card Shop",
+      "ok": true,
+      "command": "npm run cards:web-smoke",
+      "duration_ms": 3773,
+      "output_tail": "    \"offer-comparison\",\n    \"four-party-roles\",\n    \"truth-boundary\",\n    \"operator-controls\",\n    \"source-fingerprints\",\n    \"validation\",\n    \"quarantine\",\n    \"import-receipt\",\n    \"responsive\"\n  ],\n  \"screenshot\": \"docs/assets/hapa-card-commerce-catalog.png\"\n}"
+    },
+    {
+      "name": "actual Electron parity",
+      "ok": true,
+      "command": "npm run desktop:smoke",
+      "duration_ms": 6049,
+      "output_tail": "      \"shared_state_verified\": true\n    },\n    \"card_commerce\": {\n      \"products\": 2021,\n      \"offers\": 4042,\n      \"inventory\": 7915,\n      \"red_offers\": 2,\n      \"roles\": 4,\n      \"fixture_price_truth\": true\n    }\n  }\n}"
+    },
+    {
+      "name": "static snapshot build",
+      "ok": true,
+      "command": "npm run pages:build",
+      "duration_ms": 787,
+      "output_tail": "  \"board\": {\n    \"total_tasks\": 420,\n    \"done\": 419,\n    \"active\": 1,\n    \"backlog\": 0,\n    \"blocked\": 0,\n    \"future_backlog\": 0,\n    \"checkpoints\": 42\n  },\n  \"docs\": 16,\n  \"screenshot\": \"assets/hapa-catalog-board-drained.png\"\n}"
+    },
+    {
+      "name": "static snapshot smoke",
+      "ok": true,
+      "command": "npm run pages:smoke",
+      "duration_ms": 214,
+      "output_tail": "  \"items\": 105,\n  \"board\": {\n    \"total_tasks\": 420,\n    \"done\": 419,\n    \"active\": 1,\n    \"backlog\": 0,\n    \"blocked\": 0,\n    \"future_backlog\": 0,\n    \"checkpoints\": 42\n  },\n  \"docs\": 16\n}"
+    }
+  ]
+}

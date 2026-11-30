@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.buyer-safe-lore-claim.v1.schema.json",
+  "title": "Hapa Buyer-Safe Lore and Canon Claim v1",
+  "type": "object",
+  "required": ["contract_id", "projection_id", "claim_id", "subject_ref", "claim_kind", "claim_state", "attribution", "time", "evidence", "source_roles", "presentation", "authority", "effects", "lineage", "projection_digest"],
+  "properties": {
+    "contract_id": { "const": "hapa.buyer-safe-lore-claim.v1" },
+    "projection_id": { "type": "string", "pattern": "^hapa://lore-claim-projection/" },
+    "claim_id": { "$ref": "#/$defs/non_empty_string" },
+    "subject_ref": { "type": "string", "pattern": "^hapa://" },
+    "claim_kind": { "enum": ["lore_statement", "canon_claim"] },
+    "claim_state": { "enum": ["missing", "disputed", "provider_specific", "superseded", "unreviewed"] },
+    "attribution": {
+      "type": "object",
+      "required": ["provider_id", "source_ref", "actor_ref", "actor_role"],
+      "properties": {
+        "provider_id": { "$ref": "#/$defs/non_empty_string" }, "source_ref": { "$ref": "#/$defs/non_empty_string" },
+        "actor_ref": { "type": "string", "pattern": "^hapa://" }, "actor_role": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "additionalProperties": false
+    },
+    "time": {
+      "type": "object",
+      "required": ["asserted_at", "observed_at", "projected_at"],
+      "properties": {
+        "asserted_at": { "type": ["string", "null"], "format": "date-time" },
+        "observed_at": { "type": "string", "format": "date-time" }, "projected_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["ref", "kind", "digest", "observed_at"],
+        "properties": {
+          "ref": { "$ref": "#/$defs/non_empty_string" }, "kind": { "$ref": "#/$defs/non_empty_string" },
+          "digest": { "type": "string", "pattern": "^sha256:" }, "observed_at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "source_roles": {
+      "type": "object", "required": ["archive_markdown", "sqlite_query_mirror", "catalog_projection"],
+      "properties": {
+        "archive_markdown": {
+          "type": "object", "required": ["role", "record_ref", "revision", "digest"],
+          "properties": {
+            "role": { "const": "authoritative_record_of_attributed_claim" }, "record_ref": { "$ref": "#/$defs/non_empty_string" },
+            "revision": { "$ref": "#/$defs/non_empty_string" }, "digest": { "type": "string", "pattern": "^sha256:" }
+          }, "additionalProperties": false
+        },
+        "sqlite_query_mirror": {
+          "type": "object", "required": ["role", "snapshot_ref", "row_key", "fingerprint", "synced_at"],
+          "properties": {
+            "role": { "const": "rebuildable_query_mirror" }, "snapshot_ref": { "$ref": "#/$defs/non_empty_string" },
+            "row_key": { "$ref": "#/$defs/non_empty_string" }, "fingerprint": { "type": "string", "pattern": "^sha256:" },
+            "synced_at": { "type": "string", "format": "date-time" }
+          }, "additionalProperties": false
+        },
+        "catalog_projection": {
+          "type": "object", "required": ["role"],
+          "properties": { "role": { "const": "buyer_safe_read_model" } }, "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "presentation": {
+      "type": "object", "required": ["state_label", "qualifier", "sanitized_claim_text", "display_copy"],
+      "properties": {
+        "state_label": { "$ref": "#/$defs/non_empty_string" }, "qualifier": { "$ref": "#/$defs/non_empty_string" },
+        "sanitized_claim_text": { "type": ["string", "null"] }, "display_copy": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object", "required": ["archive_record", "query_mirror", "projection", "canon", "commerce", "authority_effect"],
+      "properties": {
+        "archive_record": { "const": "claim_record_only" }, "query_mirror": { "const": "index_only" },
+        "projection": { "const": "presentation_only" }, "canon": { "const": "none" },
+        "commerce": { "const": "none" }, "authority_effect": { "const": "none" }
+      },
+      "additionalProperties": false
+    },
+    "effects": {
+      "type": "object", "required": ["archive_writes", "query_writes", "canon_writes", "commerce_writes", "source_writes", "external_writes"],
+      "properties": {
+        "archive_writes": { "const": 0 }, "query_writes": { "const": 0 }, "canon_writes": { "const": 0 },
+        "commerce_writes": { "const": 0 }, "source_writes": { "const": 0 }, "external_writes": { "const": 0 }
+      },
+      "additionalProperties": false
+    },
+    "lineage": {
+      "type": "object", "required": ["archive_ref", "query_snapshot_ref", "strategy_id", "strategy_version", "immutable_input_digest"],
+      "properties": {
+        "archive_ref": { "$ref": "#/$defs/non_empty_string" }, "query_snapshot_ref": { "$ref": "#/$defs/non_empty_string" },
+        "strategy_id": { "const": "hapa://strategy/buyer-safe-lore-claim-projection" }, "strategy_version": { "const": "1.0.0" },
+        "immutable_input_digest": { "type": "string", "pattern": "^sha256:" }
+      },
+      "additionalProperties": false
+    },
+    "projection_digest": { "type": "string", "pattern": "^sha256:" }
+  },
+  "$defs": { "non_empty_string": { "type": "string", "minLength": 1 } },
+  "allOf": [
+    {
+      "if": { "properties": { "claim_state": { "const": "missing" } } },
+      "then": { "properties": { "presentation": { "properties": { "sanitized_claim_text": { "type": "null" } } } } }
+    }
+  ],
+  "additionalProperties": false
+}

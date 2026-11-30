@@ -1,0 +1,79 @@
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+main,section,article,aside,div{min-width:0}
+body{margin:0;color:#e9f1ff;background:#02060d;font:14px Inter,system-ui,sans-serif;--cyan:#00f3ff;--green:#42ffd2;--gold:#f6c96d;--muted:#93a2bc;--line:#233149}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:10px;z-index:99}
+.top{display:flex;justify-content:space-between;gap:30px;padding:22px 3vw;border-bottom:1px solid var(--line);background:linear-gradient(110deg,#071629,#050812)}
+.top span,.top header span,section header span{color:var(--cyan);font:700 10px ui-monospace;letter-spacing:.12em}
+.top h1{margin:5px 0;font-size:clamp(32px,5vw,68px)}
+.top p{color:var(--muted)}
+.top aside{display:grid;align-content:center;gap:7px;min-width:260px;padding:14px;border:1px solid #28665b;background:#071512}
+.top aside b{color:var(--green)}
+button,select{min-height:40px;color:inherit;border:1px solid var(--line);background:#0a1424}
+button{cursor:pointer}
+main{padding:18px 3vw 70px}
+.context{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid var(--line)}
+.context>span{color:var(--muted);margin-right:auto}
+.context label{display:grid;gap:3px;color:var(--muted);font:700 9px ui-monospace}
+.kpis{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:12px 0}
+.kpis article{padding:12px;border:1px solid var(--line);background:#07101e}
+.kpis b{display:block;color:var(--green);font-size:25px}
+.kpis span{color:var(--muted);font:700 8px ui-monospace}
+.funnel,.swim,.exceptions,.lines,.dossier,.twin{padding:16px;border:1px solid var(--line);background:#050c17}
+.funnel>div{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.funnel article{padding:12px;border:1px solid var(--line)}
+.funnel b{color:var(--gold);font-size:24px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;margin-top:14px}
+.workspace>div{display:grid;gap:14px}
+.dossier{position:sticky;top:10px;align-self:start;display:grid;gap:10px;overflow-wrap:anywhere}
+.dossier>span{color:var(--cyan);font:700 9px ui-monospace}
+.dossier dl{display:grid;gap:7px}
+.dossier dl div{display:grid;grid-template-columns:100px 1fr}
+.dossier dt{color:var(--muted)}
+.dossier dd{margin:0}
+.dossier pre{max-height:260px;overflow:auto;font-size:9px}
+.lane{display:grid;grid-template-columns:170px repeat(6,1fr);gap:5px;margin:7px 0}
+.lane>button{display:grid;gap:4px;align-content:center;padding:7px;text-align:left}
+.lane>button.current{border-color:var(--green);box-shadow:0 0 15px #42ffd233;animation:pulse 800ms ease-out 1}
+.lane .identity{border-color:#315578}
+.lane small{color:var(--muted);font-size:8px}
+.exceptions>div,.lines>div{display:grid;gap:5px}
+.exceptions button,.line-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:10px;text-align:left;border:1px solid var(--line);background:#081220}
+.exceptions button[data-severity=blocking]{border-color:#ff5077}
+.line-row>*{min-width:0}
+.line-row button{text-align:left;overflow-wrap:anywhere}
+.line-row small{color:var(--muted);overflow-wrap:anywhere}
+.faces{display:flex;gap:5px;margin-top:14px}
+.faces button[aria-selected=true]{color:#02080c;border-color:var(--green);background:var(--green)}
+.twin{margin-top:7px}
+.twin table{width:100%;border-collapse:collapse}
+.twin th,.twin td{padding:7px;border:1px solid var(--line);text-align:left}
+.twin pre{overflow:auto}
+dialog{max-width:620px;color:inherit;border:1px solid var(--cyan);background:#07101e}
+#toast{position:fixed;right:16px;bottom:16px;padding:10px;color:#02080c;background:var(--green);opacity:0;pointer-events:none}
+#toast.show{opacity:1}
+@keyframes pulse{50%{box-shadow:0 0 30px #42ffd277}
+}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}
+.workspace{grid-template-columns:1fr}
+.dossier{position:static}
+.lane{grid-template-columns:repeat(3,1fr)}
+.lane .identity{grid-column:1/-1}
+}
+@media(max-width:520px){.top{display:grid}
+.top aside{min-width:0}
+.context{display:grid}
+.kpis{grid-template-columns:repeat(2,1fr)}
+.funnel>div{grid-template-columns:repeat(2,1fr)}
+.lane{grid-template-columns:1fr 1fr}
+.lane .identity{grid-column:1/-1}
+.exceptions button,.line-row{grid-template-columns:1fr}
+.faces{overflow:auto}
+.faces button{white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}
+}
+@media(forced-colors:active){*{border-color:CanvasText!important}
+.lane>button.current{outline:3px solid Highlight}
+}

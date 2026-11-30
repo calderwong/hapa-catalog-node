@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "contract": "hapa.storefront-foundation-integration-gate.v1",
+  "truth_class": "verified_local_integration",
+  "results": [
+    { "name": "source_identity_lineage", "ok": true, "tests": 21, "failures": 0 },
+    { "name": "provider_migration_replay", "ok": true, "tests": 23, "failures": 0 },
+    { "name": "privacy_party_eligibility", "ok": true, "tests": 26, "failures": 0 },
+    { "name": "contracts_and_parity", "ok": true, "tests": 19, "failures": 0 },
+    { "name": "storefront_idempotency", "ok": true, "tests": 3, "failures": 0 },
+    { "name": "identity_arbitration", "ok": true, "checks": 18, "truth_class": "fixture_proof" },
+    { "name": "projection_observatory", "ok": true, "checks": 19, "truth_class": "fixture_proof" },
+    { "name": "multiverse_command", "ok": true, "checks": 17, "truth_class": "fixture_proof" },
+    { "name": "capability_circuit", "ok": true, "checks": 19, "truth_class": "fixture_proof" },
+    { "name": "provider_hangar", "ok": true, "checks": 20, "truth_class": "fixture_proof" },
+    { "name": "pages_build", "ok": true },
+    { "name": "pages_smoke", "ok": true },
+    { "name": "board_contract", "ok": true, "truth_class": "verified_local_board_state" }
+  ],
+  "claims": {
+    "canonical_census_reconciled": true,
+    "identity_resolution_governed": true,
+    "typed_lineage_history_replay": true,
+    "provider_conformance_certified": true,
+    "migration_restore_nondestructive": true,
+    "buyer_projection_private_leaks": 0,
+    "duplicate_offer_ids": 0,
+    "duplicate_inventory_units": 0,
+    "duplicate_entitlements": 0,
+    "fabricated_authority_records": 0,
+    "upstream_writes": 0,
+    "external_writes": 0,
+    "destructive_rollbacks": 0,
+    "source_mutation": false
+  },
+  "generated_at": "2026-07-11T05:32:43.654Z"
+}

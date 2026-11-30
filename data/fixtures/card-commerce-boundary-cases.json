@@ -1,0 +1,58 @@
+{
+  "eligible_commercialization": {
+    "type": "commercialize",
+    "idempotency_key": "commercialize:signal-lantern:standard:west:v1",
+    "native_card": {
+      "native_identity_id": "native-card:hapa.item-manager.v1:signal-lantern",
+      "provider_id": "hapa.item-manager.v1",
+      "source_id": "signal-lantern",
+      "source_version": "item-source@44",
+      "source_snapshot_checksum": "sha256:item-source-44"
+    },
+    "catalog_projection": {
+      "projection_id": "catalog-projection:signal-lantern:v3",
+      "identity_id": "hapa-identity:signal-lantern",
+      "edition_id": "edition:signal-lantern:standard",
+      "projection_version": "3"
+    },
+    "truth_axes": {
+      "discovery": { "state": "discoverable", "evidence": [{ "ref": "catalog:index:44", "truth_status": "derived", "observed_at": "2026-07-10T17:00:00.000Z" }] },
+      "compatibility": { "state": "unknown", "evidence": [{ "ref": "compatibility:not-evaluated", "truth_status": "derived", "observed_at": "2026-07-10T17:00:01.000Z" }] },
+      "ownership": { "state": "not_owned", "evidence": [{ "ref": "vault:buyer-7", "truth_status": "source_backed", "observed_at": "2026-07-10T17:00:02.000Z" }] },
+      "sellability": { "state": "eligible", "evidence": [{ "ref": "sellability:decision:88", "truth_status": "policy_evaluated", "observed_at": "2026-07-10T17:00:03.000Z" }] }
+    },
+    "eligibility_policy": {
+      "decision_id": "eligibility-decision:88",
+      "policy_id": "hapa.card-commerce-eligibility",
+      "policy_version": "2.4.1",
+      "policy_checksum": "sha256:eligibility-policy-2.4.1",
+      "decision": "eligible",
+      "evaluated_at": "2026-07-10T17:00:03.000Z",
+      "evidence": [{ "ref": "policy-run:88", "truth_status": "policy_evaluated", "observed_at": "2026-07-10T17:00:03.000Z" }]
+    },
+    "commercialization_key": "signal-lantern-standard",
+    "sku_key": "digital-complete",
+    "offer_key": "seller-neon-card-shop-usd",
+    "stock_key": "media-entitlement-pool",
+    "price": { "amount": 120, "currency": "USD" },
+    "available": 8,
+    "created_at": "2026-07-10T17:01:00.000Z"
+  },
+  "discoverable_but_ineligible": {
+    "truth_axes": {
+      "discovery": { "state": "discoverable", "evidence": [{ "ref": "catalog:index:44", "truth_status": "derived", "observed_at": "2026-07-10T17:00:00.000Z" }] },
+      "compatibility": { "state": "compatible", "evidence": [{ "ref": "deck-rule:4", "truth_status": "derived", "observed_at": "2026-07-10T17:00:01.000Z" }] },
+      "ownership": { "state": "owned", "evidence": [{ "ref": "vault:buyer-7", "truth_status": "source_backed", "observed_at": "2026-07-10T17:00:02.000Z" }] },
+      "sellability": { "state": "ineligible", "evidence": [{ "ref": "sellability:decision:89", "truth_status": "policy_evaluated", "observed_at": "2026-07-10T17:00:03.000Z" }] }
+    },
+    "eligibility_policy": {
+      "decision_id": "eligibility-decision:89",
+      "policy_id": "hapa.card-commerce-eligibility",
+      "policy_version": "2.4.1",
+      "policy_checksum": "sha256:eligibility-policy-2.4.1",
+      "decision": "ineligible",
+      "evaluated_at": "2026-07-10T17:00:03.000Z",
+      "evidence": [{ "ref": "policy-run:89", "truth_status": "policy_evaluated", "observed_at": "2026-07-10T17:00:03.000Z" }]
+    }
+  }
+}

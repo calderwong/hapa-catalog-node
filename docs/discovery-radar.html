@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Discovery Radar · .hapaCatalog</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="discovery-radar.css">
+  <link rel="stylesheet" href="discovery-radar-polish.css">
+</head>
+<body>
+  <a class="skip" href="#skyline">Skip to demand skyline</a>
+  <header class="mast">
+    <div><span>HCAT-638 · ONSITE SEARCH + DISCOVERY INTELLIGENCE</span><h1>Discovery Radar</h1><p>Turn query trails, zero-result dark zones, suggestions, filters, and unmet demand into grounded catalog proposals.</p></div>
+    <aside><b id="coverage">Loading search evidence</b><small>Proposals never mutate the catalog.</small><button id="states">States</button></aside>
+  </header>
+  <main>
+    <section id="kpis" class="kpis"></section>
+    <div class="layout">
+      <section>
+        <section class="skyline" aria-label="Demand skyline"><header><span>DEMAND SKYLINE</span><h2>Query clusters and dark zones</h2></header><div id="skyline"></div></section>
+        <section class="path" aria-label="Selected query evidence path"><header><span>QUERY → SUGGESTION → RESULT → FILTER</span><h2 id="pathTitle">Select a query</h2></header><div id="path"></div></section>
+        <section class="matrix" aria-label="Unmet-demand matrix"><header><span>UNMET-DEMAND MATRIX</span><h2>Zero and low-conversion phrases</h2></header><div id="matrix"></div></section>
+      </section>
+      <aside id="dossier" tabindex="-1" aria-label="Resident query and taxonomy dossier"><span>QUERY + TAXONOMY DOSSIER</span><h2>Select a query</h2></aside>
+    </div>
+    <section class="seal" aria-label="Discovery governance seal"><span>DISCOVERY GOVERNANCE SEAL</span><b>query · path · taxonomy · product · truth · freshness</b><strong>execution authority none · mutations 0</strong></section>
+    <nav class="faces" role="tablist" aria-label="Discovery Radar representations">
+      <button role="tab" data-face="visual" aria-selected="true">Visual</button><button role="tab" data-face="narrative" aria-selected="false">Narrative</button><button role="tab" data-face="table" aria-selected="false">Table</button><button role="tab" data-face="json" aria-selected="false">JSON</button><button role="tab" data-face="explain" aria-selected="false">Explain</button>
+    </nav>
+    <section id="twin"></section>
+    <footer><span>DISCOVERY RADAR SEAL · HCAT-638</span><code>hapa.analytics.search-discovery.v1</code><small>catalog · taxonomy · merchandising · external writes 0</small></footer>
+  </main>
+  <dialog id="stateDialog"><h2>Operational states</h2><ul><li>Loading preserves skyline, path, matrix, and dossier topology.</li><li>Empty distinguishes no queries from no unmet demand.</li><li>Partial names missing results, taxonomy, or conversion evidence.</li><li>Stale retains query and product observation time.</li><li>Offline uses labeled local last-known-good.</li><li>Error preserves selected query and unaffected clusters.</li><li>Mixed truth remains explicit per step.</li><li>Privacy blocks private query text before analytics.</li></ul><button id="closeStates">Close states</button></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="discovery-radar.js"></script>
+</body>
+</html>

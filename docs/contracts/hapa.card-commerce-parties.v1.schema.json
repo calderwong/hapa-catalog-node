@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-commerce-parties.v1.schema.json",
+  "title": "Hapa Card Commerce Parties v1",
+  "description": "Independent entity, product-rights, and per-offer commercial-party assignments for Hapa Card commerce.",
+  "type": "object",
+  "required": ["schema_version", "entities", "product_rights", "offer_party_assignments"],
+  "properties": {
+    "schema_version": { "const": "hapa.card-commerce-parties.v1" },
+    "entities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entity" },
+      "minItems": 1
+    },
+    "product_rights": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/product_right" }
+    },
+    "offer_party_assignments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/offer_party_assignment" }
+    }
+  },
+  "$defs": {
+    "entity": {
+      "type": "object",
+      "required": ["entity_id", "display_name", "entity_kind", "status", "identifiers", "provenance"],
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "pattern": "^entity:[a-z0-9][a-z0-9-]*$"
+        },
+        "display_name": { "type": "string", "minLength": 1 },
+        "legal_name": { "type": ["string", "null"] },
+        "entity_kind": {
+          "enum": ["protocol", "organization", "person", "collective", "unknown"]
+        },
+        "status": { "enum": ["active", "inactive", "archived"] },
+        "identifiers": { "type": "object" },
+        "contact_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "attributes": { "type": "object" },
+        "provenance": {
+          "type": "object",
+          "required": ["truth_status", "source"],
+          "properties": {
+            "truth_status": {
+              "enum": ["operator_asserted", "source_backed", "fixture_reference", "external_verified"]
+            },
+            "source": { "type": "string", "minLength": 1 },
+            "observed_at": { "type": ["string", "null"], "format": "date-time" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "product_right": {
+      "type": "object",
+      "required": ["right_id", "product_id", "entity_id", "right_type", "status", "provenance"],
+      "properties": {
+        "right_id": { "type": "string", "minLength": 1 },
+        "product_id": {
+          "type": "string",
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^entity:[a-z0-9][a-z0-9-]*$"
+        },
+        "right_type": {
+          "enum": ["rights_owner", "licensor", "creator_attribution", "source_custodian"]
+        },
+        "status": { "enum": ["active", "inactive", "disputed", "unknown"] },
+        "effective_from": { "type": ["string", "null"], "format": "date-time" },
+        "effective_to": { "type": ["string", "null"], "format": "date-time" },
+        "territories": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "provenance": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "offer_party_assignment": {
+      "type": "object",
+      "required": ["assignment_id", "offer_id", "role", "entity_id", "status", "provenance"],
+      "properties": {
+        "assignment_id": { "type": "string", "minLength": 1 },
+        "offer_id": { "type": "string", "minLength": 1 },
+        "role": {
+          "enum": ["brand", "manufacturer", "distributor", "seller"]
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^entity:[a-z0-9][a-z0-9-]*$"
+        },
+        "status": { "enum": ["active", "inactive"] },
+        "effective_from": { "type": ["string", "null"], "format": "date-time" },
+        "effective_to": { "type": ["string", "null"], "format": "date-time" },
+        "territories": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "channels": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "provenance": { "type": "object" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

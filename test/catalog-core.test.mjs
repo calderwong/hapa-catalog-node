@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createServer as createHttpServer } from 'node:http';
 import { createCore } from '../src/catalog-core.mjs';
 import { parseAmazonListingHtml, parseCamelCamelCamelHtml } from '../src/market-price.mjs';
 
-function makeCore() {
+function makeCore(overrides = {}) {
   const temp = mkdtempSync(join(tmpdir(), 'hapa-catalog-core-'));
   const boardLogPath = join(temp, 'events.ndjson');
   writeFileSync(boardLogPath, sampleBoardLog());
@@ -15,7 +16,9 @@ function makeCore() {
     dataDir: temp,
     artifactDir: join(temp, 'artifacts'),
     token: 'test-token',
-    boardLogPath
+    boardLogPath,
+    enableLegacyDrain: true,
+    ...overrides
   });
 }
 
@@ -95,6 +98,731 @@ function sampleBoardLog() {
     }
   ].map(event => JSON.stringify(event)).join('\n');
 }
+
+test('models agent identity as a registry-owned Operator Shell with effective business scope', () => {
+  const core = makeCore();
+  try {
+    const contract = core.operatorShellContract();
+    assert.equal(contract.contract, 'hapa.operator-shell.v1');
+    assert.equal(contract.identity_boundary.registry_owner, 'hapa-agent-registry-node');
+    assert.ok(contract.scope_dimensions.includes('geography'));
+    assert.ok(contract.scope_dimensions.includes('brand'));
+
+    const region = core.saveBusinessScope({
+      id: 'geo-us-west',
+      dimension: 'geography',
+      scope_key: 'us-west',
+      name: 'US West',
+      effective_from: '2026-01-01T00:00:00.000Z',
+      actor: 'test'
+    }).scope;
+    const market = core.saveBusinessScope({
+      id: 'geo-pnw',
+      dimension: 'geography',
+      scope_key: 'pacific-northwest',
+      name: 'Pacific Northwest',
+      parent_scope_id: region.id,
+      effective_from: '2026-01-01T00:00:00.000Z',
+      attributes: { store_clusters: ['urban-outdoor'], trade_area_refs: ['trade-area-cascadia'], external_keys: { dma: '819' }, overlap: { with: ['geo-mountain-west'], weight: 0.12 } },
+      actor: 'test'
+    }).scope;
+    const brand = core.saveBusinessScope({
+      id: 'brand-summit-track',
+      dimension: 'brand',
+      scope_key: 'summit-track',
+      name: 'Summit Track',
+      effective_from: '2026-01-01T00:00:00.000Z',
+      actor: 'test'
+    }).scope;
+
+    const result = core.saveOperatorShell({
+      id: 'shell-pnw-summit-track',
+      registry_agent_id: 'agent-pnw-summit-track',
+      name: 'Cascadia',
+      archetype: 'cross_functional',
+      mission: 'Grow Summit Track profitably in the Pacific Northwest.',
+      autonomy_mode: 'simulate',
+      scope_selectors: { scope_ids: [market.id, brand.id] },
+      capabilities: ['market.sense', 'forecast.run', 'purchase.propose'],
+      budget_envelope: { currency: 'USD', period: 'month', limit: 25000 },
+      actor: 'test'
+    });
+
+    assert.equal(result.ok, true);
+    assert.equal(result.shell.registry_agent_id, 'agent-pnw-summit-track');
+    assert.equal(result.resolved_scope.intersection_key, 'geography:us-west|geography:pacific-northwest|brand:summit-track');
+    assert.deepEqual(result.resolved_scope.scopes.map(scope => scope.id), ['geo-us-west', 'geo-pnw', 'brand-summit-track']);
+    assert.equal(core.listOperatorShells().shells.length, 1);
+    assert.equal(core.businessScopes({ active: true }).scopes.length, 3);
+    assert.equal(result.shell.version, 1);
+    assert.equal(core.operatorShellHistory(result.shell.id).history.length, 1);
+    assert.equal(core.validateOperatorShellLattice().summary.gaps, 0);
+
+    const paused = core.changeOperatorShellStatus(result.shell.id, 'paused', { actor: 'test', reason: 'cadence reset' });
+    assert.equal(paused.shell.status, 'paused');
+    assert.equal(paused.shell.version, 2);
+    const resumed = core.changeOperatorShellStatus(result.shell.id, 'active', { actor: 'test' });
+    assert.equal(resumed.shell.version, 3);
+    assert.equal(core.operatorShellHistory(result.shell.id).history.length, 3);
+    const cloned = core.cloneOperatorShell(result.shell.id, { id: 'shell-pnw-summit-track-copy', name: 'Cascadia Sandbox', actor: 'test' });
+    assert.equal(cloned.shell.status, 'draft');
+    assert.equal(cloned.shell.source.cloned_from_shell_id, result.shell.id);
+
+    assert.throws(() => core.saveOperatorShell({
+      ...result.shell,
+      id: 'shell-negative-budget',
+      budget_envelope: { limit: -1 }
+    }), /cannot be negative/);
+    assert.throws(() => core.saveOperatorShell({
+      ...result.shell,
+      id: 'shell-unsafe-execution',
+      autonomy_mode: 'execute_bounded',
+      policies: {}
+    }), /explicitly allowed action/);
+
+    const demo = core.seedAgentNativeDemo({ actor: 'test' });
+    assert.equal(demo.truth_class, 'fixture_proof');
+    assert.equal(demo.production_credit, false);
+    assert.equal(demo.shells.length, 8);
+    assert.equal(demo.created.shells, 8);
+    assert.equal(demo.commercial.records.length, 9);
+    assert.equal(demo.catalog.batch.totals.valid, 8);
+    assert.equal(demo.authority_capital.rules.length, 11);
+    assert.equal(demo.authority_capital.accounts.length, 15);
+    assert.equal(demo.signals.definitions.length, 5);
+    assert.equal(demo.signals.observations.length, 7);
+    assert.equal(demo.signals.subscriptions.length, 8);
+    assert.equal(demo.signals.deliveries.summary.by_truth_class.fixture_proof, 8);
+    assert.equal(demo.signals.deliveries.deliveries.every(delivery => delivery.production_credit === false), true);
+    assert.equal(demo.autonomy.programs.length, 2);
+    assert.equal(demo.autonomy.runs.length, 2);
+    assert.equal(demo.autonomy.programs.find(program => program.id === 'autonomy-demo-cascadia-transfer').stage, 'recommend');
+    assert.equal(demo.autonomy.programs.find(program => program.id === 'autonomy-demo-mercator-content').stage, 'shadow');
+    assert.equal(demo.market_intelligence.facts.length, 16);
+    assert.equal(demo.market_intelligence.theses.length, 2);
+    assert.equal(demo.market_intelligence.briefings.length, 2);
+    assert.equal(demo.market_intelligence.briefings.find(briefing => briefing.shell_id === 'shell-demo-cascadia').contradiction_count, 2);
+    assert.equal(demo.shell_forecasting.runs.length, 3);
+    assert.equal(demo.shell_forecasting.opportunities.length, 6);
+    assert.equal(demo.shell_forecasting.aggregate.children.length, 2);
+    assert.equal(demo.shell_forecasting.backtests.length, 2);
+    assert.equal(demo.shell_forecasting.production_accuracy_credit, false);
+    const cascadiaForecast = core.getShellForecastRun('shell-forecast-demo-cascadia-v1');
+    assert.equal(cascadiaForecast.run.shell_id, 'shell-demo-cascadia');
+    assert.match(cascadiaForecast.run.scope_key, /geography:northstar-us-west/);
+    assert.ok(cascadiaForecast.run.forecast.totals.p10 < cascadiaForecast.run.forecast.totals.p50);
+    assert.ok(cascadiaForecast.run.forecast.totals.p50 < cascadiaForecast.run.forecast.totals.p90);
+    assert.equal(cascadiaForecast.run.freshness.subscriptions, 2);
+    assert.equal(cascadiaForecast.run.drivers.length, 2);
+    assert.ok(cascadiaForecast.run.exposure.inventory_cash > 0);
+    assert.ok(cascadiaForecast.run.share_gap.revenue_white_space > 0);
+    assert.equal(cascadiaForecast.opportunities.every(opportunity => (
+      opportunity.expected_contribution
+      && opportunity.required_spend
+      && opportunity.capacity_requirements
+      && opportunity.alternatives.length
+      && opportunity.evidence.length
+      && opportunity.expires_at
+    )), true);
+    const atlasForecast = core.getShellForecastRun('shell-forecast-demo-atlas-bottom-up-v1');
+    assert.equal(atlasForecast.run.forecast.child_forecasts_preserved, true);
+    assert.equal(atlasForecast.children.length, 2);
+    assert.equal(atlasForecast.children.some(child => child.dissent.dissenting), true);
+    assert.equal(atlasForecast.run.forecast.totals.p50,
+      core.getShellForecastRun('shell-forecast-demo-cascadia-v1').run.forecast.totals.p50
+      + core.getShellForecastRun('shell-forecast-demo-beacon-v1').run.forecast.totals.p50);
+    const fixtureBacktest = core.shellForecastBacktests({ forecast_run_id: 'shell-forecast-demo-cascadia-v1' }).backtests[0];
+    assert.equal(fixtureBacktest.truth_class, 'fixture_proof');
+    assert.ok(fixtureBacktest.metrics.mae >= 0);
+    assert.equal(demo.governed_actions.contract.id, 'action-contract-demo-inventory-transfer');
+    assert.equal(demo.governed_actions.runs.length, 6);
+    assert.equal(demo.governed_actions.receipts.length, 7);
+    assert.equal(demo.governed_actions.scenarios.success.run.status, 'acknowledged');
+    assert.equal(demo.governed_actions.scenarios.success.run.external_writes, 0);
+    assert.equal(demo.governed_actions.scenarios.duplicate.duplicate, true);
+    assert.equal(demo.governed_actions.scenarios.denial.run.status, 'denied');
+    assert.equal(demo.governed_actions.scenarios.timeout.run.status, 'timed_out');
+    assert.equal(demo.governed_actions.scenarios.retryable.run.status, 'retryable');
+    assert.equal(demo.governed_actions.scenarios.retry.run.attempt, 2);
+    assert.equal(demo.governed_actions.scenarios.rollback.run.status, 'rolled_back');
+    assert.equal(demo.governed_actions.scenarios.rollback.receipt.detail.zero_write_reference_sandbox, true);
+    assert.throws(() => core.executeActionContract({
+      contract_id: demo.governed_actions.contract.id, shell_id: 'shell-demo-cascadia', scope_key: 'geography:northstar-us-west',
+      idempotency_key: 'secret-negative-test', input: { units: 1, from: 'a', to: 'b', api_key: 'forbidden' }
+    }), /credential_ref/);
+    assert.equal(demo.inventory_purchasing.plans.length, 2);
+    const purchasePlan = demo.inventory_purchasing.plans.find(plan => plan.id === 'inventory-plan-demo-cascadia-v1');
+    assert.equal(purchasePlan.selected_option.outcome, 'buy');
+    assert.deepEqual(purchasePlan.options.map(option => option.outcome).sort(), ['buy', 'cancel', 'hold', 'transfer']);
+    assert.equal(purchasePlan.constraints.moq, 96);
+    assert.equal(purchasePlan.constraints.case_pack, 12);
+    assert.equal(purchasePlan.reservation.reserved, true);
+    assert.equal(purchasePlan.reservation.external_writes, 0);
+    assert.equal(purchasePlan.explanation.external_system_mutated, false);
+    assert.equal(purchasePlan.explanation.factors_considered.includes('supplier_risk'), true);
+    assert.equal(purchasePlan.lineage.forecast_run_id, 'shell-forecast-demo-cascadia-v1');
+    assert.equal(demo.proposal_packs.packs.length, 5);
+    assert.deepEqual(demo.proposal_packs.packs.map(pack => pack.proposal_type).sort(), ['assortment', 'content', 'inventory', 'media', 'promotion']);
+    const mediaPack = demo.proposal_packs.packs.find(pack => pack.proposal_type === 'media');
+    assert.equal(mediaPack.budget.reserved, true);
+    assert.equal(mediaPack.budget.external_writes, 0);
+    assert.equal(mediaPack.authority.action_type, 'marketing.spend');
+    assert.equal(mediaPack.authority.project_blocker, false);
+    assert.ok(mediaPack.expected_value.net_expected_value > 0);
+    const assortmentPack = demo.proposal_packs.packs.find(pack => pack.proposal_type === 'assortment');
+    assert.equal(assortmentPack.operating_factors.assortment_actions[0].action, 'localize');
+    assert.equal(assortmentPack.operating_factors.demand_transfer_assumptions.length, 1);
+    const contentPack = demo.proposal_packs.packs.find(pack => pack.proposal_type === 'content');
+    assert.deepEqual(Object.keys(contentPack.constraints).sort(), ['brand', 'channel', 'legal', 'locale', 'product_truth']);
+    assert.equal(demo.councils.councils.length, 1);
+    const councilSession = demo.councils.sessions[0];
+    assert.equal(councilSession.child_proposals.length, 5);
+    assert.deepEqual(councilSession.conflicts.map(conflict => conflict.type).sort(), ['brand_vs_local_policy', 'budget_collision', 'competing_inventory_claim', 'double_counted_demand', 'supplier_constraint']);
+    assert.equal(councilSession.consensus.status, 'consensus_with_dissent');
+    assert.equal(councilSession.dissent[0].shell_id, 'shell-demo-beacon');
+    assert.equal(councilSession.selected_actions.length, 2);
+    assert.equal(councilSession.rejected_alternatives.length, 3);
+    assert.equal(councilSession.proposal_pack_ids.every(id => councilSession.child_proposals.some(pack => pack.id === id)), true);
+    assert.equal(demo.capital_allocation.scenarios.length, 2);
+    const allocationBase = demo.capital_allocation.scenarios[0];
+    const allocationManual = demo.capital_allocation.scenarios[1];
+    assert.equal(allocationBase.selected_proposals.length, 4);
+    assert.equal(allocationBase.rejected_proposals[0].reason, 'budget');
+    assert.ok(allocationBase.binding_constraints.some(constraint => constraint.constraint === 'budget'));
+    assert.ok(allocationBase.shadow_prices.budget > 0);
+    assert.ok(allocationBase.summary.expected_contribution > 0);
+    assert.ok(allocationBase.summary.unused_budget >= 0);
+    assert.equal(allocationManual.parent_scenario_id, allocationBase.id);
+    assert.equal(allocationManual.manual_changes.force_exclude[0], 'proposal-pack-demo-media-summit-v1');
+    assert.notDeepEqual(allocationManual.selected_proposals.map(row => row.proposal_pack_id), allocationBase.selected_proposals.map(row => row.proposal_pack_id));
+    assert.equal(demo.outcomes_scorecards.outcomes.length, 2);
+    const scorecard = demo.outcomes_scorecards.scorecards[0];
+    assert.equal(scorecard.metrics.outcomes, 2);
+    assert.ok(scorecard.metrics.net_value > 0);
+    assert.ok(scorecard.metrics.reversal_rate > 0);
+    assert.ok(scorecard.metrics.unauthorized_action_rate > 0);
+    assert.ok(scorecard.metrics.forecast_mae >= 0);
+    assert.equal(scorecard.costs.compute, 55);
+    assert.equal(scorecard.costs.data, 95);
+    assert.equal(demo.outcomes_scorecards.evaluations[0].decision.passed, false);
+    assert.equal(demo.outcomes_scorecards.evaluations[0].decision.project_blocker, false);
+    const governedRollback = core.evaluateEarnedAutonomy({ id: 'earned-autonomy-test-policy-rollback', scorecard_id: scorecard.id, program_id: 'autonomy-demo-cascadia-transfer', target_stage: 'shadow', policy: { min_outcomes: 2, min_net_value: 1000, max_reversal_rate: 0.6, max_unauthorized_action_rate: 0.2, min_evidence_score: 0.2 }, apply: true, actor: 'test' });
+    assert.equal(governedRollback.evaluation.decision.passed, true);
+    assert.equal(governedRollback.evaluation.decision.applied, true);
+    assert.equal(core.autonomyPrograms({ shell_id: 'shell-demo-cascadia' }).programs[0].stage, 'shadow');
+    assert.equal(demo.daily_briefs.briefs.length, 4);
+    const leafBrief = demo.daily_briefs.briefs.find(brief => brief.shell_id === 'shell-demo-cascadia');
+    const portfolioBrief = demo.daily_briefs.briefs.find(brief => brief.shell_id === 'shell-demo-atlas');
+    assert.ok(leafBrief.changes.length > 0);
+    assert.ok(leafBrief.warnings.length > 0);
+    assert.ok(leafBrief.opportunities.length > 0);
+    assert.ok(leafBrief.proposed_actions.length > 0);
+    assert.ok(leafBrief.deadlines.length > 0);
+    assert.equal(leafBrief.statements.every(statement => statement.evidence && statement.lineage && statement.agent_id && statement.scope_key), true);
+    assert.equal(portfolioBrief.child_brief_ids.length, 3);
+    assert.equal(portfolioBrief.child_summary.child_records_preserved, true);
+    assert.equal(portfolioBrief.child_summary.dissent.length, 1);
+    assert.equal(portfolioBrief.child_summary.deduplicated_opportunity_count, 6);
+    assert.deepEqual(demo.daily_briefs.actions.map(result => result.statement_action.action).sort(), ['convert_to_proposal', 'dismiss']);
+    const evidenceClasses = [
+      core.explainEvidence({ entity_type: 'market_fact', id: 'market-fact-demo-west-share' }),
+      core.explainEvidence({ entity_type: 'shell_forecast', id: 'shell-forecast-demo-cascadia-v1' }),
+      core.explainEvidence({ entity_type: 'proposal_pack', id: 'proposal-pack-demo-media-summit-v1' }),
+      core.explainEvidence({ entity_type: 'allocation_scenario', id: 'allocation-demo-atlas-q3-content-priority-v1' }),
+      core.explainEvidence({ entity_type: 'action_run', id: 'action-run-demo-success' }),
+      core.explainEvidence({ entity_type: 'outcome', id: 'outcome-demo-transfer-success-v1' })
+    ];
+    assert.deepEqual(evidenceClasses.map(row => row.claim_class), ['verified_fact', 'model_output', 'agent_inference', 'operator_override', 'external_receipt', 'measured_outcome']);
+    assert.equal(evidenceClasses.every(row => row.sources && row.agent_id && row.scope_key && row.freshness && row.uncertainty && row.prior_decisions), true);
+    assert.equal(JSON.stringify(evidenceClasses).includes('api_key'), false);
+    assert.equal(demo.action_inbox.items.length, 3);
+    const inboxHistory = demo.action_inbox.items.find(item => item.id === 'action-inbox-demo-west-transfer');
+    assert.deepEqual(inboxHistory.history.map(event => event.action), ['created', 'simulate', 'approve', 'execute', 'undo']);
+    assert.equal(inboxHistory.status, 'undone');
+    assert.ok(inboxHistory.action_run_id);
+    assert.equal(demo.action_inbox.batch_preview.combined_spend, 42204);
+    assert.equal(demo.action_inbox.batch_preview.conflicts.length, 2);
+    assert.equal(core.actionInboxItems({ urgency: 'high', max_risk: 0.3 }).items.length, 1);
+    assert.equal(demo.notifications.digests.length, 4);
+    assert.deepEqual(demo.notifications.digests.map(digest => digest.status).sort(), ['read', 'resolved', 'snoozed', 'suppressed']);
+    assert.equal(demo.notifications.digests.flatMap(digest => digest.history).some(event => event.status === 'delivered'), true);
+    assert.equal(demo.notifications.digests.flatMap(digest => digest.items).every(item => item.links.agent), true);
+    assert.deepEqual(demo.golden_path.steps.map(step => step.step), ['signal', 'thesis', 'forecast', 'opportunity', 'proposal', 'allocation', 'approval', 'reference_action_receipt', 'outcome', 'learning']);
+    assert.equal(demo.golden_path.lattice.shells, 8);
+    assert.equal(demo.golden_path.external_writes, 0);
+    assert.equal(demo.golden_path.human_gate_project_blockers, 0);
+    assert.equal(demo.golden_path.production_credit, false);
+    assert.equal(core.listItems({ q: 'Summit', limit: 20 }).items.length, 2);
+    assert.equal(core.inventory({ sku: 'NST-SUMMIT-PULSE' }).positions.length, 2);
+    const demoProposal = demo.commercial.records.find(record => record.record_type === 'proposal');
+    const proposalDetail = core.getCommercialRecord(demoProposal.id);
+    assert.deepEqual(proposalDetail.lineage.map(record => record.record_type), ['situation', 'opportunity', 'proposal']);
+    assert.equal(proposalDetail.record.alternatives.length, 2);
+    const rejected = core.transitionCommercialRecord(demoProposal.id, { status: 'rejected', reason: 'Prefer inventory-only alternative', actor: 'test' });
+    assert.equal(rejected.record.status, 'rejected');
+    assert.equal(rejected.record.alternatives.length, 2);
+    const repeatedDemo = core.seedAgentNativeDemo({ actor: 'test' });
+    assert.equal(repeatedDemo.created.shells, 0);
+    assert.equal(repeatedDemo.shells.length, 8);
+    assert.equal(repeatedDemo.catalog.skipped, true);
+    assert.equal(repeatedDemo.daily_briefs.actions.every(action => action.replayed), true);
+    assert.deepEqual(repeatedDemo.action_inbox.items.find(item => item.id === 'action-inbox-demo-west-transfer').history.map(event => event.action), ['created', 'simulate', 'approve', 'execute', 'undo']);
+    assert.equal(repeatedDemo.notifications.digests.every(digest => digest.history.length <= 2), true);
+    assert.equal(core.commercialRecords().records.length, 9);
+    assert.equal(core.shellForecastRuns().runs.length, 4);
+    assert.equal(core.shellForecastBacktests().backtests.length, 2);
+  } finally {
+    core.close();
+  }
+});
+
+test('projects canonical Shell identities into offline-safe registry discovery and reconciles an online registry round trip', async () => {
+  const core = makeCore();
+  let registryServer;
+  try {
+    core.seedAgentNativeDemo({ actor: 'test', include_catalog: false });
+    const contract = core.agentRegistryProjectionContract();
+    assert.equal(contract.contract, 'hapa.registry-business-capability.v1');
+    assert.ok(contract.excluded_fields.includes('private_memory'));
+
+    const projection = core.getAgentRegistryProjection('agent-demo-cascadia').projection;
+    assert.equal(projection.agent_id, 'agent-demo-cascadia');
+    assert.equal(projection.shell_refs[0].shell_id, 'shell-demo-cascadia');
+    assert.ok(projection.capabilities.some(item => item.id === 'forecast.run'));
+    assert.ok(projection.supported_artifact_types.includes('forecast'));
+    const serialized = JSON.stringify(projection);
+    assert.equal(serialized.includes('memory_refs'), false);
+    assert.equal(serialized.includes('budget_envelope'), false);
+    assert.equal(serialized.includes('credential'), false);
+
+    const offline = await core.discoverAgentRegistryCapabilities({ q: 'cascadia' });
+    assert.equal(offline.registry_status, 'offline');
+    assert.equal(offline.degraded_mode, 'catalog_projection');
+    assert.equal(offline.results[0].agent_id, projection.agent_id);
+
+    registryServer = createHttpServer((req, res) => {
+      assert.equal(req.headers.authorization, 'Bearer registry-test-token');
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, results: [{ ...projection, registry_status: undefined }] }));
+    });
+    await new Promise(resolve => registryServer.listen(0, '127.0.0.1', resolve));
+    const registryUrl = `http://127.0.0.1:${registryServer.address().port}`;
+    const online = await core.discoverAgentRegistryCapabilities({ registry_url: registryUrl, registry_token: 'registry-test-token', q: 'cascadia' });
+    assert.equal(online.registry_status, 'online');
+    assert.equal(online.canonical_agent_id_agreement, true);
+    assert.equal(online.results[0].identity_status, 'registry_and_catalog');
+    assert.equal(online.results[0].agent_id, 'agent-demo-cascadia');
+    assert.equal(online.results[0].catalog_shell_refs[0].shell_id, 'shell-demo-cascadia');
+  } finally {
+    if (registryServer) await new Promise(resolve => registryServer.close(resolve));
+    core.close();
+  }
+});
+
+test('runs provider-neutral retail adapters, sourcing playbooks, and signed Shell packages without live writes or implicit authority', () => {
+  const core = makeCore();
+  try {
+    const demo = core.seedAgentNativeDemo({ actor: 'test', include_catalog: false });
+    assert.equal(demo.retail_adapters.profiles.length, 4);
+    assert.equal(demo.retail_adapters.external_writes, 0);
+    assert.deepEqual(demo.retail_adapters.runs.map(run => run.status), ['acknowledged', 'acknowledged', 'acknowledged', 'acknowledged']);
+    assert.equal(demo.retail_adapters.media_reconciliation.account.balances.actual, 5000);
+    assert.equal(core.actionContractDefinitions({ provider_family: 'reference_inventory' }).contracts.length, 5);
+    assert.equal(core.actionContractDefinitions({ provider_family: 'reference_commerce' }).contracts.length, 7);
+    assert.equal(core.actionContractDefinitions({ provider_family: 'reference_media' }).contracts.length, 6);
+    assert.equal(core.actionContractDefinitions({ provider_family: 'reference_logistics' }).contracts.length, 5);
+
+    const deniedMedia = core.executeRetailAdapter({
+      family: 'media', operation: 'budget.change', shell_id: 'shell-demo-cascadia',
+      scope_key: 'geography:northstar-us-west|product_line:northstar-outdoor-tech', mode: 'reference_execute',
+      approved_by: 'test', idempotency_key: 'test:media:not-ready', account_id: 'budget-demo-cascadia-media',
+      input: { product_scope: ['NST-GPS-100'], amount: 1000, inventory_ready: false, margin: 0.34 },
+      amount: 1000, margin: 0.34, risk_score: 0.2, actor: 'test'
+    });
+    assert.equal(deniedMedia.run.status, 'denied');
+    assert.ok(deniedMedia.run.precondition_results.some(result => result.key === 'inventory_readiness' && !result.passed));
+    assert.equal(deniedMedia.project_blocker, false);
+
+    const commerceRun = demo.retail_adapters.runs.find(run => run.contract_id === 'adapter.commerce.digital_shelf.correct');
+    assert.deepEqual(commerceRun.input.brand_constraints, ['premium_positioning']);
+    assert.equal(commerceRun.external_writes, 0);
+    assert.equal(core.logisticsExceptions().exceptions.length, 5);
+    assert.ok(core.logisticsExceptions().exceptions.every(row => row.shipment_id && row.order_id && row.item_ids.length && row.evaluated_effects.customer));
+
+    assert.equal(demo.sourcing.external_supplier_contacts, 0);
+    assert.equal(demo.sourcing.event.award.supplier_id, 'supplier-boreal');
+    assert.equal(demo.sourcing.event.bids.find(bid => bid.supplier_id === 'supplier-apex').unit_cost, 79);
+    assert.equal(demo.sourcing.event.award.lowest_price_wins_automatically, false);
+    assert.equal(demo.sourcing.event.truth_class, 'fixture_proof');
+
+    assert.equal(demo.marketplace.rejected_unsigned.ok, false);
+    assert.equal(demo.marketplace.rejected_unsigned.error_code, 'package_validation_failed');
+    assert.equal(demo.marketplace.upgraded.package_version, '1.1.0');
+    assert.equal(demo.marketplace.upgraded.history.length, 3);
+    assert.equal(demo.marketplace.upgraded.action_authority, 'none');
+    assert.equal(demo.marketplace.action_authority_granted, false);
+    assert.deepEqual(demo.marketplace.upgraded.secret_refs, ['hapa-keys:provider:inventory']);
+    assert.throws(() => core.saveShellPackage({ id: 'unsafe', version: '1', kind: 'skill', name: 'Unsafe', publisher: 'test', api_key: 'nope' }), /cannot embed secret material/);
+
+    const card = core.a2aAgentCard('agent-demo-cascadia').agentCard;
+    assert.equal(card.supportedInterfaces[0].protocolVersion, '1.0');
+    assert.equal(card.supportedInterfaces[0].protocolBinding, 'HTTP+JSON');
+    assert.ok(card.skills.some(skill => skill.id === 'forecast.run'));
+    assert.equal(JSON.stringify(card).includes('memory_refs'), false);
+    assert.equal(JSON.stringify(card).includes('credential_value'), false);
+    assert.deepEqual(Object.values(demo.a2a.tasks).map(task => task.status.state), ['TASK_STATE_COMPLETED', 'TASK_STATE_FAILED', 'TASK_STATE_CANCELED', 'TASK_STATE_WORKING']);
+    assert.equal(demo.a2a.tasks.completed.artifacts[0].metadata.provenance.targetAgentId, 'agent-demo-cascadia');
+    assert.equal(demo.a2a.tasks.completed.artifacts[0].metadata.provenance.truthClass, 'fixture_proof');
+    assert.ok(demo.a2a.tasks.long_running.updates.some(update => update.status?.state === 'TASK_STATE_WORKING'));
+    assert.equal(demo.a2a.private_state_projected, false);
+    assert.equal(demo.a2a.credentials_projected, false);
+    const deniedScope = core.sendA2AMessage({
+      clientAgentId: 'agent-demo-atlas', targetAgentId: 'agent-demo-cascadia', skillId: 'forecast.run',
+      requestedScopeKeys: ['brand:not-advertised'], authorization: { permissions: ['a2a:delegate'], scopeKeys: ['*'] },
+      costLimit: 1, estimatedCost: 0.2, message: { messageId: 'a2a-denied-scope', role: 'ROLE_USER', parts: [{ text: 'Out of scope.' }] }
+    });
+    assert.equal(deniedScope.error_code, 'a2a_scope_denied');
+    const deniedCost = core.sendA2AMessage({
+      clientAgentId: 'agent-demo-atlas', targetAgentId: 'agent-demo-cascadia', skillId: 'forecast.run',
+      requestedScopeKeys: ['geography:northstar-us|geography:northstar-us-west|product_line:northstar-outdoor-tech'], authorization: { permissions: ['a2a:delegate'], scopeKeys: ['*'] },
+      costLimit: 1, estimatedCost: 2, message: { messageId: 'a2a-denied-cost', role: 'ROLE_USER', parts: [{ text: 'Too expensive.' }] }
+    });
+    assert.equal(deniedCost.error_code, 'a2a_cost_limit_exceeded');
+    assert.throws(() => core.sendA2AMessage({ private_memory: 'never', message: {} }), /outside the A2A projection boundary/);
+
+    assert.equal(demo.federation.tenants.length, 4);
+    assert.equal(demo.federation.agreements.length, 4);
+    assert.equal(demo.federation.artifacts.length, 4);
+    assert.deepEqual(demo.federation.tenant_boundary_classes, ['identity', 'memory', 'signals', 'budgets', 'proposals', 'actions', 'outcomes']);
+    assert.equal(demo.federation.delegated_budget.amount, 20000);
+    assert.equal(demo.federation.delegated_budget.spent, 8000);
+    assert.equal(demo.federation.delegated_budget.remaining, 12000);
+    assert.equal(demo.federation.action.status, 'acknowledged');
+    assert.equal(demo.federation.action.external_writes, 0);
+    assert.equal(demo.federation.action.reconciliation.variance, 0);
+    assert.equal(demo.federation.action.receipt.parent_authority_rule_id, 'authority-demo-atlas-capital-allocate');
+    assert.equal(core.getA2ATask(demo.federation.action.a2a_task_id).task.status.state, 'TASK_STATE_COMPLETED');
+    assert.equal(JSON.stringify(demo.federation).includes('private_memory'), false);
+    assert.equal(JSON.stringify(demo.federation).includes('credential_value'), false);
+    const identityDenied = core.exchangeFederationArtifact({
+      agreement_id: 'federation-agreement-distributor-supplier', artifact_type: 'rfq',
+      issuer_agent_id: 'agent-demo-atlas', recipient_agent_id: 'agent-demo-pulse',
+      scope_key: 'product_line:northstar-outdoor-tech', payload: { item_ids: ['NST-GPS-100'], annual_units: 100, service_target: 0.9 }
+    });
+    assert.equal(identityDenied.error_code, 'federation_identity_boundary_denied');
+    assert.throws(() => core.exchangeFederationArtifact({ private_memory: 'never' }), /not portable across a tenant boundary/);
+    const preservedBefore = core.federationArtifacts({ agreement_id: 'federation-agreement-distributor-supplier' }).artifacts.length;
+    const revoked = core.revokeFederationAgreement('federation-agreement-distributor-supplier', { reason: 'Conformance revocation', actor: 'test' });
+    assert.equal(revoked.agreement.status, 'revoked');
+    assert.equal(core.federationArtifacts({ agreement_id: 'federation-agreement-distributor-supplier' }).artifacts.length, preservedBefore);
+    const afterRevoke = core.exchangeFederationArtifact({ agreement_id: 'federation-agreement-distributor-supplier', artifact_type: 'rfq', issuer_agent_id: 'agent-demo-trail', recipient_agent_id: 'agent-demo-pulse', scope_key: 'product_line:northstar-outdoor-tech', payload: { item_ids: [], annual_units: 1, service_target: 1 } });
+    assert.equal(afterRevoke.error_code, 'federation_access_revoked');
+
+    assert.equal(demo.economics.costs.length, 8);
+    assert.deepEqual([...new Set(demo.economics.costs.map(entry => entry.cost_type))].sort(), ['adapter', 'compute', 'data', 'human_review', 'model', 'tool']);
+    const linkedCosts = demo.economics.costs.filter(entry => entry.shell_id === 'shell-demo-cascadia');
+    assert.ok(linkedCosts.some(entry => entry.run_id));
+    assert.ok(linkedCosts.some(entry => entry.decision_id));
+    assert.ok(linkedCosts.some(entry => entry.proposal_id));
+    assert.ok(linkedCosts.some(entry => entry.action_id));
+    assert.ok(linkedCosts.every(entry => entry.agent_id && entry.scope_key && entry.provider && entry.period_start && entry.period_end));
+    const cascadiaEconomic = demo.economics.scorecards.find(card => card.shell_id === 'shell-demo-cascadia');
+    assert.equal(cascadiaEconomic.realized_value, 18850);
+    assert.equal(cascadiaEconomic.operating_cost, 620);
+    assert.equal(cascadiaEconomic.net_value, 18230);
+    assert.ok(cascadiaEconomic.flags.some(flag => flag.code === 'potentially_duplicative'));
+    const currentEconomic = demo.economics.scorecards.find(card => card.shell_id === 'shell-demo-current');
+    assert.equal(currentEconomic.net_value, -300);
+    assert.deepEqual(currentEconomic.flags.map(flag => flag.code), ['idle', 'uneconomic']);
+    const retirement = demo.economics.retirement;
+    assert.equal(retirement.status, 'completed');
+    assert.equal(core.getOperatorShell('shell-demo-current').shell.status, 'retired');
+    assert.ok(core.getOperatorShell('shell-demo-summit').shell.scope_selectors.scope_ids.includes('scope-demo-tidewater'));
+    assert.ok(core.getOperatorShell('shell-demo-summit').shell.memory_refs.includes('memory-ref:market-thesis:tidewater-v1'));
+    assert.equal(retirement.memory_transfer.raw_memory_transferred, false);
+    assert.equal(retirement.budget_release.total_uncommitted_released, 55000);
+    assert.equal(core.agentBudgetAccounts({ shell_id: 'shell-demo-current' }).accounts[0].status, 'closed');
+    assert.equal(retirement.credential_release.references[0].status, 'released');
+    assert.equal(retirement.credential_release.credential_values_exposed, false);
+    assert.ok(retirement.lineage.source_history_refs.length >= 1);
+    assert.throws(() => core.runShellForecast({ shell_id: 'shell-demo-current' }), /shell_retired_new_work_frozen/);
+    assert.throws(() => core.sendA2AMessage({ targetAgentId: 'agent-demo-current' }), /shell_retired_new_work_frozen/);
+    assert.equal(core.retireAgentShell({ shell_id: 'shell-demo-current', successor_shell_id: 'shell-demo-summit' }).replayed, true);
+  } finally {
+    core.close();
+  }
+});
+
+test('enforces per-action authority and auditable capital envelopes without project blockers', () => {
+  const core = makeCore();
+  try {
+    const rule = core.saveAgentAuthorityRule({
+      id: 'authority-test-west-transfer',
+      shell_id: 'shell-test-west',
+      action_type: 'inventory.transfer',
+      mode: 'execute_bounded',
+      scope_keys: ['geography:west|brand:summit'],
+      thresholds: { max_amount: 1000, max_units: 100, min_margin: 0.3, max_risk_score: 0.4 },
+      actor: 'test'
+    }).rule;
+    assert.equal(rule.mode, 'execute_bounded');
+
+    const account = core.saveAgentBudgetAccount({
+      id: 'budget-test-west-otb',
+      shell_id: 'shell-test-west',
+      budget_type: 'inventory_otb',
+      currency: 'USD',
+      period_start: '2026-07-01T00:00:00.000Z',
+      period_end: '2026-10-01T00:00:00.000Z',
+      allocated_amount: 1000,
+      actor: 'test'
+    }).account;
+    assert.equal(account.balances.remaining, 1000);
+
+    const allowed = core.evaluateAgentAuthority({
+      shell_id: 'shell-test-west', action_type: 'inventory.transfer', scope_key: 'geography:west|brand:summit',
+      amount: 900, units: 80, margin: 0.34, risk_score: 0.2, account_id: account.id, actor: 'test'
+    });
+    assert.equal(allowed.execute_allowed, true);
+    assert.equal(allowed.violations.length, 0);
+
+    const reviewed = core.evaluateAgentAuthority({
+      shell_id: 'shell-test-west', action_type: 'inventory.transfer', scope_key: 'geography:east|brand:summit',
+      amount: 1200, units: 120, margin: 0.2, risk_score: 0.8, account_id: account.id, actor: 'test'
+    });
+    assert.equal(reviewed.execute_allowed, false);
+    assert.equal(reviewed.disposition, 'review_required');
+    assert.equal(reviewed.project_blocker, false);
+    assert.ok(reviewed.violations.length >= 5);
+    assert.equal(core.decisionQueueItems({ status: 'open' }).decisions.length, 1);
+
+    const reserved = core.transactAgentBudget({ account_id: account.id, entry_type: 'reservation', amount: 600, idempotency_key: 'reserve:test:1', actor: 'test' });
+    assert.equal(reserved.account.balances.reserved, 600);
+    assert.equal(reserved.account.balances.remaining, 400);
+    const replay = core.transactAgentBudget({ account_id: account.id, entry_type: 'reservation', amount: 600, idempotency_key: 'reserve:test:1', actor: 'test' });
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.account.entries.length, 1);
+    assert.throws(() => core.transactAgentBudget({ account_id: account.id, entry_type: 'reservation', amount: 401, actor: 'test' }), /exceeds remaining/);
+
+    const committed = core.transactAgentBudget({ account_id: account.id, entry_type: 'commitment', amount: 400, actor: 'test' });
+    assert.deepEqual(committed.account.balances, { allocated: 1000, reserved: 200, committed: 400, actual: 0, released: 0, remaining: 400 });
+    const actual = core.transactAgentBudget({ account_id: account.id, entry_type: 'actual', amount: 250, actor: 'test' });
+    assert.equal(actual.account.balances.actual, 250);
+    const released = core.transactAgentBudget({ account_id: account.id, entry_type: 'release', amount: 100, actor: 'test' });
+    assert.deepEqual(released.account.balances, { allocated: 1000, reserved: 100, committed: 150, actual: 250, released: 100, remaining: 500 });
+    assert.throws(() => core.transactAgentBudget({ account_id: account.id, entry_type: 'actual', amount: 151, actor: 'test' }), /exceeds committed/);
+
+    const denied = core.evaluateAgentAuthority({ shell_id: 'shell-test-west', action_type: 'marketing.spend', scope_key: 'geography:west', create_review: false, actor: 'test' });
+    assert.equal(denied.mode, 'default_deny');
+    assert.equal(denied.execute_allowed, false);
+  } finally {
+    core.close();
+  }
+});
+
+test('governs signal definitions observations subscriptions and freshness warnings', () => {
+  const core = makeCore();
+  try {
+    const signal = core.saveSignal({
+      id: 'signal-test-demand',
+      name: 'Test demand pulse',
+      signal_type: 'demand',
+      provider: 'Test Provider',
+      entitlement: { license: 'test-only', usage_boundary: 'unit test' },
+      grain: { time: 'hour', dimensions: ['geography', 'brand'] },
+      coverage: { scope_keys: ['geography:west'] },
+      freshness_sla_seconds: 60,
+      quality: { score: 0.9 },
+      cost: { currency: 'USD', amount: 0.01, model: 'per_observation' },
+      truth_class: 'live_integration',
+      source: { connector: 'test-connector', acknowledgement: 'ack-test-1' },
+      actor: 'test'
+    }).signal;
+    assert.equal(signal.truth_class, 'live_integration');
+    const staleAt = new Date(Date.now() - 120000).toISOString();
+    const observation = core.appendSignalObservation({
+      signal_id: signal.id,
+      scope_key: 'geography:west|brand:summit',
+      observed_at: staleAt,
+      value: { units: 42 },
+      quality: { score: 0.7 },
+      lineage: { source_event_id: 'source-event-1', transform: 'passthrough' },
+      assumptions: ['Test assumption'],
+      evidence: [{ kind: 'connector_ack', ref: 'ack-test-1' }],
+      idempotency_key: 'signal-observation-test-1',
+      actor: 'test'
+    });
+    assert.equal(observation.created, true);
+    const replay = core.appendSignalObservation({
+      signal_id: signal.id, scope_key: 'geography:west|brand:summit', value: { units: 99 },
+      idempotency_key: 'signal-observation-test-1', actor: 'test'
+    });
+    assert.equal(replay.replayed, true);
+    assert.equal(core.signalObservations().observations.length, 1);
+
+    const subscription = core.saveSignalSubscription({
+      id: 'subscription-test-west', shell_id: 'shell-test-west', signal_id: signal.id,
+      scope_filters: { include_scope_keys: ['geography:west'], exclude_scope_keys: ['brand:blocked'] },
+      min_quality_score: 0.8, max_age_seconds: 60, actor: 'test'
+    }).subscription;
+    assert.equal(subscription.shell_id, 'shell-test-west');
+    const deliveries = core.signalDeliveries({ shell_id: 'shell-test-west' });
+    assert.equal(deliveries.deliveries.length, 1);
+    assert.deepEqual(deliveries.deliveries[0].warnings.map(warning => warning.code).sort(), ['below_quality_floor', 'stale']);
+    assert.equal(deliveries.deliveries[0].truth_class, 'live_integration');
+    assert.equal(deliveries.summary.by_truth_class.live_integration, 1);
+    assert.throws(() => core.saveSignalSubscription({ shell_id: 'shell-no-scope', signal_id: signal.id, scope_filters: {}, actor: 'test' }), /explicit include_scope_keys/);
+    assert.throws(() => core.saveSignal({ ...signal, id: 'signal-invalid-truth', truth_class: 'synthetic_success', actor: 'test' }), /unsupported signal truth class/);
+  } finally {
+    core.close();
+  }
+});
+
+test('replays immutable zero-write decisions and gates reversible autonomy promotion', () => {
+  const core = makeCore();
+  try {
+    const program = core.saveAutonomyProgram({
+      id: 'autonomy-test-transfer', shell_id: 'shell-test-west', action_type: 'inventory.transfer',
+      scope_keys: ['geography:west|brand:summit'], thresholds: { max_amount: 1000, max_units: 100 },
+      evidence_gate: {
+        recommend: { min_replays: 2, min_policy_pass_rate: 1, min_direction_accuracy: 1, allowed_truth_classes: ['fixture_proof'] },
+        approval_required: { min_replays: 2, min_policy_pass_rate: 1, min_direction_accuracy: 1, allowed_truth_classes: ['fixture_proof'] },
+        execute_bounded: { min_replays: 1, min_policy_pass_rate: 1, min_direction_accuracy: 1, allowed_truth_classes: ['live_integration'] }
+      },
+      source: { truth_class: 'scaffold' }, actor: 'test'
+    }).program;
+    assert.equal(program.stage, 'shadow');
+    assert.equal(core.agentAuthorityRules({ shell_id: 'shell-test-west' }).rules[0].mode, 'observe');
+    const replayInput = index => ({
+      id: `replay-test-${index}`, program_id: program.id, as_of: `2026-06-${10 + index}T00:00:00.000Z`,
+      snapshot: { inventory: 100 + index, demand: 75, policy_version: 'test-v1' },
+      recommendation: { action: 'inventory.transfer', units: 20 },
+      expected_value: { amount: 500 }, policy_checks: [{ key: 'scope', passed: true }, { key: 'amount', passed: true }],
+      actual_outcome: { amount: 450 }, counterfactual_limitations: ['No randomized control'],
+      truth_class: 'fixture_proof', idempotency_key: `replay-test-key-${index}`, actor: 'test'
+    });
+    const first = core.runAutonomyReplay(replayInput(1));
+    assert.equal(first.run.external_writes, 0);
+    assert.equal(first.run.snapshot_hash.length, 64);
+    assert.equal(first.run.comparison.policy_passed, true);
+    assert.equal(core.runAutonomyReplay(replayInput(1)).replayed, true);
+    assert.throws(() => core.runAutonomyReplay({ ...replayInput(9), external_writes: true }), /forbid external writes/);
+    const failed = core.changeAutonomyStage(program.id, { stage: 'recommend', actor: 'test' });
+    assert.equal(failed.ok, false);
+    assert.equal(failed.error_code, 'autonomy_evidence_gate_failed');
+    core.runAutonomyReplay(replayInput(2));
+    const recommend = core.changeAutonomyStage(program.id, { stage: 'recommend', reason: 'Two clean fixture replays', actor: 'test' });
+    assert.equal(recommend.program.stage, 'recommend');
+    assert.equal(core.agentAuthorityRules({ shell_id: 'shell-test-west' }).rules[0].mode, 'recommend');
+    const approval = core.changeAutonomyStage(program.id, { stage: 'approval_required', actor: 'test' });
+    assert.equal(approval.program.stage, 'approval_required');
+    const fixtureCannotExecute = core.changeAutonomyStage(program.id, { stage: 'execute_bounded', actor: 'test' });
+    assert.equal(fixtureCannotExecute.ok, false);
+    assert.equal(fixtureCannotExecute.evidence.checks.truth_classes.passed, false);
+    core.runAutonomyReplay({ ...replayInput(3), truth_class: 'live_integration', idempotency_key: 'replay-test-live-1', source: { acknowledgement: 'live-ack' } });
+    const bounded = core.changeAutonomyStage(program.id, { stage: 'execute_bounded', reason: 'Acknowledged live replay met the gate', actor: 'test' });
+    assert.equal(bounded.program.stage, 'execute_bounded');
+    assert.equal(core.agentAuthorityRules({ shell_id: 'shell-test-west' }).rules[0].mode, 'execute_bounded');
+    const rollback = core.changeAutonomyStage(program.id, { stage: 'shadow', reason: 'Operator rollback drill', actor: 'test' });
+    assert.equal(rollback.event_type, 'rollback');
+    assert.equal(rollback.program.stage, 'shadow');
+    assert.equal(core.autonomyStageEvents({ program_id: program.id }).events.length, 4);
+  } finally {
+    core.close();
+  }
+});
+
+test('builds source-backed market briefings and append-only agent thesis versions', () => {
+  const core = makeCore();
+  try {
+    const first = core.appendMarketFact({
+      id: 'fact-test-market-size-a', shell_id: 'shell-test-west', geography_scope_key: 'geography:west',
+      fact_type: 'market_size', subject_key: 'wearables-tam', value: { amount: 1000000, currency: 'USD' }, unit: 'USD',
+      source_provider: 'Provider A', source_signal_id: 'signal-a', observed_at: '2026-06-01T00:00:00.000Z',
+      coverage: { geography: 'west', product_type: 'wearables' }, confidence: 0.8,
+      entitlement: { license: 'research', usage_boundary: 'internal planning' }, truth_class: 'live_integration',
+      provenance: { source_event_id: 'event-a' }, idempotency_key: 'fact-test-a', actor: 'test'
+    });
+    assert.equal(first.fact.contradiction_status, 'consistent');
+    assert.equal(core.appendMarketFact({ ...first.fact, id: 'ignored', idempotency_key: 'fact-test-a', actor: 'test' }).replayed, true);
+    const second = core.appendMarketFact({
+      id: 'fact-test-market-size-b', shell_id: 'shell-test-west', geography_scope_key: 'geography:west',
+      fact_type: 'market_size', subject_key: 'wearables-tam', value: { amount: 820000, currency: 'USD' }, unit: 'USD',
+      source_provider: 'Provider B', observed_at: '2026-06-02T00:00:00.000Z', coverage: { geography: 'west', product_type: 'wearables' }, confidence: 0.75,
+      entitlement: { license: 'panel', usage_boundary: 'aggregate only' }, contradicts_fact_id: first.fact.id,
+      truth_class: 'live_integration', provenance: { source_event_id: 'event-b' }, idempotency_key: 'fact-test-b', actor: 'test'
+    });
+    assert.equal(second.fact.contradiction_status, 'contradicted');
+    assert.equal(core.marketFacts({ contradiction_status: 'contradicted' }).facts.length, 2);
+
+    const thesisV1 = core.createMarketThesis({
+      id: 'thesis-test-v1', shell_id: 'shell-test-west', geography_scope_key: 'geography:west', status: 'active',
+      title: 'West wearables thesis', thesis: { summary: 'Growth with uncertain TAM.', drivers: ['velocity'], risks: ['TAM contradiction'], white_space: ['premium navigation'] },
+      evidence_fact_ids: [first.fact.id, second.fact.id], assumptions: ['TAM lies between sources'], author_agent_id: 'agent-test-west', source: { truth_class: 'human_review' }, actor: 'test'
+    }).thesis;
+    assert.equal(thesisV1.version, 1);
+    const thesisV2 = core.createMarketThesis({
+      id: 'thesis-test-v2', shell_id: 'shell-test-west', geography_scope_key: 'geography:west', status: 'active',
+      title: 'West wearables thesis revised', thesis: { summary: 'Prioritize profitable share while resolving TAM.', drivers: ['velocity'], risks: ['source disagreement'] },
+      evidence_fact_ids: [first.fact.id, second.fact.id], assumptions: ['Use conservative TAM'], author_agent_id: 'agent-test-west', source: { truth_class: 'human_review' }, actor: 'test'
+    }).thesis;
+    assert.equal(thesisV2.version, 2);
+    assert.equal(thesisV2.parent_thesis_id, thesisV1.id);
+    assert.equal(core.marketTheses({ shell_id: 'shell-test-west', status: 'superseded' }).theses[0].id, thesisV1.id);
+    const briefing = core.marketBriefings({ shell_id: 'shell-test-west' }).briefings[0];
+    assert.equal(briefing.latest_thesis.id, thesisV2.id);
+    assert.equal(briefing.source_providers.length, 2);
+    assert.equal(briefing.contradiction_count, 2);
+    assert.equal(briefing.by_fact_type.market_size.length, 2);
+  } finally {
+    core.close();
+  }
+});
+
+test('freezes synthetic roadmap generation and keeps legacy evidence idempotent', () => {
+  const frozen = makeCore({ enableLegacyDrain: false });
+  try {
+    const before = frozen.store.summary();
+    const first = frozen.runNextCycle({ phase: 'all', actor: 'test' });
+    const second = frozen.runNextCycle({ phase: 'all', actor: 'test' });
+    const after = frozen.store.summary();
+    assert.equal(first.ok, false);
+    assert.equal(first.error_code, 'synthetic_roadmap_frozen');
+    assert.equal(second.error_code, 'synthetic_roadmap_frozen');
+    assert.equal(after.next_cycle_artifacts, before.next_cycle_artifacts);
+    assert.equal(after.next_cycle_test_runs, before.next_cycle_test_runs);
+    assert.equal(frozen.truthMetrics().evidence.scaffold.excluded_from_readiness, true);
+  } finally {
+    frozen.close();
+  }
+
+  const enabled = makeCore();
+  try {
+    assert.equal(enabled.runNextCycle({ phase: 'all', actor: 'test' }).ok, true);
+    const afterFirst = enabled.store.summary();
+    assert.equal(enabled.runNextCycle({ phase: 'all', actor: 'test' }).ok, true);
+    const afterSecond = enabled.store.summary();
+    assert.equal(afterSecond.next_cycle_artifacts, afterFirst.next_cycle_artifacts);
+    assert.equal(afterSecond.next_cycle_test_runs, afterFirst.next_cycle_test_runs);
+  } finally {
+    enabled.close();
+  }
+});
+
+test('repeated self-tests do not inflate truth-weighted readiness', () => {
+  const core = makeCore({ enableLegacyDrain: false });
+  try {
+    assert.equal(core.selfTest().ok, true);
+    const first = core.truthMetrics().primary;
+    assert.equal(core.selfTest().ok, true);
+    const second = core.truthMetrics().primary;
+    assert.deepEqual(second, first);
+    assert.equal(core.store.summary().next_cycle_artifacts, 0);
+    assert.equal(core.store.summary().next_cycle_test_runs, 0);
+  } finally {
+    core.close();
+  }
+});
 
 function sampleCamelHtml() {
   return `
@@ -666,16 +1394,50 @@ test('validates connector contracts, performance target evidence, and scoped aut
 test('routes Hapa cards into governance roles, SKU domains, and repeating process decisions', () => {
   const core = makeCore();
   try {
+    const titleCollision = core.importRecords([{
+      sku: 'GOVERNANCE-TITLE-COLLISION',
+      name: 'Forecasting Friend Avatar'
+    }], { source: 'governance-title-collision-fixture', actor: 'test' });
+    assert.equal(titleCollision.ok, true);
+
     const cards = core.hapaCards().cards;
     assert.ok(cards.some(card => card.id === 'card-avatar-inventory-governor'));
     assert.ok(cards.some(card => card.id === 'card-avatar-forecast-friend'));
     assert.ok(cards.some(card => card.id === 'card-protocol-source-truth'));
+    assert.ok(cards.every(card => card.product_identity?.contract_id === 'hapa.specialized-card-product-identity.v1'));
+
+    const forecastFriend = cards.find(card => card.id === 'card-avatar-forecast-friend');
+    assert.deepEqual(forecastFriend.product_identity, {
+      contract_id: 'hapa.specialized-card-product-identity.v1',
+      identity_class: 'specialized_hapa_card_product',
+      name: 'Forecasting Friend Avatar',
+      card_id: 'card-avatar-forecast-friend',
+      card_kind: 'avatar',
+      source_node: 'hapa-avatar-node',
+      card_ref: 'avatar://forecast-friend',
+      governance_identity: {
+        local_id: 'governance-card/card-avatar-forecast-friend',
+        distinct_from_commerce_product: true
+      },
+      commerce: {
+        link_state: 'unlinked',
+        projection_state: 'not_projected',
+        product_id: null,
+        sku: null
+      },
+      primary_media: null
+    });
+    assert.equal(core.getItem('GOVERNANCE-TITLE-COLLISION').item.sku_name, forecastFriend.name);
+    assert.equal(forecastFriend.product_identity.commerce.product_id, null);
+    assert.equal(forecastFriend.product_identity.primary_media, null);
 
     const forecastContext = core.decisionContext({ process_key: 'forecast.cycle' });
     assert.equal(forecastContext.ok, true);
     assert.ok(forecastContext.cards.some(card => card.id === 'card-avatar-forecast-friend'));
     assert.ok(forecastContext.cards.some(card => card.id === 'card-protocol-source-truth'));
     assert.ok(forecastContext.context_bundle.required_reviews.length >= 1);
+    assert.ok(forecastContext.cards.every(card => card.product_identity?.governance_identity.distinct_from_commerce_product === true));
+    assert.ok(forecastContext.context_bundle.routed_cards.every(card => card.product_identity?.commerce.projection_state === 'not_projected'));
 
     const inventoryContext = core.decisionContext({ process_key: 'inventory.instock.cycle' });
     assert.ok(inventoryContext.cards.some(card => card.id === 'card-avatar-inventory-governor'));
@@ -685,12 +1447,17 @@ test('routes Hapa cards into governance roles, SKU domains, and repeating proces
       card_kind: 'avatar',
       name: 'API Forecast Coach Avatar',
       owner_identity_id: 'local_operator',
+      source_node: 'hapa-avatar-node',
+      card_ref: 'avatar://api-forecast-coach',
       skills: ['forecast review', 'promotion planning'],
       context: { voice: 'Forecast coach context.', checks: ['actuals', 'uplift'] },
       tags: ['avatar', 'forecasting'],
       actor: 'test'
     });
     assert.equal(created.ok, true);
+    assert.equal(created.card.product_identity.card_id, created.card.id);
+    assert.equal(created.card.product_identity.source_node, 'hapa-avatar-node');
+    assert.equal(created.card.product_identity.primary_media, null);
 
     const placed = core.placeHapaCard({
       card_id: 'card-avatar-api-forecast-coach',
@@ -703,6 +1470,7 @@ test('routes Hapa cards into governance roles, SKU domains, and repeating proces
       actor: 'test'
     });
     assert.equal(placed.ok, true);
+    assert.equal(placed.placement.card.product_identity.card_id, created.card.id);
 
     const decision = core.runHapaDecision({
       process_key: 'forecast.cycle',
@@ -712,6 +1480,7 @@ test('routes Hapa cards into governance roles, SKU domains, and repeating proces
     });
     assert.equal(decision.ok, true);
     assert.ok(decision.result.routed_cards.some(card => card.card_id === 'card-avatar-api-forecast-coach'));
+    assert.equal(decision.result.routed_cards.find(card => card.card_id === 'card-avatar-api-forecast-coach').product_identity.primary_media, null);
     assert.ok(decision.result.required_reviews.some(card => card.card_id === 'card-avatar-forecast-friend'));
     assert.equal(core.hapaDecisionRuns({ process_key: 'forecast.cycle' }).runs.length >= 1, true);
 
@@ -1044,6 +1813,85 @@ test('drains parity docs UI cycle into parity, docs, fixture, UI, and QA artifac
     assert.equal(ops.summary.next_cycle_artifacts, 25);
     assert.equal(ops.summary.next_cycle_test_runs, 5);
     assert.ok(ops.summary.release_gate_evaluations >= 1);
+  } finally {
+    core.close();
+  }
+});
+
+test('operates the lovable agent workspaces through governed shared state', () => {
+  const core = makeCore();
+  try {
+    const seeded = core.seedAgentNativeDemo({ actor: 'lovable-test' });
+    assert.equal(seeded.lovable_workspaces.external_writes, 0);
+
+    const contract = core.lovableWorkspacesContract();
+    assert.equal(contract.contract, 'hapa.lovable-agent-workspaces.v1');
+    assert.equal(contract.safety.authority_bypass, false);
+
+    const map = core.agentIdentityScopeMap();
+    assert.equal(map.cards.length, 8);
+    assert.ok(map.cards.every(card => Number.isFinite(card.visual.hue) && card.visual.accessible_label));
+    assert.ok(map.hierarchy.councils.some(council => council.id === 'council-demo-atlas-portfolio'));
+    assert.ok(map.handoffs.some(handoff => handoff.from_shell_id === 'shell-demo-current' && handoff.to_shell_id === 'shell-demo-summit'));
+
+    const room = core.getAgentOperatingRoom('shell-demo-cascadia');
+    assert.equal(room.ok, true);
+    assert.ok(room.evidence_lanes.facts.length >= 1);
+    assert.ok(room.evidence_lanes.recommendations.length >= 1);
+    assert.ok(room.evidence_lanes.acknowledged_writes.every(receipt => receipt.external_writes === 0));
+    assert.deepEqual(room.controls, ['compare', 'constrain', 'approve', 'pause', 'resume', 'replay', 'clone', 'reassign', 'retire']);
+
+    const comparison = core.controlAgentOperatingRoom('shell-demo-cascadia', { action: 'compare', shell_ids: ['shell-demo-beacon'], actor: 'lovable-test' });
+    assert.equal(comparison.comparison.length, 2);
+    assert.equal(core.controlAgentOperatingRoom('shell-demo-cascadia', { action: 'pause', actor: 'lovable-test' }).shell.status, 'paused');
+    assert.equal(core.controlAgentOperatingRoom('shell-demo-cascadia', { action: 'resume', actor: 'lovable-test' }).shell.status, 'active');
+    const clone = core.controlAgentOperatingRoom('shell-demo-cascadia', { action: 'clone', shell: { id: 'shell-test-cascadia-clone', name: 'Cascadia Scenario Twin' }, actor: 'lovable-test' });
+    assert.equal(clone.shell.status, 'draft');
+    const reassigned = core.controlAgentOperatingRoom('shell-test-cascadia-clone', { action: 'reassign', scope_selectors: { scope_ids: ['scope-demo-northeast'] }, actor: 'lovable-test' });
+    assert.ok(reassigned.resolved_scope.scopes.some(scope => scope.id === 'scope-demo-northeast'));
+
+    const empty = core.previewOnboarding({ id: 'onboarding-test-empty', mode: 'empty', business_name: 'Field & Stream Test', actor: 'lovable-test' });
+    assert.equal(empty.plan.blueprint.credentials_required, false);
+    const committed = core.commitOnboarding(empty.plan.id, { as_of: '2026-07-09T12:00:00.000Z', actor: 'lovable-test' });
+    assert.equal(committed.plan.status, 'committed');
+    assert.equal(committed.first_daily_brief.title, 'Field & Stream Test first daily brief');
+    assert.equal(committed.plan.commit_result.external_writes, 0);
+    const imported = core.previewOnboarding({ id: 'onboarding-test-import', mode: 'import_preview', blueprint: { business: { name: 'Import Test' }, scopes: [], agents: [] }, actor: 'lovable-test' });
+    assert.ok(imported.plan.warnings.some(warning => warning.code === 'missing_data'));
+
+    const decisionRoom = core.getCouncilDecisionRoom('council-session-demo-atlas-q3-v1').room;
+    assert.equal(decisionRoom.comparison.length, 5);
+    assert.ok(decisionRoom.durable_record.dissent.length >= 1);
+    const branch = core.branchCouncilDecisionScenario(decisionRoom.session.id, { id: 'allocation-test-tight-budget', parent_scenario_id: 'allocation-demo-atlas-q3-base-v1', name: 'Tight budget proof', hard_constraints: { budget: 12000 }, actor: 'lovable-test' });
+    assert.equal(branch.scenario.parent_scenario_id, 'allocation-demo-atlas-q3-base-v1');
+    assert.ok(branch.diff.summary_delta.selected_spend <= 0);
+
+    const cockpitBefore = core.budgetSpendCockpit();
+    assert.ok(cockpitBefore.rows.length >= 8);
+    for (const key of ['allocated', 'reserved', 'committed', 'actual', 'released', 'remaining', 'expected_return', 'weighted_risk']) assert.ok(key in cockpitBefore.portfolio);
+    const source = core.getAgentBudgetAccount('budget-demo-beacon-inventory_otb').account;
+    const target = core.getAgentBudgetAccount('budget-demo-cascadia-inventory_otb').account;
+    const transfer = core.previewBudgetReallocation({ id: 'budget-reallocation-test-v1', source_account_id: source.id, target_account_id: target.id, amount: 100, actor: 'lovable-test' });
+    assert.equal(transfer.scenario.preview.commit_allowed, true);
+    assert.equal(transfer.scenario.preview.authority_changed, false);
+    const moved = core.commitBudgetReallocation(transfer.scenario.id, { approved: true, actor: 'lovable-test' });
+    assert.equal(moved.scenario.status, 'committed');
+    assert.equal(moved.scenario.commit_result.authority_changed, false);
+    assert.equal(core.getAgentBudgetAccount(source.id).account.balances.allocated, source.balances.allocated - 100);
+
+    const sandbox = core.branchScenarioSandbox({ id: 'sandbox-test-multi-lever-v1', parent_scenario_id: 'sandbox-demo-northstar-demand-media-v1', name: 'Price and lead-time branch', as_of: '2026-07-09T13:00:00.000Z', levers: { price: 0.04, lead_time: 0.15, promotion: 0.1 }, assumptions: ['Fixture elasticity only.'], actor: 'lovable-test' });
+    assert.notEqual(sandbox.comparison.delta.contribution, 0);
+    assert.ok(sandbox.scenario.affected_agents.length >= 1);
+    const promoted = core.promoteScenarioSandbox(sandbox.scenario.id, { actor: 'lovable-test' });
+    assert.equal(promoted.scenario.proposal_set.status, 'draft_pending_authority');
+    assert.equal(promoted.scenario.proposal_set.gates.external_write, 'not_permitted');
+
+    const stories = core.businessOutcomeStories();
+    assert.ok(stories.stories.length >= 5);
+    const completedStory = stories.stories.find(story => story.timeline.some(event => event.stage === 'outcome'));
+    assert.equal(completedStory.synthetic_demo, true);
+    assert.ok(completedStory.timeline.some(event => event.stage === 'proposal'));
+    assert.ok(completedStory.learning.scorecard_changes.length >= 1);
   } finally {
     core.close();
   }

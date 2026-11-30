@@ -1,0 +1,59 @@
+/* Equivalent Operation Layer: shared access contract for Storefront work surfaces. */
+.capability-deck-v3 button,
+.sf-equip-chamber button,
+.sf-lineage-atlas button,
+.sf-decision-studio button {
+  min-width: 38px !important;
+  min-height: 38px !important;
+}
+
+.capability-inspector[role="status"],
+.equip-validation[role="status"],
+.sf-atlas-dossier[role="status"],
+.sf-compare-summary[role="status"] {
+  scroll-margin-block: 112px;
+}
+
+@media (max-width: 800px), (min-resolution: 1.9dppx) {
+  .capability-inspector,
+  .equip-validation,
+  .sf-atlas-dossier {
+    position: relative;
+    top: auto;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capability-deck-v3 *,
+  .sf-equip-chamber *,
+  .sf-lineage-atlas *,
+  .sf-decision-studio * {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+@media (prefers-reduced-data: reduce) {
+  [data-sf-video] { display: none !important; }
+  .sf-video-poster { display: block !important; }
+}
+
+@media (forced-colors: active) {
+  .capability-deck-v3 button:focus-visible,
+  .sf-equip-chamber button:focus-visible,
+  .sf-lineage-atlas button:focus-visible,
+  .sf-decision-studio button:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .capability-inspector,
+  .equip-validation,
+  .sf-atlas-dossier,
+  .sf-compare-table {
+    border: 1px solid CanvasText;
+  }
+}

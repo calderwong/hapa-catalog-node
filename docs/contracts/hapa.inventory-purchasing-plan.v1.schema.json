@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.inventory-purchasing-plan.v1.schema.json",
+  "title": "Hapa Inventory and Purchasing Plan v1",
+  "type": "object",
+  "required": ["forecast_run_id", "shell_id", "scope_key", "constraints", "assumptions", "options", "selected_option", "explanation", "reservation", "lineage", "truth_class"],
+  "properties": {
+    "forecast_run_id": { "type": "string" },
+    "shell_id": { "type": "string" },
+    "scope_key": { "type": "string" },
+    "constraints": { "type": "object" },
+    "assumptions": { "type": "array" },
+    "options": { "type": "array", "items": { "type": "object", "properties": { "outcome": { "enum": ["buy", "transfer", "hold", "cancel"] } } } },
+    "selected_option": { "type": "object" },
+    "explanation": { "type": "object" },
+    "reservation": { "type": "object" },
+    "lineage": { "type": "object" },
+    "truth_class": { "enum": ["fixture_proof", "scaffold", "live_integration", "human_review", "production_evidence"] }
+  },
+  "additionalProperties": true
+}

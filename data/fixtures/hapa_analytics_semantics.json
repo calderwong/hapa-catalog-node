@@ -1,0 +1,49 @@
+{
+  "contract": "hapa.analytics-semantics-fixture.v1",
+  "evidence": {
+    "truth_class": "fixture_proof",
+    "freshness": {
+      "status": "fresh",
+      "as_of": "2026-07-10T20:00:00.000Z",
+      "source_updated_at": "2026-07-10T19:55:00.000Z"
+    },
+    "lineage": [
+      {
+        "source_ref": "hapa://fixture/analytics-semantics",
+        "transform_ref": "hapa.analytics-semantics.v1"
+      }
+    ]
+  },
+  "calendar_cases": [
+    {
+      "id": "spring-forward-day",
+      "timestamp": "2026-03-08T12:00:00.000Z",
+      "options": { "calendar": "gregorian", "grain": "day", "timezone": "America/Los_Angeles" },
+      "expected": { "key": "gregorian:day:2026-03-08", "duration_seconds": 82800 }
+    },
+    {
+      "id": "fall-back-day",
+      "timestamp": "2026-11-01T12:00:00.000Z",
+      "options": { "calendar": "gregorian", "grain": "day", "timezone": "America/Los_Angeles" },
+      "expected": { "key": "gregorian:day:2026-11-01", "duration_seconds": 90000 }
+    },
+    {
+      "id": "fiscal-quarter",
+      "timestamp": "2026-07-10T12:00:00.000Z",
+      "options": { "calendar": "fiscal", "grain": "quarter", "timezone": "America/Los_Angeles", "fiscal_year_start_month": 2 },
+      "expected": { "key": "fiscal:quarter:FY2026-Q2", "local_start_date": "2026-05-01", "local_end_date_exclusive": "2026-08-01" }
+    }
+  ],
+  "inventory_events": [
+    { "event_id": "inv-1", "item_id": "card-blue", "location_id": "west", "operation": "delta", "quantity": 10, "occurred_at": "2026-07-01T00:00:00.000Z", "lineage_ref": "hapa://inventory/inv-1" },
+    { "event_id": "inv-2", "item_id": "card-blue", "location_id": "west", "operation": "delta", "quantity": -3, "occurred_at": "2026-07-05T00:00:00.000Z", "lineage_ref": "hapa://inventory/inv-2" },
+    { "event_id": "inv-3", "item_id": "card-blue", "location_id": "west", "operation": "set", "quantity": 12, "occurred_at": "2026-07-11T00:00:00.000Z", "lineage_ref": "hapa://inventory/inv-3" }
+  ],
+  "commerce_events": [
+    { "event_id": "view-1", "event_type": "product_view", "session_id": "s1", "item_id": "card-blue", "occurred_at": "2026-07-01T00:00:00.000Z", "lineage_ref": "hapa://commerce/view-1" },
+    { "event_id": "view-2", "event_type": "product_view", "session_id": "s1", "item_id": "card-blue", "occurred_at": "2026-07-01T01:00:00.000Z", "lineage_ref": "hapa://commerce/view-2" },
+    { "event_id": "buy-1", "event_type": "purchase", "session_id": "s1", "item_id": "card-blue", "occurred_at": "2026-07-02T00:00:00.000Z", "lineage_ref": "hapa://commerce/buy-1" },
+    { "event_id": "view-3", "event_type": "product_view", "session_id": "s2", "item_id": "card-red", "occurred_at": "2026-07-01T00:00:00.000Z", "lineage_ref": "hapa://commerce/view-3" },
+    { "event_id": "buy-2", "event_type": "purchase", "session_id": "s2", "item_id": "card-red", "occurred_at": "2026-07-20T00:00:00.000Z", "lineage_ref": "hapa://commerce/buy-2" }
+  ]
+}

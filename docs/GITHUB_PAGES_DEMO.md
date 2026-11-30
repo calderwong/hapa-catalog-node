@@ -1,17 +1,17 @@
 # GitHub Pages Demo
 
-The hosted GitHub Pages site is a read-only `.hapaCatalog` demo snapshot. It is generated from the same core APIs as the local app, then sanitized for public review.
+The GitHub Pages demo was a one-time, read-only `.hapaCatalog` snapshot. The project page now links to the current source and local setup. The demo template is retained as `docs/demo.html` for local snapshot builds. The generated demo data is excluded from the source package.
 
-## Published Site
+## Project Page
 
-- Demo URL: <https://calderwong.github.io/hapa-catalog-node/>
+- Project URL: <https://calderwong.github.io/hapa-catalog-node/>
 - Repository: <https://github.com/calderwong/hapa-catalog-node>
 - Source: `docs/`
 
-## What The Demo Shows
+## What The Demo Showed
 
 - 100+ SKU item master browsing with category, brand, status, and text filters.
-- Drained Hapa board evidence with 344 of 344 cards complete after the forecast dashboard and experimentation drain.
+- A labeled board-release snapshot. Counts belong to the build that produced `demo-data.json`; current board state remains the append-only event log and can include later tranches.
 - Hapa Avatar and Protocol card placement examples.
 - Forecast dashboard snapshot with filters, hybrid actuals/forecast table, YoY rows, supply metrics, graph series, overrides, assumptions, and experimentation comparisons.
 - Forecast run, fixture diversity, inventory, and operations telemetry.
@@ -29,7 +29,7 @@ npm start
 Then open:
 
 ```text
-http://127.0.0.1:8768
+http://127.0.0.1:8770
 ```
 
 ## Build And Verify

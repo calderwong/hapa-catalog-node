@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.agent-economic-governance.v1.schema.json",
+  "title": "Hapa Agent Economic Governance v1",
+  "type": "object",
+  "required": ["costs", "scorecard", "retirement"],
+  "properties": {
+    "costs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["agent_id", "shell_id", "cost_type", "amount", "provider", "scope_key", "period_start", "period_end"],
+        "properties": { "cost_type": { "enum": ["compute", "model", "data", "tool", "adapter", "human_review"] } }
+      }
+    },
+    "scorecard": {
+      "type": "object",
+      "required": ["realized_value", "operating_cost", "net_value", "flags"]
+    },
+    "retirement": {
+      "type": "object",
+      "required": ["shell_id", "successor_shell_id", "status", "assignment_transfer", "memory_transfer", "budget_release", "credential_release", "lineage", "history"]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Review Screenshot Checklist
 
-Capture these after importing the 100-SKU fixture and saving the bearer token:
+Capture these after the top bar shows the signed-in identity and the 100-SKU fixture is imported:
 
 | View | Expected Evidence |
 | --- | --- |
@@ -11,4 +11,4 @@ Capture these after importing the 100-SKU fixture and saving the bearer token:
 | Market | Garmin/Amazon listing media or empty state with lookup control |
 | Docs/API | docs manifest includes operator guide, screenshot checklist, release handoff |
 
-Viewport checks: desktop `1280x720`, narrow stacked layout, visible focus states, masked token field, no overlapping text.
+Viewport checks: desktop `1280x720`, narrow stacked layout, visible focus states, signed-in identity/recovery controls, no token field, and no overlapping text.

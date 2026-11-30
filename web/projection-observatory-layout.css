@@ -1,0 +1,25 @@
+main > *,
+.event-rail > *,
+.work-grid > *,
+.section-head > * {
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .event-rail,
+  .work-grid,
+  .model-grid,
+  .rail-metrics {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .event-rail h2,
+  .event-rail p,
+  .model-card,
+  .dependency,
+  .status,
+  .state-message {
+    overflow-wrap: anywhere;
+  }
+}

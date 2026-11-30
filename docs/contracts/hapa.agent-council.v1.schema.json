@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.agent-council.v1.schema.json",
+  "title": "Hapa Agent Council v1",
+  "type": "object",
+  "required": ["council_id", "proposal_pack_ids", "child_proposals", "conflicts", "consensus", "dissent", "unresolved_tradeoffs", "selected_actions", "rejected_alternatives", "truth_class"],
+  "properties": {
+    "council_id": { "type": "string" },
+    "proposal_pack_ids": { "type": "array", "minItems": 2 },
+    "child_proposals": { "type": "array", "minItems": 2 },
+    "conflicts": { "type": "array" },
+    "consensus": { "type": "object" },
+    "dissent": { "type": "array" },
+    "unresolved_tradeoffs": { "type": "array" },
+    "selected_actions": { "type": "array" },
+    "rejected_alternatives": { "type": "array" },
+    "truth_class": { "enum": ["fixture_proof", "scaffold", "live_integration", "human_review", "production_evidence"] }
+  },
+  "additionalProperties": true
+}

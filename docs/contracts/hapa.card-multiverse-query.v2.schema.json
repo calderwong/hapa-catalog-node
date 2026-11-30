@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-multiverse-query.v2.schema.json",
+  "title": "Hapa Card Multiverse Query v2",
+  "type": "object",
+  "required": ["ok", "contract", "query", "canonical_href", "total", "items", "facets", "selection_state", "static_truth", "truth_class", "external_writes"],
+  "properties": {
+    "ok": { "const": true },
+    "contract": { "const": "hapa.card-multiverse-query.v2" },
+    "query": { "type": "object" },
+    "canonical_href": { "type": "string", "pattern": "^\\?" },
+    "total": { "type": "integer", "minimum": 0 },
+    "items": { "type": "array" },
+    "facets": { "type": "object" },
+    "selected": { "type": ["object", "null"] },
+    "selection_state": { "enum": ["resolved", "unresolved", "not_applicable"] },
+    "static_truth": { "type": "object" },
+    "truth_class": { "const": "derived_from_source_aware_card_projection" },
+    "external_writes": { "const": 0 }
+  },
+  "additionalProperties": false
+}

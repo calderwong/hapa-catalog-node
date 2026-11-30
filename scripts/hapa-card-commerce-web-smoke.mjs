@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright-core';
+import { startServer } from '../src/server.mjs';
+
+const temp=mkdtempSync(join(tmpdir(),'hapa-card-commerce-web-'));
+const boardLogPath=join(temp,'events.ndjson');
+writeFileSync(boardLogPath,'');
+const handle=await startServer({root:process.cwd(),dataDir:join(temp,'data'),artifactDir:join(temp,'artifacts'),token:'card-commerce-web-token',port:0,boardLogPath});
+const imported=handle.core.importHapaCardCatalog({dry_run:false,actor:'card-commerce-web-smoke'});
+assert.equal(imported.ok,true);
+let browser;
+try{
+  browser=await chromium.launch({executablePath:process.env.HAPA_CATALOG_CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-background-networking']});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.setDefaultTimeout(15000);
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  await page.goto(handle.url,{waitUntil:'networkidle'});
+  await page.locator('#authState').filter({hasText:'Signed in'}).waitFor();
+  await page.locator('.nav[data-view="cardshop"]').click();
+  await page.locator('.card-shop-hero').waitFor();
+  await page.waitForFunction(()=>document.querySelectorAll('.card-product-tile').length===60);
+  assert.match(await page.locator('.card-shop-metrics').textContent(),/2,021.*4,042.*7,915.*2/s);
+  assert.match(await page.locator('.card-shop-hero').textContent(),/Cards as products\. Media as inventory/i);
+  await page.locator('.card-ops-console summary').click();
+  const opsText=await page.locator('.card-ops-console').textContent();
+  for(const pattern of [/1,947 Cards/i,/74 Cards/i,/All invariants pass/i,/2 quarantine/i,/No source repository writes/i])assert.match(opsText,pattern);
+  await page.locator('#searchInput').fill('Red');
+  await page.waitForFunction(()=>[...document.querySelectorAll('.card-product-tile')].some(node=>/Red/.test(node.textContent)));
+  const red=page.locator('[data-card-product="HCARD-AVATAR-RED-REAPER"]');
+  await red.waitFor();
+  await red.focus();
+  assert.equal(await red.evaluate(node=>document.activeElement===node),true);
+  await red.click();
+  await page.waitForTimeout(500);
+  const inspectorText=await page.locator('#inspectorBody').textContent();
+  assert.match(inspectorText,/individual license.*team license/is);
+  for(const role of ['Brand','Manufacturer','Distributor','Seller'])assert.match(inspectorText,new RegExp(role,'i'));
+  assert.match(inspectorText,/269.*The Hapa Protocol.*fixture reference/is);
+  await page.locator('[data-card-clear]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.card-product-tile').length===60);
+  await page.locator('[data-card-filter="source_family"]').selectOption('hapa_avatar_builder');
+  await page.waitForFunction(()=>/74 products/.test(document.querySelector('#listMeta')?.textContent||''));
+  assert.equal(await page.locator('.card-product-tile').count(),60);
+  assert.equal(await page.locator('[data-card-action]').count(),3);
+  await page.setViewportSize({width:760,height:900});
+  assert.equal(await page.locator('.card-shop-hero').isVisible(),true);
+  assert.equal(await page.locator('.card-product-grid').isVisible(),true);
+  mkdirSync('docs/assets',{recursive:true});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.screenshot({path:'docs/assets/hapa-card-commerce-catalog.png',fullPage:true});
+  assert.deepEqual(pageErrors,[]);
+  console.log(JSON.stringify({ok:true,url:handle.url,products:2021,offers:4042,inventory:7915,rendered:['catalog-metrics','facets','product-grid','keyboard-detail','offer-comparison','four-party-roles','truth-boundary','operator-controls','source-fingerprints','validation','quarantine','import-receipt','responsive'],screenshot:'docs/assets/hapa-card-commerce-catalog.png'},null,2));
+}finally{
+  await browser?.close();
+  handle.server.closeAllConnections?.();handle.server.close();handle.core.close();
+}

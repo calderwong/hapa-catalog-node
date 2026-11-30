@@ -1,0 +1,1 @@
+.workspace{align-items:start}.lanes{grid-template-columns:1fr}.lanes>article,.dossier{align-self:start}.lanes section{position:relative;overflow:hidden;min-height:210px}.lanes section:after{content:"";position:absolute;left:15px;right:15px;bottom:11px;height:3px;background:linear-gradient(90deg,var(--violet),var(--cyan),transparent);opacity:.7}

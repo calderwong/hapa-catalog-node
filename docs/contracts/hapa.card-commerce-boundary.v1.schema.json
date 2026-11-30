@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-commerce-boundary.v1.schema.json",
+  "title": "Hapa Card-to-Commerce Anti-Corruption Mapping v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_id", "mapping_id", "native_card_record", "catalog_projection_record", "product_record", "sku_record", "offer_record", "stock_record", "truth_axes", "eligibility_policy", "created_at", "source_mutated", "external_writes"],
+  "properties": {
+    "contract_id": { "const": "hapa.card-commerce-mapping.v1" },
+    "mapping_id": { "type": "string", "pattern": "^commerce-mapping:" },
+    "native_card_record": { "$ref": "#/$defs/nativeCard" },
+    "catalog_projection_record": { "$ref": "#/$defs/catalogProjection" },
+    "product_record": { "$ref": "#/$defs/product" },
+    "sku_record": { "$ref": "#/$defs/sku" },
+    "offer_record": { "$ref": "#/$defs/offer" },
+    "stock_record": { "$ref": "#/$defs/stock" },
+    "truth_axes": {
+      "type": "object", "additionalProperties": false, "required": ["discovery", "compatibility", "ownership", "sellability"],
+      "properties": { "discovery": { "$ref": "#/$defs/fact" }, "compatibility": { "$ref": "#/$defs/fact" }, "ownership": { "$ref": "#/$defs/fact" }, "sellability": { "$ref": "#/$defs/fact" } }
+    },
+    "eligibility_policy": { "$ref": "#/$defs/policy" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "source_mutated": { "const": false },
+    "external_writes": { "const": 0 }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "observed_at", "truth_status"],
+        "properties": { "ref": { "type": "string" }, "observed_at": { "type": "string", "format": "date-time" }, "truth_status": { "type": "string" } }
+      }
+    },
+    "fact": { "type": "object", "additionalProperties": false, "required": ["state", "evidence"], "properties": { "state": { "type": "string" }, "evidence": { "$ref": "#/$defs/evidence" } } },
+    "nativeCard": { "type": "object", "additionalProperties": false, "required": ["record_kind", "native_identity_id", "provider_id", "source_id", "source_version", "source_snapshot_checksum"], "properties": { "record_kind": { "const": "native_card_identity" }, "native_identity_id": { "type": "string" }, "provider_id": { "type": "string" }, "source_id": { "type": "string" }, "source_version": { "type": "string" }, "source_snapshot_checksum": { "type": "string" } } },
+    "catalogProjection": { "type": "object", "additionalProperties": false, "required": ["record_kind", "projection_id", "identity_id", "edition_id", "projection_version"], "properties": { "record_kind": { "const": "catalog_projection" }, "projection_id": { "type": "string" }, "identity_id": { "type": "string" }, "edition_id": { "type": "string" }, "projection_version": { "type": "string" } } },
+    "product": { "type": "object", "additionalProperties": false, "required": ["record_kind", "product_id", "native_identity_ref", "identity_id_at_creation", "edition_id_at_creation"], "properties": { "record_kind": { "const": "commerce_product" }, "product_id": { "type": "string" }, "native_identity_ref": { "type": "string" }, "identity_id_at_creation": { "type": "string" }, "edition_id_at_creation": { "type": "string" } } },
+    "sku": { "type": "object", "additionalProperties": false, "required": ["record_kind", "sku_id", "product_id", "sku_key"], "properties": { "record_kind": { "const": "commerce_sku" }, "sku_id": { "type": "string" }, "product_id": { "type": "string" }, "sku_key": { "type": "string" } } },
+    "offer": { "type": "object", "required": ["record_kind", "offer_id", "sku_id", "offer_key", "offer_version", "price", "status"], "properties": { "record_kind": { "const": "commerce_offer" }, "offer_id": { "type": "string" }, "sku_id": { "type": "string" }, "offer_key": { "type": "string" }, "offer_version": { "type": "integer", "minimum": 1 }, "price": { "type": "object" }, "status": { "type": "string" } } },
+    "stock": { "type": "object", "additionalProperties": false, "required": ["record_kind", "stock_id", "sku_id", "stock_key", "available"], "properties": { "record_kind": { "const": "commerce_stock" }, "stock_id": { "type": "string" }, "sku_id": { "type": "string" }, "stock_key": { "type": "string" }, "available": { "type": "integer", "minimum": 0 } } },
+    "policy": { "type": "object", "additionalProperties": false, "required": ["contract_id", "decision_id", "policy_id", "policy_version", "policy_checksum", "decision", "evaluated_at", "evidence"], "properties": { "contract_id": { "const": "hapa.card-commerce-eligibility-policy-decision.v1" }, "decision_id": { "type": "string" }, "policy_id": { "type": "string" }, "policy_version": { "type": "string", "minLength": 1 }, "policy_checksum": { "type": "string", "minLength": 1 }, "decision": { "const": "eligible" }, "evaluated_at": { "type": "string", "format": "date-time" }, "evidence": { "$ref": "#/$defs/evidence" } } }
+  }
+}

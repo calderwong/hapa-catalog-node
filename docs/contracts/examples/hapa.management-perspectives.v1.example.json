@@ -1,0 +1,87 @@
+{
+  "contract": "hapa.management-perspectives.v1.example",
+  "perspectives": [
+    {
+      "contract": "hapa.management-perspective.v1",
+      "perspective": "executive",
+      "density": "compact",
+      "context_ref": { "contract": "hapa.management-context.v1", "id": "context:current" },
+      "selected_object_ref": { "contract": "hapa.operational-card.v1", "id": "selection:current" },
+      "truth_ref": { "contract": "hapa.truth-boundary.v1", "id": "truth:current" },
+      "authority_ref": { "contract": "hapa.agent-authority-capital.v1", "id": "authority:current" },
+      "visible_fields": ["mission", "business_health", "target", "actual", "forecast", "variance", "capital", "outcomes", "top_attention", "accountable_owner", "freshness"],
+      "default_metrics": [
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:revenue" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:margin" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:service" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:cash" }
+      ],
+      "available_actions": ["inspect_attention", "drill_to_domain", "compare_scenario", "open_evidence"],
+      "keyboard": { "activation": "Alt+1", "focus_target": "management-panorama", "url_state": "?perspective=executive" },
+      "presentation_only": true,
+      "mutates_truth": false,
+      "mutates_authority": false
+    },
+    {
+      "contract": "hapa.management-perspective.v1",
+      "perspective": "operator",
+      "density": "standard",
+      "context_ref": { "contract": "hapa.management-context.v1", "id": "context:current" },
+      "selected_object_ref": { "contract": "hapa.operational-card.v1", "id": "selection:current" },
+      "truth_ref": { "contract": "hapa.truth-boundary.v1", "id": "truth:current" },
+      "authority_ref": { "contract": "hapa.agent-authority-capital.v1", "id": "authority:current" },
+      "visible_fields": ["queue", "cohort", "flow_stage", "state", "priority", "deadline", "accountable_owner", "authority", "next_action", "receipt", "exception"],
+      "default_metrics": [
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:open_attention" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:cycle_time" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:in_stock" }
+      ],
+      "available_actions": ["assign_draft", "compare", "simulate", "propose", "execute_bounded", "acknowledge", "escalate", "open_evidence"],
+      "keyboard": { "activation": "Alt+2", "focus_target": "operator-work-canvas", "url_state": "?perspective=operator" },
+      "presentation_only": true,
+      "mutates_truth": false,
+      "mutates_authority": false
+    },
+    {
+      "contract": "hapa.management-perspective.v1",
+      "perspective": "agent",
+      "density": "standard",
+      "context_ref": { "contract": "hapa.management-context.v1", "id": "context:current" },
+      "selected_object_ref": { "contract": "hapa.operational-card.v1", "id": "selection:current" },
+      "truth_ref": { "contract": "hapa.truth-boundary.v1", "id": "truth:current" },
+      "authority_ref": { "contract": "hapa.agent-authority-capital.v1", "id": "authority:current" },
+      "visible_fields": ["identity", "actor_type", "management_spheres", "mission", "current_action", "memory_refs", "authority", "capital", "confidence", "load", "handoffs", "outcomes"],
+      "default_metrics": [
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:agent_value" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:agent_quality" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:agent_reliability" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:agent_load" }
+      ],
+      "available_actions": ["compare", "constrain", "pause", "resume", "replay", "clone", "reassign_draft", "retire_draft", "open_evidence"],
+      "keyboard": { "activation": "Alt+3", "focus_target": "agent-constellation", "url_state": "?perspective=agent" },
+      "presentation_only": true,
+      "mutates_truth": false,
+      "mutates_authority": false
+    },
+    {
+      "contract": "hapa.management-perspective.v1",
+      "perspective": "evidence",
+      "density": "explainable",
+      "context_ref": { "contract": "hapa.management-context.v1", "id": "context:current" },
+      "selected_object_ref": { "contract": "hapa.operational-card.v1", "id": "selection:current" },
+      "truth_ref": { "contract": "hapa.truth-boundary.v1", "id": "truth:current" },
+      "authority_ref": { "contract": "hapa.agent-authority-capital.v1", "id": "authority:current" },
+      "visible_fields": ["claim_class", "source", "record_owner", "lineage", "assumptions", "recommendations", "authority", "action_contract", "receipt", "outcome", "freshness", "supersession"],
+      "default_metrics": [
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:evidence_freshness" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:receipt_coverage" },
+        { "contract": "hapa.retail-performance-metric.v1", "id": "metric:unsupported_claims" }
+      ],
+      "available_actions": ["trace_lineage", "compare_sources", "inspect_contract", "export_evidence", "open_prior_version"],
+      "keyboard": { "activation": "Alt+4", "focus_target": "evidence-timeline", "url_state": "?perspective=evidence" },
+      "presentation_only": true,
+      "mutates_truth": false,
+      "mutates_authority": false
+    }
+  ]
+}

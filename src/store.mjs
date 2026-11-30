@@ -26,6 +26,7 @@ function decode(value, fallback = null) {
 
 export class CatalogStore {
   constructor(dbPath) {
+    this.dbPath = dbPath;
     mkdirSync(dirname(dbPath), { recursive: true });
     this.db = new DatabaseSync(dbPath);
     this.db.exec('PRAGMA journal_mode = WAL;');
@@ -220,6 +221,9 @@ export class CatalogStore {
         actual REAL NOT NULL,
         stockout_days REAL NOT NULL DEFAULT 0,
         miss_reason TEXT,
+        truth_class TEXT NOT NULL DEFAULT 'fixture_reference',
+        source_ref TEXT,
+        observed_at TEXT,
         created_at TEXT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS forecast_quality_events (
@@ -925,7 +929,345 @@ export class CatalogStore {
         created_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS idx_commercial_readiness_records_lookup ON commercial_readiness_records(record_type, status, audience);
+      CREATE TABLE IF NOT EXISTS card_commerce_entities (
+        id TEXT PRIMARY KEY,
+        display_name TEXT NOT NULL,
+        legal_name TEXT,
+        entity_kind TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        identifiers TEXT NOT NULL DEFAULT '{}',
+        contact_refs TEXT NOT NULL DEFAULT '[]',
+        attributes TEXT NOT NULL DEFAULT '{}',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_commerce_entities_lookup ON card_commerce_entities(entity_kind, status, display_name);
+      CREATE TABLE IF NOT EXISTS card_source_snapshots (
+        id TEXT PRIMARY KEY,
+        source_family TEXT NOT NULL,
+        source_path TEXT NOT NULL,
+        source_fingerprint TEXT,
+        product_count INTEGER NOT NULL DEFAULT 0,
+        media_count INTEGER NOT NULL DEFAULT 0,
+        quarantine_count INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'accepted',
+        truth_status TEXT NOT NULL,
+        summary TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        UNIQUE(source_family, source_fingerprint)
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_source_snapshots_lookup ON card_source_snapshots(source_family, status, created_at);
+      CREATE TABLE IF NOT EXISTS card_media_pools (
+        id TEXT PRIMARY KEY,
+        product_id TEXT NOT NULL REFERENCES products(id),
+        sku_id TEXT NOT NULL REFERENCES skus(id),
+        source_family TEXT NOT NULL,
+        inventory_semantics TEXT NOT NULL,
+        image_units INTEGER NOT NULL DEFAULT 0,
+        video_units INTEGER NOT NULL DEFAULT 0,
+        model_units INTEGER NOT NULL DEFAULT 0,
+        audio_units INTEGER NOT NULL DEFAULT 0,
+        document_units INTEGER NOT NULL DEFAULT 0,
+        other_units INTEGER NOT NULL DEFAULT 0,
+        total_units INTEGER NOT NULL DEFAULT 0,
+        reconciliation_status TEXT NOT NULL,
+        source_snapshot_id TEXT REFERENCES card_source_snapshots(id),
+        observed_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(product_id),
+        UNIQUE(sku_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_media_pools_lookup ON card_media_pools(source_family, reconciliation_status, total_units);
+      CREATE TABLE IF NOT EXISTS card_media_units (
+        id TEXT PRIMARY KEY,
+        pool_id TEXT NOT NULL REFERENCES card_media_pools(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL REFERENCES products(id),
+        source_media_id TEXT NOT NULL,
+        media_type TEXT NOT NULL,
+        assignment_key TEXT NOT NULL,
+        uri TEXT,
+        source_path TEXT,
+        mime_type TEXT,
+        source_authority TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'assignable',
+        attributes TEXT NOT NULL DEFAULT '{}',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(pool_id, assignment_key)
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_media_units_lookup ON card_media_units(product_id, media_type, status);
+      CREATE TABLE IF NOT EXISTS card_media_readiness (
+        media_id TEXT PRIMARY KEY REFERENCES card_media_units(id) ON DELETE CASCADE,
+        pool_id TEXT NOT NULL REFERENCES card_media_pools(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        media_type TEXT NOT NULL,
+        readiness_state TEXT NOT NULL,
+        accessible INTEGER NOT NULL DEFAULT 0,
+        preview_ready INTEGER NOT NULL DEFAULT 0,
+        licenseable INTEGER NOT NULL DEFAULT 0,
+        resolved_path TEXT,
+        preview_path TEXT,
+        poster_path TEXT,
+        mime_type TEXT,
+        reason_code TEXT,
+        attributes TEXT NOT NULL DEFAULT '{}',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        observed_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_media_readiness_product ON card_media_readiness(product_id, readiness_state, media_type);
+      CREATE TABLE IF NOT EXISTS card_media_quarantine (
+        id TEXT PRIMARY KEY,
+        source_family TEXT NOT NULL,
+        source_media_id TEXT NOT NULL,
+        candidate_product_id TEXT,
+        media_type TEXT,
+        reason_code TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        source_record_path TEXT NOT NULL,
+        suggested_remediation TEXT,
+        status TEXT NOT NULL DEFAULT 'open',
+        source_snapshot_id TEXT REFERENCES card_source_snapshots(id),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_media_quarantine_lookup ON card_media_quarantine(source_family, reason_code, status);
+      CREATE TABLE IF NOT EXISTS card_offers (
+        id TEXT PRIMARY KEY,
+        offer_code TEXT NOT NULL UNIQUE,
+        product_id TEXT NOT NULL REFERENCES products(id),
+        sku_id TEXT NOT NULL REFERENCES skus(id),
+        offer_type TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'draft',
+        channel TEXT NOT NULL DEFAULT '{}',
+        price TEXT NOT NULL DEFAULT '{}',
+        license_terms TEXT NOT NULL DEFAULT '{}',
+        inventory_pool_id TEXT NOT NULL REFERENCES card_media_pools(id),
+        inventory_cache TEXT NOT NULL DEFAULT '{}',
+        party_assignment_ids TEXT NOT NULL DEFAULT '{}',
+        territories TEXT NOT NULL DEFAULT '[]',
+        valid_from TEXT,
+        valid_to TEXT,
+        attributes TEXT NOT NULL DEFAULT '{}',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_offers_lookup ON card_offers(product_id, offer_type, status);
+      CREATE INDEX IF NOT EXISTS idx_card_offers_sku ON card_offers(sku_id, status);
+      CREATE TABLE IF NOT EXISTS card_product_rights (
+        id TEXT PRIMARY KEY,
+        product_id TEXT NOT NULL REFERENCES products(id),
+        entity_id TEXT NOT NULL REFERENCES card_commerce_entities(id),
+        right_type TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        effective_from TEXT,
+        effective_to TEXT,
+        territories TEXT NOT NULL DEFAULT '[]',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(product_id, right_type, entity_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_product_rights_lookup ON card_product_rights(product_id, right_type, status);
+      CREATE TABLE IF NOT EXISTS card_offer_party_assignments (
+        id TEXT PRIMARY KEY,
+        offer_id TEXT NOT NULL REFERENCES card_offers(id) ON DELETE CASCADE,
+        role TEXT NOT NULL,
+        entity_id TEXT NOT NULL REFERENCES card_commerce_entities(id),
+        status TEXT NOT NULL DEFAULT 'active',
+        effective_from TEXT,
+        effective_to TEXT,
+        territories TEXT NOT NULL DEFAULT '[]',
+        channels TEXT NOT NULL DEFAULT '[]',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(offer_id, role)
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_offer_parties_lookup ON card_offer_party_assignments(offer_id, role, status);
+      CREATE INDEX IF NOT EXISTS idx_card_offer_parties_entity ON card_offer_party_assignments(entity_id, role, status);
+      CREATE TABLE IF NOT EXISTS card_product_groups (
+        id TEXT PRIMARY KEY,
+        label TEXT NOT NULL,
+        group_type TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_product_groups_lookup ON card_product_groups(group_type, status, label);
+      CREATE TABLE IF NOT EXISTS card_product_group_memberships (
+        id TEXT PRIMARY KEY,
+        group_id TEXT NOT NULL REFERENCES card_product_groups(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        reason TEXT NOT NULL,
+        provenance TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        UNIQUE(group_id, product_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_group_memberships_product ON card_product_group_memberships(product_id, group_id);
+      CREATE TABLE IF NOT EXISTS storefront_sessions (
+        id TEXT PRIMARY KEY,
+        session_key TEXT NOT NULL UNIQUE,
+        cart TEXT NOT NULL DEFAULT '[]',
+        compare_items TEXT NOT NULL DEFAULT '[]',
+        wishlist TEXT NOT NULL DEFAULT '[]',
+        recently_viewed TEXT NOT NULL DEFAULT '[]',
+        checkout TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS storefront_named_deck_states (
+        session_id TEXT PRIMARY KEY REFERENCES storefront_sessions(id) ON DELETE CASCADE,
+        contract_id TEXT NOT NULL DEFAULT 'hapa.named-deck-state.v1',
+        state TEXT NOT NULL DEFAULT '{}',
+        state_checksum TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS storefront_orders (
+        id TEXT PRIMARY KEY,
+        order_number TEXT NOT NULL UNIQUE,
+        session_id TEXT NOT NULL REFERENCES storefront_sessions(id),
+        idempotency_key TEXT NOT NULL UNIQUE,
+        status TEXT NOT NULL,
+        buyer TEXT NOT NULL DEFAULT '{}',
+        lines TEXT NOT NULL DEFAULT '[]',
+        totals TEXT NOT NULL DEFAULT '{}',
+        payment TEXT NOT NULL DEFAULT '{}',
+        fulfillment TEXT NOT NULL DEFAULT '{}',
+        truth TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_orders_session ON storefront_orders(session_id, created_at);
+      CREATE TABLE IF NOT EXISTS storefront_holds (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL REFERENCES storefront_sessions(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL REFERENCES products(id),
+        offer_id TEXT NOT NULL REFERENCES card_offers(id),
+        quantity INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(session_id, product_id, offer_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_holds_product ON storefront_holds(product_id, status, expires_at);
+      CREATE TABLE IF NOT EXISTS storefront_reservations (
+        id TEXT PRIMARY KEY,
+        order_id TEXT NOT NULL REFERENCES storefront_orders(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL REFERENCES products(id),
+        offer_id TEXT NOT NULL REFERENCES card_offers(id),
+        quantity INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'consumed',
+        created_at TEXT NOT NULL,
+        UNIQUE(order_id, product_id, offer_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_reservations_product ON storefront_reservations(product_id, status);
+      CREATE TABLE IF NOT EXISTS storefront_entitlements (
+        id TEXT PRIMARY KEY,
+        order_id TEXT NOT NULL REFERENCES storefront_orders(id) ON DELETE CASCADE,
+        product_id TEXT NOT NULL REFERENCES products(id),
+        offer_id TEXT NOT NULL REFERENCES card_offers(id),
+        sku TEXT NOT NULL,
+        license_terms TEXT NOT NULL DEFAULT '{}',
+        media_manifest TEXT NOT NULL DEFAULT '[]',
+        status TEXT NOT NULL DEFAULT 'active',
+        created_at TEXT NOT NULL,
+        UNIQUE(order_id, product_id, offer_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_entitlements_order ON storefront_entitlements(order_id, status);
+      CREATE TABLE IF NOT EXISTS storefront_events (
+        id TEXT PRIMARY KEY,
+        session_id TEXT REFERENCES storefront_sessions(id),
+        event_type TEXT NOT NULL,
+        object_type TEXT,
+        object_id TEXT,
+        payload TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_events_lookup ON storefront_events(event_type, created_at);
+      CREATE TABLE IF NOT EXISTS storefront_listing_proposals (
+        id TEXT PRIMARY KEY,
+        proposal_number TEXT NOT NULL UNIQUE,
+        session_id TEXT NOT NULL REFERENCES storefront_sessions(id),
+        idempotency_key TEXT NOT NULL UNIQUE,
+        entitlement_id TEXT NOT NULL REFERENCES storefront_entitlements(id),
+        product_id TEXT NOT NULL REFERENCES products(id),
+        sku TEXT NOT NULL,
+        seller TEXT NOT NULL DEFAULT '{}',
+        asking_price_minor INTEGER NOT NULL,
+        currency TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'proposed',
+        truth TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_listing_proposals_session ON storefront_listing_proposals(session_id, created_at);
+      CREATE INDEX IF NOT EXISTS idx_storefront_listing_proposals_entitlement ON storefront_listing_proposals(entitlement_id, status);
+      CREATE TABLE IF NOT EXISTS storefront_order_lifecycle_facts (
+        id TEXT PRIMARY KEY,
+        idempotency_key TEXT NOT NULL UNIQUE,
+        fact_type TEXT NOT NULL,
+        order_id TEXT NOT NULL REFERENCES storefront_orders(id) ON DELETE CASCADE,
+        line_key TEXT,
+        reference_id TEXT NOT NULL,
+        state TEXT NOT NULL,
+        quantity INTEGER,
+        amount_minor INTEGER,
+        currency TEXT,
+        requested_at TEXT,
+        promised_at TEXT,
+        actual_at TEXT,
+        truth_class TEXT NOT NULL,
+        payload TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_storefront_order_lifecycle_lookup ON storefront_order_lifecycle_facts(order_id,fact_type,state,created_at);
+      CREATE TABLE IF NOT EXISTS analytics_config_resources (
+        kind TEXT NOT NULL,
+        id TEXT NOT NULL,
+        version INTEGER NOT NULL DEFAULT 1,
+        tenant_id TEXT NOT NULL,
+        owner_ref TEXT NOT NULL,
+        name TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        payload TEXT NOT NULL DEFAULT '{}',
+        provenance TEXT NOT NULL DEFAULT '{}',
+        etag TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY(kind, id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_analytics_config_resources_scope ON analytics_config_resources(kind, tenant_id, status, updated_at, id);
+      CREATE TABLE IF NOT EXISTS analytics_config_history (
+        history_id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        resource_id TEXT NOT NULL,
+        version INTEGER NOT NULL,
+        operation TEXT NOT NULL,
+        snapshot TEXT NOT NULL,
+        actor_ref TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE(kind, resource_id, version)
+      );
+      CREATE TABLE IF NOT EXISTS analytics_config_idempotency (
+        idempotency_key TEXT PRIMARY KEY,
+        request_digest TEXT NOT NULL,
+        response TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
     `);
+    for (const statement of [
+      "ALTER TABLE forecast_actuals ADD COLUMN truth_class TEXT NOT NULL DEFAULT 'fixture_reference'",
+      'ALTER TABLE forecast_actuals ADD COLUMN source_ref TEXT',
+      'ALTER TABLE forecast_actuals ADD COLUMN observed_at TEXT'
+    ]) { try { this.db.exec(statement); } catch (error) { if (!/duplicate column name/i.test(error.message)) throw error; } }
   }
 
   seedGovernance() {
@@ -1831,13 +2173,13 @@ export class CatalogStore {
     return this.db.prepare('SELECT * FROM merge_events ORDER BY created_at DESC LIMIT ?').all(limit).map(decodeMergeEvent);
   }
 
-  createForecastActual({ sku_id, location, channel, bucket_start, bucket_end, actual, stockout_days = 0, miss_reason = '' }) {
+  createForecastActual({ sku_id, location, channel, bucket_start, bucket_end, actual, stockout_days = 0, miss_reason = '', truth_class = 'fixture_reference', source_ref = '', observed_at = '' }) {
     const id = makeId('actual');
     const ts = nowIso();
     this.db.prepare(`
-      INSERT INTO forecast_actuals (id, sku_id, location, channel, bucket_start, bucket_end, actual, stockout_days, miss_reason, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, sku_id, location, channel, bucket_start, bucket_end, Number(actual), Number(stockout_days || 0), miss_reason, ts);
+      INSERT INTO forecast_actuals (id, sku_id, location, channel, bucket_start, bucket_end, actual, stockout_days, miss_reason, truth_class, source_ref, observed_at, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, sku_id, location, channel, bucket_start, bucket_end, Number(actual), Number(stockout_days || 0), miss_reason, truth_class, source_ref||null, observed_at||bucket_end||ts, ts);
     return this.getForecastActual(id);
   }
 
@@ -2850,13 +3192,21 @@ export class CatalogStore {
   }
 
   createQualityWorkOrder({ rule_id, object_type, object_id = null, status = 'open', severity, owner_role, message, remediation, evidence = {} }) {
+    const existing = this.db.prepare(`
+      SELECT * FROM quality_work_orders
+      WHERE rule_id = ? AND object_type = ? AND COALESCE(object_id, '') = COALESCE(?, '')
+        AND status NOT IN ('resolved', 'closed')
+      ORDER BY created_at DESC
+      LIMIT 1
+    `).get(rule_id, object_type, object_id);
+    if (existing) return decodeJsonFields(existing, ['evidence']);
     const id = makeId('qwo');
     const ts = nowIso();
     this.db.prepare(`
       INSERT INTO quality_work_orders (id, rule_id, object_type, object_id, status, severity, owner_role, message, remediation, evidence, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(id, rule_id, object_type, object_id, status, severity, owner_role, message, remediation, encode(evidence), ts, ts);
-    return this.db.prepare('SELECT * FROM quality_work_orders WHERE id = ?').get(id);
+    return decodeJsonFields(this.db.prepare('SELECT * FROM quality_work_orders WHERE id = ?').get(id), ['evidence']);
   }
 
   listQualityWorkOrders({ status = '', limit = 100 } = {}) {
@@ -3409,6 +3759,23 @@ export class CatalogStore {
       platform_hardening_records: tableCount('platform_hardening_records'),
       agent_governance_records: tableCount('agent_governance_records'),
       commercial_readiness_records: tableCount('commercial_readiness_records'),
+      card_commerce_entities: tableCount('card_commerce_entities'),
+      card_source_snapshots: tableCount('card_source_snapshots'),
+      card_media_pools: tableCount('card_media_pools'),
+      card_media_units: tableCount('card_media_units'),
+      card_media_readiness: tableCount('card_media_readiness'),
+      card_media_quarantine: tableCount('card_media_quarantine'),
+      card_offers: tableCount('card_offers'),
+      card_product_rights: tableCount('card_product_rights'),
+      card_offer_party_assignments: tableCount('card_offer_party_assignments'),
+      card_product_groups: tableCount('card_product_groups'),
+      card_product_group_memberships: tableCount('card_product_group_memberships'),
+      storefront_sessions: tableCount('storefront_sessions'),
+      storefront_holds: tableCount('storefront_holds'),
+      storefront_orders: tableCount('storefront_orders'),
+      storefront_reservations: tableCount('storefront_reservations'),
+      storefront_entitlements: tableCount('storefront_entitlements'),
+      storefront_events: tableCount('storefront_events'),
       audit_events: tableCount('audit_events'),
       roles: tableCount('roles'),
       identities: tableCount('identities'),

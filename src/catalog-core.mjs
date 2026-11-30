@@ -17,6 +17,73 @@ import {
   parseCamelSearchResult
 } from './market-price.mjs';
 import { CatalogStore, makeId, nowIso } from './store.mjs';
+import { createOperatorShellDomain } from './domains/operator-shells.mjs';
+import { createCommercialDecisionDomain } from './domains/commercial-decisions.mjs';
+import { createAuthorityCapitalDomain } from './domains/authority-capital.mjs';
+import { createSignalDomain } from './domains/signals.mjs';
+import { createAutonomyStageDomain } from './domains/autonomy-stages.mjs';
+import { createMarketIntelligenceDomain } from './domains/market-intelligence.mjs';
+import { createShellForecastingDomain } from './domains/shell-forecasting.mjs';
+import { createActionContractDomain } from './domains/action-contracts.mjs';
+import { createInventoryPurchasingDomain } from './domains/inventory-purchasing.mjs';
+import { createProposalPackDomain } from './domains/proposal-packs.mjs';
+import { createCouncilDomain } from './domains/councils.mjs';
+import { createCapitalAllocationDomain } from './domains/capital-allocation.mjs';
+import { createOutcomeScorecardDomain } from './domains/outcomes-scorecards.mjs';
+import { createDailyBriefDomain } from './domains/daily-briefs.mjs';
+import { createActionInboxDomain } from './domains/action-inbox.mjs';
+import { createNotificationDomain } from './domains/notifications.mjs';
+import { createRetailActionAdapterDomain } from './domains/retail-action-adapters.mjs';
+import { createSupplierSourcingDomain } from './domains/supplier-sourcing.mjs';
+import { createShellMarketplaceDomain } from './domains/shell-marketplace.mjs';
+import { createA2ADelegationDomain } from './domains/a2a-delegation.mjs';
+import { createFederationDomain } from './domains/federation.mjs';
+import { createAgentEconomicsDomain } from './domains/agent-economics.mjs';
+import { createLovableWorkspacesDomain } from './domains/lovable-workspaces.mjs';
+import { createStorefrontDomain } from './domains/storefront.mjs';
+import { importGeneratedHapaCardCatalog, loadGeneratedHapaCardCatalog } from './domains/hapa-card-catalog-import.mjs';
+import { getHapaCardCatalogProduct, hapaCardInventoryOverview, searchHapaCardCatalog } from './domains/hapa-card-catalog-query.mjs';
+import { cardMultiverseQueryContract, queryHapaCardMultiverse } from './domains/hapa-card-multiverse-query.mjs';
+import { cardCompositionContract, validateCardComposition } from './domains/card-composition-rules.mjs';
+import { createCardCapabilityRolloutStore } from './domains/card-capability-rollout.mjs';
+import { createCardProviderConformanceStore } from './domains/card-provider-conformance.mjs';
+import { createCardMerchandisingControl } from './domains/card-merchandising-control.mjs';
+import { createCompositionPersistence } from './domains/composition-persistence.mjs';
+import { generateCatalog, writeCatalogAtomically } from '../scripts/generate-hapa-card-catalog.mjs';
+import { generateTarotSongExtensionCatalog, TAROT_SONG_EXTENSION_DIR, TAROT_SONG_EXTENSION_ID } from '../scripts/generate-hapa-card-extension-catalog.mjs';
+import { GovernedMetricRegistry } from './domains/metric-registry/registry.mjs';
+import { buildCertifiedMetricCatalog } from './domains/metric-library/certified-catalog.mjs';
+import { createSemanticQueryPlanner } from './domains/semantic-query-planner.mjs';
+import { crossRoleAnalyticsCorpusEnvelope } from './domains/cross-role-analytics-corpus.mjs';
+import { createAnalyticsApiSurface } from './domains/analytics/api-surface.mjs';
+import { createAnalyticsParityTools } from './domains/analytics/parity-tools.mjs';
+import { createGroundedQuestionCompiler } from './domains/analytics/natural-language-query.mjs';
+import { createDashboardComposer, dashboardSaveInput, migrateDashboardLayout } from './domains/analytics/dashboard-composer.mjs';
+import { buildHellWeekV2Projection } from './domains/hapa-hell-week-v2-adapter.mjs';
+import { readSceneWorldGraph } from './domains/hapa-scene-world-graph-adapter.mjs';
+import { buildTarotSongV2Projection } from './domains/hapa-tarot-song-v2-adapter.mjs';
+import { buildSourceSpecificRevealSuite } from './domains/source-specific-reveal-suite.mjs';
+import { buildDemandCommandCenter } from './domains/demand-command-center.mjs';
+import { buildAgentConstellationPerformance } from './domains/agent-constellation-performance.mjs';
+import { createSharedInsightDomain } from './domains/shared-insights.mjs';
+import { createLocalReportScheduleDomain } from './domains/local-report-schedules.mjs';
+import { createCardAnalyticsProjector } from './domains/card-analytics/projector.mjs';
+import { buildMerchandisingRecommendationIntelligence } from './domains/analytics/merchandising-recommendation.mjs';
+import { peerHorizonFixture } from './domains/analytics/peer-horizon.mjs';
+import { searchDiscoveryFixture, draftSearchDiscoveryProposal } from './domains/analytics/search-discovery.mjs';
+import { marketingCreativeFixture } from './domains/analytics/marketing-creative-performance.mjs';
+import { catalogDigitalShelfFixture, buildCatalogRepairProposal } from './domains/analytics/catalog-digital-shelf.mjs';
+import { seasonalProductLifecycleFixture } from './domains/analytics/seasonal-product-lifecycle.mjs';
+import { scenarioPlanningFixture, reviseScenario, promoteScenarioPlan, rollbackScenario } from './domains/analytics/scenario-planning-studio.mjs';
+import { replenishmentPlanningFixture, handoffReplenishmentProposal, reviseReplenishmentScenario } from './domains/analytics/replenishment-purchasing-planning.mjs';
+import { workingCapitalFixture } from './domains/analytics/working-capital-otb.mjs';
+import { supplierPerformanceFixture } from './domains/analytics/supplier-procurement-performance.mjs';
+import { actionOutcomeFixture } from './domains/analytics/action-outcome-learning.mjs';
+import { missionTrajectoryFixture, versionTarget } from './domains/analytics/plan-target-outcome.mjs';
+import { watchOscilloscopeFixture, previewWatch, toggleWatch, markTriggerFalsePositive } from './domains/analytics/deterministic-watch-oscilloscope.mjs';
+import { attentionCenterFixture, proposeAttentionTransition, stageAttentionAction } from './domains/analytics/attention-center.mjs';
+import { executiveDecisionFixture, createDecisionProposal, decisionTriageProposal } from './domains/analytics/executive-decision-brief.mjs';
+import { dataHealthFixture, recoveryProposal } from './domains/analytics/data-health-observatory.mjs';
 
 export function slug(value) {
   return String(value || 'unknown')
@@ -47,6 +114,38 @@ function stripSecretShape(value) {
     )));
   };
   return scrub(value);
+}
+
+function projectHapaCardProductIdentity(card) {
+  if (!card || typeof card !== 'object') return card;
+  return {
+    ...card,
+    product_identity: {
+      contract_id: 'hapa.specialized-card-product-identity.v1',
+      identity_class: 'specialized_hapa_card_product',
+      name: card.name,
+      card_id: card.id,
+      card_kind: card.card_kind,
+      source_node: card.source_node || null,
+      card_ref: card.card_ref || null,
+      governance_identity: {
+        local_id: `governance-card/${card.id}`,
+        distinct_from_commerce_product: true
+      },
+      commerce: {
+        link_state: 'unlinked',
+        projection_state: 'not_projected',
+        product_id: null,
+        sku: null
+      },
+      primary_media: null
+    }
+  };
+}
+
+function projectHapaCardPlacement(placement) {
+  if (!placement || typeof placement !== 'object' || !placement.card) return placement;
+  return { ...placement, card: projectHapaCardProductIdentity(placement.card) };
 }
 
 export function parseCsv(text) {
@@ -101,6 +200,56 @@ export class CatalogCore {
   constructor(options = {}) {
     this.config = resolveConfig(options);
     this.store = new CatalogStore(this.config.dbPath);
+    this.operatorShells = createOperatorShellDomain(this.store);
+    this.commercialDecisions = createCommercialDecisionDomain(this.store);
+    this.authorityCapital = createAuthorityCapitalDomain(this.store);
+    this.autonomyStages = createAutonomyStageDomain(this.store, this.authorityCapital);
+    this.signalsDomain = createSignalDomain(this.store);
+    this.marketIntelligenceDomain = createMarketIntelligenceDomain(this.store);
+    this.shellForecasting = createShellForecastingDomain(this.store, this.operatorShells, this.signalsDomain, this.marketIntelligenceDomain);
+    this.actionContracts = createActionContractDomain(this.store);
+    this.inventoryPurchasing = createInventoryPurchasingDomain(this.store, this.shellForecasting, this.authorityCapital);
+    this.proposalPacks = createProposalPackDomain(this.store, this.commercialDecisions, this.authorityCapital, this.inventoryPurchasing, this.shellForecasting);
+    this.councilDomain = createCouncilDomain(this.store, this.operatorShells, this.proposalPacks, this.authorityCapital);
+    this.capitalAllocation = createCapitalAllocationDomain(this.store, this.councilDomain);
+    this.outcomeScorecards = createOutcomeScorecardDomain(this.store, this.actionContracts, this.shellForecasting, this.autonomyStages);
+    this.dailyBriefsDomain = createDailyBriefDomain(this.store, this.operatorShells, this.signalsDomain, this.marketIntelligenceDomain, this.shellForecasting, this.proposalPacks);
+    this.actionInboxDomain = createActionInboxDomain(this.store, this.proposalPacks, this.actionContracts);
+    this.notificationDomain = createNotificationDomain(this.store, this.dailyBriefsDomain, this.actionInboxDomain);
+    this.retailActionAdapters = createRetailActionAdapterDomain(this.store, this.actionContracts, this.authorityCapital);
+    this.supplierSourcing = createSupplierSourcingDomain(this.store);
+    this.shellMarketplace = createShellMarketplaceDomain(this.store);
+    this.a2aDelegation = createA2ADelegationDomain(this.store, this.operatorShells);
+    this.federation = createFederationDomain(this.store, this.authorityCapital, this.a2aDelegation);
+    this.agentEconomics = createAgentEconomicsDomain(this.store, this.operatorShells, this.authorityCapital, this.outcomeScorecards);
+    this.sharedInsights = createSharedInsightDomain(this.store);
+    this.localReports = createLocalReportScheduleDomain(this.store);
+    this.cardAnalyticsProjector = createCardAnalyticsProjector(this.store);
+    this.lovableWorkspaces = createLovableWorkspacesDomain(this.store, {
+      operatorShells: this.operatorShells,
+      authorityCapital: this.authorityCapital,
+      autonomyStages: this.autonomyStages,
+      market: this.marketIntelligenceDomain,
+      shellForecasting: this.shellForecasting,
+      proposalPacks: this.proposalPacks,
+      councils: this.councilDomain,
+      capitalAllocation: this.capitalAllocation,
+      outcomes: this.outcomeScorecards,
+      dailyBriefs: this.dailyBriefsDomain,
+      actionInbox: this.actionInboxDomain,
+      economics: this.agentEconomics,
+      actionContracts: this.actionContracts
+    });
+    this.storefront = createStorefrontDomain(this.store);
+    this.cardCapabilities = createCardCapabilityRolloutStore(this.store);
+    this.cardProviderConformance = createCardProviderConformanceStore(this.store);
+    this.cardMerchandising = createCardMerchandisingControl(this.store);
+    this.compositionPersistence = createCompositionPersistence(this.store);
+    this.analyticsMetricRegistry = certifiedMetricRegistry(this.config.root);
+    this.analyticsPlanner = createSemanticQueryPlanner({ metricRegistry: this.analyticsMetricRegistry });
+    this.analyticsApi = createAnalyticsApiSurface(this.store,{metricRegistry:this.analyticsMetricRegistry,planner:this.analyticsPlanner});
+    this.groundedQuestionCompiler = createGroundedQuestionCompiler({metricRegistry:this.analyticsMetricRegistry,planner:this.analyticsPlanner});
+    this.analyticsParity = createAnalyticsParityTools(this);
   }
 
   close() {
@@ -118,7 +267,8 @@ export class CatalogCore {
         db_path: this.config.dbPath,
         data_dir: this.config.dataDir
       },
-      counts: summary
+      counts: summary,
+      readiness: this.truthMetrics()
     };
   }
 
@@ -127,19 +277,48 @@ export class CatalogCore {
       ok: true,
       ...publicServiceIdentity(),
       default_port: this.config.port,
-      auth_type: 'loopback_bearer',
+      auth_type: 'loopback_bearer_or_same_origin_session',
+      session_recovery: {
+        contract: 'hapa.catalog-ui-session-recovery.v1',
+        scope: 'first_party_loopback_ui',
+        states: ['connecting', 'signed_in', 'reconnecting', 'signing_out', 'signed_out', 'error'],
+        trigger: 'typed_auth_stage_401',
+        bootstrap_singleflight: true,
+        max_request_replays: 1,
+        explicit_sign_out_requires_explicit_reconnect: true,
+        retries_ambiguous_failures: false,
+        external_writes: 0
+      },
       supported_operations: [
         'health',
         'capabilities',
         'telemetry',
+        'ui_session.recover',
         'catalog.import',
         'fixture.demo_catalog.read',
         'fixture.demo_catalog.import',
+        'fixture.agent_native_demo.seed',
+        'fixture.agent_native_demo.golden_path.read',
         'catalog.mapping.upsert',
         'catalog.mapping.preview',
         'catalog.search',
         'item-master.read',
         'digital-product.read',
+        'hapa-card-commerce.contract.read',
+        'hapa-card-commerce.generate',
+        'hapa-card-commerce.import',
+        'hapa-card-commerce.product.read',
+        'hapa-card-commerce.offer.read',
+        'hapa-card-commerce.party.read',
+        'hapa-card-commerce.group.read',
+        'hapa-card-commerce.inventory.read',
+        'storefront.catalog.read',
+        'storefront.recommendations.read',
+        'storefront.cart.manage',
+        'storefront.checkout.test',
+        'storefront.orders.read',
+        'storefront.entitlements.read',
+        'hapa-card-commerce.quarantine.read',
         'inventory.position.read',
         'identity.roles.read',
         'authorization.scope.enforce',
@@ -190,20 +369,108 @@ export class CatalogCore {
         'backup.run',
         'retention.policy',
         'ops.overview',
+        'truth.readiness.read',
+        'operator_shell.contract.read',
+        'operator_shell.manage',
+        'operator_shell.lifecycle',
+        'operator_shell.history.read',
+        'operator_shell.lattice.validate',
+        'operator_shell.scope.resolve',
+        'agent_registry.capability.project',
+        'agent_registry.capability.discover',
+        'business_scope.manage',
+        'commercial_decision.contract.read',
+        'commercial_decision.record.create',
+        'commercial_decision.record.transition',
+        'commercial_decision.lineage.read',
+        'agent_authority.contract.read',
+        'agent_authority.rule.manage',
+        'agent_authority.evaluate',
+        'agent_budget.account.manage',
+        'agent_budget.ledger.transact',
+        'signal_registry.contract.read',
+        'signal_registry.definition.manage',
+        'signal_registry.observation.append',
+        'signal_registry.subscription.manage',
+        'signal_registry.delivery.read',
+        'staged_autonomy.contract.read',
+        'staged_autonomy.program.manage',
+        'staged_autonomy.replay.run',
+        'staged_autonomy.evidence.evaluate',
+        'staged_autonomy.promote_or_rollback',
+        'market_intelligence.contract.read',
+        'market_intelligence.fact.append',
+        'market_intelligence.briefing.read',
+        'market_intelligence.thesis.version',
+        'shell_forecast.contract.read',
+        'shell_forecast.run',
+        'shell_forecast.aggregate',
+        'shell_forecast.backtest',
+        'shell_opportunity.read',
+        'action_contract.sdk.read',
+        'action_contract.manage',
+        'action_contract.reference_execute',
+        'action_contract.reconcile',
+        'action_contract.rollback',
+        'inventory_purchase_plan.contract.read',
+        'inventory_purchase_plan.generate',
+        'inventory_purchase_plan.read',
+        'commercial_proposal_pack.contract.read',
+        'commercial_proposal_pack.create',
+        'commercial_proposal_pack.read',
+        'agent_council.contract.read',
+        'agent_council.manage',
+        'agent_council.session.run',
+        'capital_allocation.contract.read',
+        'capital_allocation.scenario.solve',
+        'capital_allocation.scenario.read',
+        'outcome_attribution.record',
+        'agent_scorecard.read',
+        'earned_autonomy.evaluate',
+        'agent_daily_brief.generate',
+        'agent_daily_brief.read',
+        'agent_daily_brief.statement.act',
+        'evidence.explain',
+        'action_inbox.manage',
+        'action_inbox.act',
+        'action_inbox.batch_preview',
+        'notification_policy.manage',
+        'agent_digest.generate',
+        'agent_digest.transition',
+        'retail_adapter.contract.read',
+        'retail_adapter.reference_execute',
+        'retail_adapter.reconcile',
+        'logistics_exception.manage',
+        'supplier_sourcing.template.manage',
+        'supplier_sourcing.reference_run',
+        'shell_marketplace.package.manage',
+        'shell_marketplace.install.lifecycle',
+        'a2a.agent_card.read',
+        'a2a.message.send',
+        'a2a.task.read',
+        'a2a.task.cancel',
+        'a2a.task.updates.read',
+        'federation.tenant.manage',
+        'federation.agreement.manage',
+        'federation.artifact.exchange',
+        'federation.budget.delegate',
+        'federation.action.execute_reference',
+        'agent_economics.cost.record',
+        'agent_economics.scorecard.read',
+        'agent_economics.retire',
+        'lovable_workspaces.contract.read',
+        'agent_operating_room.read',
+        'agent_operating_room.control',
+        'agent_identity_scope_map.read',
+        'agent_onboarding.preview',
+        'agent_onboarding.commit',
+        'council_decision_room.read',
+        'council_decision_room.branch',
+        'budget_spend_cockpit.read',
+        'budget_reallocation.preview_and_commit',
+        'commercial_scenario.branch_and_promote',
+        'business_outcome_story.read',
         'next_cycle.artifacts.read',
-        'next_cycle.review.run',
-        'next_cycle.connected_pilot.run',
-        'next_cycle.governance.run',
-        'next_cycle.intelligence.run',
-        'next_cycle.release.run',
-        'next_cycle.continuation.run',
-        'next_cycle.review_prep.run',
-        'next_cycle.review_execution.run',
-        'next_cycle.review_readout.run',
-        'next_cycle.review_alpha.run',
-        'next_cycle.review_next.run',
-        'next_cycle.review_operating.run',
-        'next_cycle.parity_docs_ui.run',
         'forecast.dashboard.read',
         'forecast.override.create',
         'forecast.assumption_set.manage',
@@ -220,6 +487,34 @@ export class CatalogCore {
         'trust.attestation.create',
         'pilot.runbook.create',
         'release_gate.evaluate',
+        'overwind.card.search_sort.read',
+        'overwind.card.history_comments_lineage.read',
+        'overwind.card.comment.append',
+        'overwind.card.snapshot_delta.consume',
+        'overwind.card.commerce_projection.hydrate',
+        'overwind.card.projection_status.read',
+        'card.multiverse.query',
+        'card.composition.validate',
+        'card.composition.manage_local',
+        'card.capability.preview_and_govern',
+        'card.provider.observe_and_conform',
+        'card.merchandising.preview_and_publish_local',
+        'storefront.predictive_search.read',
+        'storefront.constellation.read',
+        'storefront.deck.manage_local',
+        'storefront.deck.compare',
+        'storefront.avatar_equip.manage_local',
+        'storefront.owned_vault.read',
+        'storefront.source_reveals.read',
+        'storefront.merchandising_outcomes.read',
+        'analytics.contract.read',
+        'analytics.semantic_query.plan',
+        'analytics.metric_and_dimension.read',
+        'analytics.saved_query.manage_local',
+        'analytics.dashboard.manage_local',
+        'analytics.watch.manage_local',
+        'analytics.report.read',
+        'analytics.data_health.read',
         'review.decision_record.create',
         'pilot.operation_record.create',
         'platform.hardening_record.create',
@@ -240,6 +535,66 @@ export class CatalogCore {
         import_mappings: '/v1/import-mappings',
         import_mapping_preview: '/v1/import-mappings/preview',
         digital_products: '/v1/digital-products',
+        hapa_card_catalog_contract: '/v1/card-catalog/contract',
+        hapa_card_catalog_status: '/v1/card-catalog/status',
+        hapa_card_catalog_generate: '/v1/card-catalog/generate',
+        hapa_card_catalog_import: '/v1/card-catalog/import',
+        hapa_card_products: '/v1/card-products',
+        overwind_cards: '/v1/overwind/cards',
+        overwind_card: '/v1/overwind/cards/:card_id',
+        overwind_card_history: '/v1/overwind/cards/:card_id/history',
+        overwind_card_comments: '/v1/overwind/cards/:card_id/comments',
+        overwind_card_lineage: '/v1/overwind/cards/:card_id/lineage',
+        overwind_subscriber_status: '/v1/overwind/subscriber/status',
+        overwind_subscriber_rebuild: '/v1/overwind/subscriber/rebuild',
+        overwind_subscriber_sync: '/v1/overwind/subscriber/sync',
+        overwind_card_projection_status: '/v1/overwind/cards/:card_id/projection-status',
+        hapa_card_offers: '/v1/card-offers',
+        hapa_card_parties: '/v1/card-parties',
+        hapa_card_groups: '/v1/card-groups',
+        hapa_card_inventory: '/v1/card-inventory',
+        hapa_card_quarantine: '/v1/card-quarantine',
+        storefront_contract: '/v1/storefront/contract',
+        storefront_catalog: '/v1/storefront/catalog',
+        storefront_products: '/v1/storefront/products/:id',
+        storefront_recommendations: '/v1/storefront/recommendations',
+        storefront_session: '/v1/storefront/session',
+        storefront_predictive_search: '/v1/storefront/predictive-search',
+        storefront_products_hydrate: '/v1/storefront/products/hydrate',
+        storefront_constellation: '/v1/storefront/constellation/:id',
+        storefront_product_media: '/v1/storefront/products/:id/media',
+        storefront_media: '/v1/storefront/media/:id',
+        storefront_decks: '/v1/storefront/decks',
+        storefront_deck_commands: '/v1/storefront/decks/commands',
+        storefront_deck_compare: '/v1/storefront/decks/compare',
+        storefront_owned: '/v1/storefront/owned',
+        storefront_source_reveals: '/v1/storefront/source-reveals',
+        storefront_merchandising_outcomes: '/v1/storefront/merchandising-outcomes',
+        storefront_cart: '/v1/storefront/cart',
+        storefront_checkout: '/v1/storefront/checkout',
+        storefront_orders: '/v1/storefront/orders',
+        card_multiverse_query_contract: '/v2/card-query/contract',
+        card_multiverse_query: '/v2/card-query',
+        card_composition_contract: '/v2/card-compositions/contract',
+        card_composition_validate: '/v2/card-compositions/validate',
+        card_composition_state: '/v2/card-compositions/state',
+        card_composition_command: '/v2/card-compositions/command',
+        card_capabilities: '/v2/card-capabilities',
+        card_capability_audit: '/v2/card-capabilities-audit',
+        card_providers: '/v2/card-providers/status',
+        card_merchandising: '/v2/card-merchandising',
+        analytics_contract: '/v1/analytics/contract',
+        analytics_context: '/v1/analytics/context',
+        analytics_navigation: '/v1/analytics/navigation',
+        analytics_metrics: '/v1/analytics/metadata/metrics',
+        analytics_dimensions: '/v1/analytics/metadata/dimensions',
+        analytics_query: '/v1/analytics/query',
+        analytics_explain: '/v1/analytics/explain',
+        analytics_saved_queries: '/v1/analytics/saved-queries',
+        analytics_dashboards: '/v1/analytics/dashboards',
+        analytics_watches: '/v1/analytics/watches',
+        analytics_local_reports: '/v1/analytics/local-reports/schedules',
+        analytics_data_health: '/v1/analytics/data-health-observatory',
         inventory: '/v1/inventory/positions',
         forecast_runs: '/v1/forecasts/runs',
         forecast_dashboard: '/v1/forecasts/dashboard',
@@ -316,7 +671,100 @@ export class CatalogCore {
         next_cycle_artifacts: '/v1/next-cycle/artifacts',
         next_cycle_run: '/v1/next-cycle/run',
         next_cycle_tests: '/v1/next-cycle/test-runs',
-        docs: '/v1/docs'
+        docs: '/v1/docs',
+        operator_shell_contract: '/v1/operator-shells/contract',
+        operator_shells: '/v1/operator-shells',
+        operator_shell_lattice: '/v1/operator-shells/lattice',
+        agent_registry_projection_contract: '/v1/agent-registry-projections/contract',
+        agent_registry_projections: '/v1/agent-registry-projections',
+        agent_registry_discovery: '/v1/agent-registry-discovery',
+        retail_adapter_contract: '/v1/retail-adapters/contract',
+        retail_adapter_profiles: '/v1/retail-adapters/profiles',
+        retail_adapter_runs: '/v1/retail-adapters/runs',
+        logistics_exceptions: '/v1/logistics-exceptions',
+        sourcing_contract: '/v1/sourcing/contract',
+        sourcing_templates: '/v1/sourcing/templates',
+        sourcing_events: '/v1/sourcing/events',
+        marketplace_contract: '/v1/shell-marketplace/contract',
+        marketplace_packages: '/v1/shell-marketplace/packages',
+        marketplace_installs: '/v1/shell-marketplace/installs',
+        a2a_contract: '/v1/a2a/contract',
+        a2a_agent_card: '/v1/a2a/agents/:agent_id/agent-card',
+        a2a_message_send: '/v1/a2a/message:send',
+        a2a_tasks: '/v1/a2a/tasks',
+        federation_contract: '/v1/federation/contract',
+        federation_tenants: '/v1/federation/tenants',
+        federation_agreements: '/v1/federation/agreements',
+        federation_artifacts: '/v1/federation/artifacts',
+        federation_budgets: '/v1/federation/budgets',
+        federation_actions: '/v1/federation/actions',
+        agent_economics_contract: '/v1/agent-economics/contract',
+        agent_costs: '/v1/agent-economics/costs',
+        agent_economic_scorecards: '/v1/agent-economics/scorecards',
+        agent_retirements: '/v1/agent-economics/retirements',
+        lovable_workspaces_contract: '/v1/lovable-workspaces/contract',
+        agent_operating_rooms: '/v1/agent-operating-rooms',
+        agent_identity_scope_map: '/v1/agent-identity-scope-map',
+        onboarding_plans: '/v1/onboarding/plans',
+        council_decision_rooms: '/v1/council-decision-rooms',
+        budget_spend_cockpit: '/v1/budget-spend-cockpit',
+        budget_reallocations: '/v1/budget-spend-cockpit/reallocations',
+        scenario_sandbox: '/v1/scenario-sandbox',
+        business_outcome_stories: '/v1/business-outcome-stories',
+        business_scopes: '/v1/business-scopes',
+        agent_native_demo_seed: '/v1/demo/agent-native/seed',
+        agent_native_demo_golden_path: '/v1/demo/agent-native/golden-path',
+        commercial_decision_contract: '/v1/commercial-records/contract',
+        commercial_records: '/v1/commercial-records',
+        agent_authority_contract: '/v1/agent-authority/contract',
+        agent_authority_rules: '/v1/agent-authority/rules',
+        agent_authority_evaluate: '/v1/agent-authority/evaluate',
+        agent_budgets: '/v1/agent-budgets',
+        agent_budget_transactions: '/v1/agent-budgets/transactions',
+        signal_contract: '/v1/signals/contract',
+        signals: '/v1/signals',
+        signal_observations: '/v1/signal-observations',
+        signal_subscriptions: '/v1/signal-subscriptions',
+        signal_deliveries: '/v1/signal-deliveries',
+        autonomy_contract: '/v1/autonomy/contract',
+        autonomy_programs: '/v1/autonomy/programs',
+        autonomy_replays: '/v1/autonomy/replays',
+        autonomy_stage_changes: '/v1/autonomy/stage-changes',
+        market_intelligence_contract: '/v1/market-intelligence/contract',
+        market_facts: '/v1/market-facts',
+        market_theses: '/v1/market-theses',
+        market_briefings: '/v1/market-briefings',
+        shell_forecast_contract: '/v1/shell-forecasts/contract',
+        shell_forecasts: '/v1/shell-forecasts',
+        shell_forecast_aggregate: '/v1/shell-forecasts/aggregate',
+        shell_forecast_backtests: '/v1/shell-forecast-backtests',
+        shell_opportunities: '/v1/shell-opportunities',
+        action_contract_sdk: '/v1/action-contracts/sdk',
+        action_contracts: '/v1/action-contracts',
+        action_runs: '/v1/action-runs',
+        action_receipts: '/v1/action-receipts',
+        inventory_purchase_plan_contract: '/v1/inventory-purchase-plans/contract',
+        inventory_purchase_plans: '/v1/inventory-purchase-plans',
+        commercial_proposal_pack_contract: '/v1/commercial-proposal-packs/contract',
+        commercial_proposal_packs: '/v1/commercial-proposal-packs',
+        agent_council_contract: '/v1/agent-councils/contract',
+        agent_councils: '/v1/agent-councils',
+        agent_council_sessions: '/v1/agent-council-sessions',
+        capital_allocation_contract: '/v1/capital-allocation/contract',
+        capital_allocation_scenarios: '/v1/capital-allocation/scenarios',
+        outcome_scorecard_contract: '/v1/outcomes/contract',
+        outcomes: '/v1/outcomes',
+        agent_scorecards: '/v1/agent-scorecards',
+        earned_autonomy_evaluations: '/v1/earned-autonomy/evaluations',
+        agent_daily_brief_contract: '/v1/agent-daily-briefs/contract',
+        agent_daily_briefs: '/v1/agent-daily-briefs',
+        evidence_explain: '/v1/evidence/explain',
+        action_inbox_contract: '/v1/action-inbox/contract',
+        action_inbox: '/v1/action-inbox',
+        action_inbox_batch_preview: '/v1/action-inbox/batch-preview',
+        notification_contract: '/v1/notifications/contract',
+        notification_policies: '/v1/notification-policies',
+        agent_digests: '/v1/agent-digests'
       },
       parity: {
         api: true,
@@ -326,6 +774,7 @@ export class CatalogCore {
         tests: true,
         kanban: true
       },
+      evidence_policy: this.truthMetrics(),
       relationships: {
         depends_on: ['hapa-telemetry-node', 'hapa-agent-registry-node', 'hapa-lance-node'],
         provides_to: ['hapa', 'hapa-dev-proto', 'hapa-quest-keeper', 'hapa-overwatch-kanban']
@@ -421,7 +870,1113 @@ export class CatalogCore {
     return {
       ok: true,
       node_id: NODE_ID,
-      summary: this.store.summary()
+      summary: this.store.summary(),
+      readiness: this.truthMetrics()
+    };
+  }
+
+  operatorShellContract() {
+    return this.operatorShells.contract();
+  }
+
+  businessScopes(options = {}) {
+    return this.operatorShells.listScopes(options);
+  }
+
+  saveBusinessScope(input = {}) {
+    return this.operatorShells.upsertScope(input);
+  }
+
+  listOperatorShells(options = {}) {
+    return this.operatorShells.listShells(options);
+  }
+
+  getOperatorShell(id) {
+    return this.operatorShells.getShell(id);
+  }
+
+  saveOperatorShell(input = {}) {
+    return this.operatorShells.upsertShell(input);
+  }
+
+  cloneOperatorShell(id, input = {}) {
+    return this.operatorShells.cloneShell(id, input);
+  }
+
+  changeOperatorShellStatus(id, status, input = {}) {
+    return this.operatorShells.changeShellStatus(id, status, input);
+  }
+
+  operatorShellHistory(id, options = {}) {
+    return this.operatorShells.shellHistory(id, options);
+  }
+
+  resolveOperatorShellScope(id, options = {}) {
+    return this.operatorShells.resolveScope(id, options);
+  }
+
+  validateOperatorShellLattice(options = {}) {
+    return this.operatorShells.validateLattice(options);
+  }
+
+  agentRegistryProjectionContract() { return this.operatorShells.registryCapabilityContract(); }
+  agentRegistryProjections(options = {}) { return this.operatorShells.registryProjections(options); }
+  getAgentRegistryProjection(agentId) { return this.operatorShells.registryProjection(agentId); }
+  discoverAgentRegistryCapabilities(options = {}) { return this.operatorShells.discoverRegistryCapabilities(options); }
+
+  seedAgentNativeDemo(input = {}) {
+    const result = this.operatorShells.seedLovableDemo({
+      actor: input.actor || 'demo-seed',
+      reset: Boolean(input.reset)
+    });
+    const catalog = input.include_catalog === false || input.includeCatalog === false
+      ? { ok: true, skipped: true, reason: 'catalog fixture disabled' }
+      : this.seedAgentNativeDemoCatalog(input.actor || 'demo-seed');
+    const commercial = this.seedAgentNativeDemoCommercialRecords(input.actor || 'demo-seed');
+    const authority_capital = this.seedAgentNativeDemoAuthorityCapital(result.shells, input.actor || 'demo-seed');
+    const signals = this.seedAgentNativeDemoSignals(input.actor || 'demo-seed');
+    const market_intelligence = this.seedAgentNativeDemoMarketIntelligence(input.actor || 'demo-seed');
+    const shell_forecasting = this.seedAgentNativeDemoShellForecasts(input.actor || 'demo-seed');
+    const inventory_purchasing = this.seedAgentNativeDemoInventoryPlans(input.actor || 'demo-seed');
+    const proposal_packs = this.seedAgentNativeDemoProposalPacks(input.actor || 'demo-seed');
+    const councils = this.seedAgentNativeDemoCouncils(input.actor || 'demo-seed');
+    const capital_allocation = this.seedAgentNativeDemoCapitalAllocation(input.actor || 'demo-seed');
+    const governed_actions = this.seedAgentNativeDemoActionContracts(input.actor || 'demo-seed');
+    const autonomy = this.seedAgentNativeDemoAutonomy(input.actor || 'demo-seed');
+    const outcomes_scorecards = this.seedAgentNativeDemoOutcomes(input.actor || 'demo-seed');
+    const daily_briefs = this.seedAgentNativeDemoDailyBriefs(input.actor || 'demo-seed');
+    const action_inbox = this.seedAgentNativeDemoActionInbox(input.actor || 'demo-seed');
+    const notifications = this.seedAgentNativeDemoNotifications(input.actor || 'demo-seed');
+    const retail_adapters = this.seedRetailActionAdapterDemo(input.actor || 'demo-seed');
+    const sourcing = this.seedSupplierSourcingDemo(input.actor || 'demo-seed');
+    const marketplace = this.seedShellMarketplaceDemo(input.actor || 'demo-seed');
+    const a2a = this.seedA2AConformanceDemo(input.actor || 'demo-seed');
+    const federation = this.seedFederationDemo(input.actor || 'demo-seed');
+    const economics = this.seedAgentEconomicsDemo(input.actor || 'demo-seed');
+    const lovable_workspaces = this.seedLovableWorkspaceDemo(input.actor || 'demo-seed');
+    return {
+      ...result,
+      catalog,
+      commercial,
+      authority_capital,
+      signals,
+      market_intelligence,
+      shell_forecasting,
+      inventory_purchasing,
+      proposal_packs,
+      councils,
+      capital_allocation,
+      governed_actions,
+      autonomy,
+      outcomes_scorecards,
+      daily_briefs,
+      action_inbox,
+      notifications,
+      retail_adapters,
+      sourcing,
+      marketplace,
+      a2a,
+      federation,
+      economics,
+      lovable_workspaces,
+      golden_path: this.agentNativeGoldenPath(),
+      truth_notice: 'Northstar Outfitters is deterministic fixture proof. Its items, agents, budgets, actions, and outcomes never count as production evidence.'
+    };
+  }
+
+  agentNativeGoldenPath() {
+    const actionRuns = this.actionRuns({ shell_id: 'shell-demo-cascadia' }).runs;
+    return {
+      ok: true,
+      pilot: 'Northstar Outfitters bounded agent-native operating loop',
+      truth_class: 'fixture_proof', production_credit: false,
+      lattice: { shells: this.listOperatorShells().shells.filter(shell => shell.id.startsWith('shell-demo-')).length, councils: this.agentCouncils().councils.length },
+      steps: [
+        { step: 'signal', ref: 'observation-demo-1' },
+        { step: 'thesis', ref: 'market-thesis-demo-cascadia-v1' },
+        { step: 'forecast', ref: 'shell-forecast-demo-cascadia-v1' },
+        { step: 'opportunity', ref: 'shell-forecast-demo-cascadia-v1:opportunity:1' },
+        { step: 'proposal', ref: 'proposal-pack-demo-inventory-west-v1' },
+        { step: 'allocation', ref: 'allocation-demo-atlas-q3-base-v1' },
+        { step: 'approval', ref: 'action-inbox-demo-west-transfer', evidence: 'approve history event' },
+        { step: 'reference_action_receipt', ref: this.getActionInboxItem('action-inbox-demo-west-transfer').item?.action_run_id || null },
+        { step: 'outcome', ref: 'outcome-demo-transfer-success-v1' },
+        { step: 'learning', ref: 'scorecard-demo-cascadia-transfer-q3-v1' }
+      ],
+      external_writes: actionRuns.reduce((total, run) => total + Number(run.external_writes || 0), 0),
+      human_gate_project_blockers: 0,
+      maturity_limit: 'This deterministic local pilot proves product behavior, not live integration or production outcome accuracy.'
+    };
+  }
+
+  seedAgentNativeDemoAuthorityCapital(shells = [], actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const scopeByShell = Object.fromEntries(shells.map(shell => [shell.id, this.resolveOperatorShellScope(shell.id).resolved_scope.intersection_key]));
+    const ruleInputs = [
+      ['shell-demo-atlas', 'capital.allocate', 'approval_required', { max_amount: 225000, max_risk_score: 0.65 }],
+      ['shell-demo-cascadia', 'inventory.transfer', 'execute_bounded', { max_amount: 50000, max_units: 500, min_margin: 0.28, max_risk_score: 0.45 }],
+      ['shell-demo-cascadia', 'marketing.spend', 'approval_required', { max_amount: 28000, min_margin: 0.3, max_risk_score: 0.5 }],
+      ['shell-demo-beacon', 'logistics.expedite', 'approval_required', { max_amount: 18500, max_units: 300, min_margin: 0.24, max_risk_score: 0.55 }],
+      ['shell-demo-summit', 'marketing.spend', 'draft', { max_amount: 60000, min_margin: 0.36, max_risk_score: 0.5 }],
+      ['shell-demo-summit', 'catalog.publish', 'draft', { max_amount: 0, max_units: 100, max_risk_score: 0.35 }],
+      ['shell-demo-trail', 'inventory.purchase', 'approval_required', { max_amount: 160000, max_units: 1800, min_margin: 0.25, max_risk_score: 0.55 }],
+      ['shell-demo-pulse', 'inventory.purchase', 'approval_required', { max_amount: 70000, max_units: 900, min_margin: 0.25, max_risk_score: 0.5 }],
+      ['shell-demo-current', 'marketing.spend', 'draft', { max_amount: 55000, min_margin: 0.3, max_risk_score: 0.55 }],
+      ['shell-demo-mercator', 'content.publish', 'execute_bounded', { max_amount: 5000, max_units: 25, max_risk_score: 0.25 }],
+      ['shell-demo-mercator', 'marketing.spend', 'approval_required', { max_amount: 45000, min_margin: 0.28, max_risk_score: 0.5 }]
+    ];
+    const rules = ruleInputs.map(([shell_id, action_type, mode, thresholds]) => this.saveAgentAuthorityRule({
+      id: `authority-demo-${shell_id.replace('shell-demo-', '')}-${action_type.replaceAll('.', '-')}`,
+      shell_id, action_type, mode, scope_keys: [scopeByShell[shell_id]], thresholds, source, actor
+    }).rule);
+    const accountInputs = [
+      ['shell-demo-atlas', 'inventory_otb', 450000],
+      ['shell-demo-cascadia', 'inventory_otb', 85000], ['shell-demo-cascadia', 'media', 28000], ['shell-demo-cascadia', 'experiment', 12000],
+      ['shell-demo-beacon', 'inventory_otb', 65000], ['shell-demo-beacon', 'logistics', 18500], ['shell-demo-beacon', 'content', 11500],
+      ['shell-demo-summit', 'media', 60000], ['shell-demo-summit', 'content', 20000],
+      ['shell-demo-trail', 'inventory_otb', 160000], ['shell-demo-pulse', 'inventory_otb', 70000],
+      ['shell-demo-current', 'media', 55000],
+      ['shell-demo-mercator', 'media', 45000], ['shell-demo-mercator', 'content', 25000], ['shell-demo-mercator', 'logistics', 20000]
+    ];
+    const accounts = accountInputs.map(([shell_id, budget_type, allocated_amount]) => this.saveAgentBudgetAccount({
+      id: `budget-demo-${shell_id.replace('shell-demo-', '')}-${budget_type}`,
+      shell_id, budget_type, currency: 'USD', period_start: '2026-07-01T00:00:00.000Z', period_end: '2026-10-01T00:00:00.000Z',
+      allocated_amount, metadata: { ...source, planning_period: '2026-Q3' }, actor
+    }).account);
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, rules, accounts };
+  }
+
+  seedAgentNativeDemoSignals(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const definitions = [
+      { id: 'signal-demo-pos-demand', name: 'Store and ecommerce demand', signal_type: 'demand', provider: 'Northstar POS Demo', entitlement: { license: 'internal_fixture', usage_boundary: 'Northstar demo only', retention_days: 30 }, grain: { time: 'hour', dimensions: ['geography', 'channel', 'sku'] }, coverage: { scope_keys: ['geography:northstar-us-west', 'geography:northstar-us-northeast'] }, freshness_sla_seconds: 7200, quality: { score: 0.98, completeness: 0.99 }, cost: { model: 'internal', currency: 'USD', amount: 0 } },
+      { id: 'signal-demo-inventory', name: 'Available-to-promise inventory', signal_type: 'inventory', provider: 'Northstar WMS Demo', entitlement: { license: 'internal_fixture', usage_boundary: 'Northstar demo only', retention_days: 90 }, grain: { time: 'snapshot', dimensions: ['facility', 'sku'] }, coverage: { scope_keys: ['geography:northstar-us-west', 'geography:northstar-us-northeast'] }, freshness_sla_seconds: 900, quality: { score: 0.96, reconciliation: 'fixture-balanced' }, cost: { model: 'internal', currency: 'USD', amount: 0 } },
+      { id: 'signal-demo-weather', name: 'Outdoor demand weather index', signal_type: 'external_market', provider: 'Demo Weather Cooperative', entitlement: { license: 'demo_research', usage_boundary: 'derived planning only', redistribution: false }, grain: { time: 'day', dimensions: ['trade_area'] }, coverage: { scope_keys: ['geography:northstar-us-west', 'geography:northstar-us-northeast'] }, freshness_sla_seconds: 21600, quality: { score: 0.84, methodology: 'fixture-index' }, cost: { model: 'per_call', currency: 'USD', amount: 0.002 } },
+      { id: 'signal-demo-search', name: 'Brand search momentum', signal_type: 'external_market', provider: 'Demo Search Trends', entitlement: { license: 'demo_research', usage_boundary: 'aggregate insights only', redistribution: false }, grain: { time: 'week', dimensions: ['geography', 'brand'] }, coverage: { scope_keys: ['brand:northstar-summit-track', 'brand:northstar-tidewater'] }, freshness_sla_seconds: 86400, quality: { score: 0.72, sampling: 'fixture' }, cost: { model: 'monthly', currency: 'USD', amount: 250 } },
+      { id: 'signal-demo-media', name: 'Retail media performance', signal_type: 'marketing', provider: 'Northstar Media Demo', entitlement: { license: 'internal_fixture', usage_boundary: 'campaign optimization', retention_days: 395 }, grain: { time: 'hour', dimensions: ['brand', 'campaign', 'channel'] }, coverage: { scope_keys: ['brand:northstar-summit-track', 'brand:northstar-tidewater'] }, freshness_sla_seconds: 3600, quality: { score: 0.93, attribution_window_days: 14 }, cost: { model: 'spend_metered', currency: 'USD', amount: 0 } }
+    ];
+    const signals = definitions.map(definition => this.saveSignal({ ...definition, truth_class: 'fixture_proof', source, actor }).signal);
+    const now = '2026-07-10T07:55:00.000Z';
+    const stale = '2026-07-10T06:00:00.000Z';
+    const observationInputs = [
+      ['signal-demo-pos-demand', 'geography:northstar-us-west', now, { units_24h: 312, velocity_index: 1.34 }, { score: 0.97 }],
+      ['signal-demo-pos-demand', 'geography:northstar-us-northeast', now, { units_24h: 226, velocity_index: 1.11 }, { score: 0.96 }],
+      ['signal-demo-inventory', 'geography:northstar-us-west', stale, { available_units: 265, constrained_skus: 2 }, { score: 0.94 }],
+      ['signal-demo-inventory', 'geography:northstar-us-northeast', stale, { available_units: 234, constrained_skus: 1 }, { score: 0.95 }],
+      ['signal-demo-weather', 'geography:northstar-us-northeast', now, { outdoor_index: 1.22, seasonal_shift_days: -9 }, { score: 0.82 }],
+      ['signal-demo-search', 'brand:northstar-summit-track', now, { momentum_index: 1.28, query_share: 0.37 }, { score: 0.68 }],
+      ['signal-demo-media', 'brand:northstar-summit-track', now, { roas: 4.1, spend: 11400, attributed_revenue: 46740 }, { score: 0.92 }]
+    ];
+    const observations = observationInputs.map(([signal_id, scope_key, observed_at, value, quality], index) => this.appendSignalObservation({
+      id: `observation-demo-${index + 1}`, signal_id, scope_key, observed_at, value, quality,
+      lineage: { source_signal_id: signal_id, transform: 'fixture_passthrough', generated_by: 'northstar-demo-seed' },
+      assumptions: ['Values are illustrative and not live market facts.'], evidence: [{ kind: 'fixture_proof', ref: 'northstar-outfitters-v1' }],
+      idempotency_key: `northstar-demo:${signal_id}:${scope_key}:v1`, actor
+    }).observation);
+    const subscriptionInputs = [
+      ['shell-demo-atlas', 'signal-demo-pos-demand', ['*'], 0.9, 7200],
+      ['shell-demo-cascadia', 'signal-demo-pos-demand', ['geography:northstar-us-west'], 0.9, 7200],
+      ['shell-demo-cascadia', 'signal-demo-inventory', ['geography:northstar-us-west'], 0.9, 900],
+      ['shell-demo-beacon', 'signal-demo-pos-demand', ['geography:northstar-us-northeast'], 0.9, 7200],
+      ['shell-demo-beacon', 'signal-demo-inventory', ['geography:northstar-us-northeast'], 0.9, 900],
+      ['shell-demo-beacon', 'signal-demo-weather', ['geography:northstar-us-northeast'], 0.8, 21600],
+      ['shell-demo-summit', 'signal-demo-search', ['brand:northstar-summit-track'], 0.75, 86400],
+      ['shell-demo-summit', 'signal-demo-media', ['brand:northstar-summit-track'], 0.85, 3600]
+    ];
+    const subscriptions = subscriptionInputs.map(([shell_id, signal_id, include_scope_keys, min_quality_score, max_age_seconds]) => this.saveSignalSubscription({
+      id: `subscription-demo-${shell_id.replace('shell-demo-', '')}-${signal_id.replace('signal-demo-', '')}`,
+      shell_id, signal_id, scope_filters: { include_scope_keys }, min_quality_score, max_age_seconds,
+      preferences: { cadence: 'on_change', warning_digest: true }, actor
+    }).subscription);
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, definitions: signals, observations, subscriptions, deliveries: this.signalDeliveries() };
+  }
+
+  seedAgentNativeDemoAutonomy(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const cascadia = this.saveAutonomyProgram({
+      id: 'autonomy-demo-cascadia-transfer', shell_id: 'shell-demo-cascadia', action_type: 'inventory.transfer',
+      scope_keys: ['geography:northstar-us-west|product_line:northstar-outdoor-tech'],
+      thresholds: { max_amount: 50000, max_units: 500, min_margin: 0.28, max_risk_score: 0.45 },
+      evidence_gate: {
+        recommend: { min_replays: 1, min_policy_pass_rate: 1, min_direction_accuracy: 1, allowed_truth_classes: ['fixture_proof'] },
+        approval_required: { min_replays: 3, min_policy_pass_rate: 1, min_direction_accuracy: 0.8, allowed_truth_classes: ['fixture_proof', 'live_integration'] },
+        execute_bounded: { min_replays: 10, min_policy_pass_rate: 1, min_direction_accuracy: 0.9, allowed_truth_classes: ['live_integration', 'human_review', 'production_evidence'] }
+      },
+      source, actor
+    }).program;
+    const mercator = this.saveAutonomyProgram({
+      id: 'autonomy-demo-mercator-content', shell_id: 'shell-demo-mercator', action_type: 'content.publish',
+      scope_keys: ['channel:northstar-ecommerce'],
+      thresholds: { max_amount: 5000, max_units: 25, max_risk_score: 0.25 },
+      evidence_gate: {
+        recommend: { min_replays: 2, min_policy_pass_rate: 1, min_direction_accuracy: 0.75, allowed_truth_classes: ['fixture_proof'] },
+        execute_bounded: { min_replays: 10, min_policy_pass_rate: 1, min_direction_accuracy: 0.9, allowed_truth_classes: ['live_integration', 'human_review', 'production_evidence'] }
+      },
+      source, actor
+    }).program;
+    const runInputs = [
+      {
+        id: 'replay-demo-cascadia-transfer-1', program_id: cascadia.id, as_of: '2026-06-15T00:00:00.000Z',
+        snapshot: { inventory: { west: 318, northeast: 481 }, forecast_30d: 522, open_orders: 160, policy_version: 'northstar-fixture-v1' },
+        recommendation: { action: 'inventory.transfer', units: 180, from: 'northeast-dc', to: 'west-dc' },
+        expected_value: { amount: 21000, currency: 'USD', metric: 'gross_margin_uplift' },
+        policy_checks: [{ key: 'scope', passed: true }, { key: 'units', passed: true }, { key: 'margin', passed: true }],
+        actual_outcome: { amount: 19800, currency: 'USD', observation: 'historical fixture outcome' },
+        counterfactual_limitations: ['No randomized holdout', 'Weather and competitor effects are not isolated'],
+        truth_class: 'fixture_proof', idempotency_key: 'northstar:replay:cascadia-transfer:1'
+      },
+      {
+        id: 'replay-demo-mercator-content-1', program_id: mercator.id, as_of: '2026-06-22T00:00:00.000Z',
+        snapshot: { incomplete_product_pages: 18, conversion_rate: 0.031, policy_version: 'northstar-fixture-v1' },
+        recommendation: { action: 'content.publish', pages: 18 },
+        expected_value: { amount: 12000, currency: 'USD', metric: 'incremental_margin' },
+        policy_checks: [{ key: 'scope', passed: true }, { key: 'claim_evidence', passed: false }],
+        actual_outcome: { amount: 8700, currency: 'USD', observation: 'historical fixture outcome' },
+        counterfactual_limitations: ['Concurrent media campaign confounds conversion lift'],
+        truth_class: 'fixture_proof', idempotency_key: 'northstar:replay:mercator-content:1'
+      }
+    ];
+    const runs = runInputs.map(input => this.runAutonomyReplay({ ...input, actor }).run);
+    const currentCascadia = this.autonomyPrograms({ shell_id: 'shell-demo-cascadia', action_type: 'inventory.transfer' }).programs[0];
+    let promotion = { ok: true, changed: false, program: currentCascadia };
+    if (currentCascadia.stage === 'shadow') promotion = this.changeAutonomyStage(currentCascadia.id, { stage: 'recommend', reason: 'Fixture replay proves recommendation shape only.', actor });
+    return {
+      ok: true,
+      truth_class: 'fixture_proof',
+      production_credit: false,
+      programs: this.autonomyPrograms().programs.filter(program => program.id.startsWith('autonomy-demo-')),
+      runs,
+      stage_events: this.autonomyStageEvents().events.filter(event => event.program_id.startsWith('autonomy-demo-')),
+      promotion
+    };
+  }
+
+  seedAgentNativeDemoMarketIntelligence(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const entitlement = provider => ({ license: 'demo_research', usage_boundary: 'Northstar fixture briefing only', provider, redistribution: false });
+    const factsInput = [
+      ['west-market-size-panel', 'shell-demo-cascadia', 'geography:northstar-us-west', 'market_size', 'outdoor-tech-tam', { amount: 8400000, currency: 'USD', period: 'year' }, 'USD', 'Demo Competitive Panel', 'signal-demo-search', 0.72, null],
+      ['west-market-size-census', 'shell-demo-cascadia', 'geography:northstar-us-west', 'market_size', 'outdoor-tech-tam', { amount: 7900000, currency: 'USD', period: 'year' }, 'USD', 'Demo Census Lab', null, 0.76, 'market-fact-demo-west-market-size-panel'],
+      ['west-share', 'shell-demo-cascadia', 'geography:northstar-us-west', 'market_share', 'northstar-outdoor-tech', 0.118, 'ratio', 'Demo Competitive Panel', null, 0.7, null],
+      ['west-velocity', 'shell-demo-cascadia', 'geography:northstar-us-west', 'velocity', 'trail-wearables', 1.34, 'index', 'Northstar POS Demo', 'signal-demo-pos-demand', 0.97, null],
+      ['west-price', 'shell-demo-cascadia', 'geography:northstar-us-west', 'price', 'premium-wearables', 279, 'USD', 'Northstar POS Demo', 'signal-demo-pos-demand', 0.94, null],
+      ['west-distribution', 'shell-demo-cascadia', 'geography:northstar-us-west', 'distribution', 'northstar-store-coverage', { stores: 9, ecommerce_two_day_share: 0.91 }, 'mixed', 'Northstar WMS Demo', 'signal-demo-inventory', 0.95, null],
+      ['west-demographics', 'shell-demo-cascadia', 'geography:northstar-us-west', 'demographics', 'outdoor-early-adopters', { households: 610000, median_income: 118000, outdoor_participation: 0.46 }, 'mixed', 'Demo Census Lab', null, 0.81, null],
+      ['west-white-space', 'shell-demo-cascadia', 'geography:northstar-us-west', 'white_space', 'premium-navigation', { competitor_distribution_gap: 0.23, estimated_revenue: 340000 }, 'mixed', 'Demo Competitive Panel', null, 0.68, null],
+      ['ne-market-size', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'market_size', 'outdoor-tech-tam', { amount: 6900000, currency: 'USD', period: 'year' }, 'USD', 'Demo Competitive Panel', 'signal-demo-search', 0.73, null],
+      ['ne-share', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'market_share', 'northstar-outdoor-tech', 0.094, 'ratio', 'Demo Competitive Panel', null, 0.7, null],
+      ['ne-velocity', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'velocity', 'navigation-safety', 1.22, 'index', 'Northstar POS Demo', 'signal-demo-pos-demand', 0.96, null],
+      ['ne-promotion', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'promotion', 'category-promo-intensity', 0.18, 'share_of_weeks', 'Demo Competitive Panel', null, 0.66, null],
+      ['ne-weather', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'weather', 'seasonal-shift', { peak_shift_days: -9, outdoor_index: 1.22 }, 'mixed', 'Demo Weather Cooperative', 'signal-demo-weather', 0.82, null],
+      ['ne-event', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'event', 'spring-trail-calendar', { events: 14, expected_participants: 38000 }, 'count', 'Demo Event Registry', null, 0.78, null],
+      ['ne-competitor', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'competitor', 'urban-navigation-availability', { leading_competitor_in_stock: 0.71, price_index: 1.08 }, 'mixed', 'Demo Competitive Panel', null, 0.69, null],
+      ['ne-white-space', 'shell-demo-beacon', 'geography:northstar-us-northeast', 'white_space', 'commuter-safety-bundle', { estimated_households: 185000, estimated_revenue: 275000 }, 'mixed', 'Demo Competitive Panel', null, 0.67, null]
+    ];
+    const facts = factsInput.map(([key, shell_id, geography_scope_key, fact_type, subject_key, value, unit, source_provider, source_signal_id, confidence, contradicts_fact_id]) => this.appendMarketFact({
+      id: `market-fact-demo-${key}`, shell_id, geography_scope_key, fact_type, subject_key, value, unit,
+      source_provider, source_signal_id, observed_at: '2026-07-08T12:00:00.000Z',
+      coverage: { geography_scope_key, product_line: 'northstar-outdoor-tech' }, confidence,
+      entitlement: entitlement(source_provider), contradicts_fact_id, truth_class: 'fixture_proof',
+      provenance: { ...source, source_record: key }, idempotency_key: `northstar:market-fact:${key}:v1`, actor
+    }).fact);
+    const thesisDefinitions = [
+      {
+        id: 'market-thesis-demo-cascadia-v1', shell_id: 'shell-demo-cascadia', geography_scope_key: 'geography:northstar-us-west',
+        author_agent_id: 'agent-demo-cascadia', title: 'West outdoor technology growth thesis',
+        thesis: { summary: 'Premium outdoor-tech demand is growing faster than available inventory in the West.', drivers: ['wearable velocity', 'high-income outdoor households', 'two-day ecommerce coverage'], risks: ['supplier lead time', 'contradictory TAM estimates'], white_space: ['premium navigation distribution'], bets: ['rebalance wearables west', 'protect premium price', 'test navigation education'] },
+        assumptions: ['TAM remains between the two fixture estimates', 'No major competitor supply release'], source
+      },
+      {
+        id: 'market-thesis-demo-beacon-v1', shell_id: 'shell-demo-beacon', geography_scope_key: 'geography:northstar-us-northeast',
+        author_agent_id: 'agent-demo-beacon', title: 'Northeast early-season readiness thesis',
+        thesis: { summary: 'Navigation and safety demand is moving earlier around commuter and event use cases.', drivers: ['weather shift', 'trail event calendar', 'navigation velocity'], risks: ['expedite cost', 'promotion intensity'], white_space: ['commuter safety bundles'], bets: ['advance receipts', 'local education', 'target event trade areas'] },
+        assumptions: ['Weather shift persists through the fixture season'], source
+      }
+    ];
+    const theses = thesisDefinitions.map(definition => {
+      const existing = this.marketTheses({ shell_id: definition.shell_id, geography_scope_key: definition.geography_scope_key }).theses.find(thesis => thesis.version === 1);
+      if (existing) return existing;
+      const evidence_fact_ids = facts.filter(fact => fact.shell_id === definition.shell_id).map(fact => fact.id);
+      return this.createMarketThesis({ ...definition, evidence_fact_ids, status: 'active', actor }).thesis;
+    });
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, facts, theses, briefings: this.marketBriefings().briefings };
+  }
+
+  seedAgentNativeDemoShellForecasts(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const inputs = [
+      {
+        id: 'shell-forecast-demo-cascadia-v1', shell_id: 'shell-demo-cascadia', baseline_units: 46,
+        growth_rate: 0.08, volatility: 0.18, period_count: 8, on_hand: 265, on_order: 84,
+        unit_cost: 151, price: 329, actual_share: 0.118, target_share: 0.15, market_size: 8400000,
+        drivers: [
+          { key: 'pos_velocity', label: 'West POS velocity', impact_rate: 0.08, evidence_ref: 'signal-demo-pos-demand' },
+          { key: 'market_thesis', label: 'Premium outdoor technology thesis', impact_rate: 0.03, evidence_ref: 'market-thesis-demo-cascadia-v1' }
+        ],
+        assumptions: ['Fixture velocity persists through the horizon.', 'Open orders arrive inside their expected windows.']
+      },
+      {
+        id: 'shell-forecast-demo-beacon-v1', shell_id: 'shell-demo-beacon', baseline_units: 39,
+        growth_rate: 0.05, volatility: 0.2, period_count: 8, on_hand: 234, on_order: 46,
+        unit_cost: 112, price: 249, actual_share: 0.094, target_share: 0.13, market_size: 6900000,
+        drivers: [
+          { key: 'navigation_velocity', label: 'Northeast navigation velocity', impact_rate: 0.06, evidence_ref: 'market-fact-demo-ne-velocity' },
+          { key: 'weather_shift', label: 'Early outdoor season', impact_rate: 0.04, evidence_ref: 'signal-demo-weather' }
+        ],
+        assumptions: ['The fixture weather shift persists.', 'Promotion intensity stays within the observed range.']
+      },
+      {
+        id: 'shell-forecast-demo-summit-v1', shell_id: 'shell-demo-summit', baseline_units: 32,
+        growth_rate: 0.07, volatility: 0.22, period_count: 8, on_hand: 188, on_order: 52,
+        unit_cost: 131, price: 289, actual_share: 0.106, target_share: 0.14, market_size: 7600000,
+        drivers: [
+          { key: 'search_momentum', label: 'Summit Track search momentum', impact_rate: 0.09, evidence_ref: 'signal-demo-search' },
+          { key: 'media_roas', label: 'Fixture media efficiency', impact_rate: 0.04, evidence_ref: 'signal-demo-media' }
+        ],
+        assumptions: ['Search momentum and media efficiency are illustrative fixture inputs.']
+      }
+    ];
+    const runs = inputs.map(input => this.runShellForecast({
+      ...input,
+      horizon_start: '2026-07-13T00:00:00.000Z', period_days: 7,
+      methodology: { key: 'northstar-driver-quantile', version: '1.0.0', owner: input.shell_id },
+      truth_class: 'fixture_proof', source, actor
+    }).run);
+    const aggregate = this.aggregateShellForecasts({
+      id: 'shell-forecast-demo-atlas-bottom-up-v1', shell_id: 'shell-demo-atlas', scope_key: 'portfolio:northstar-all',
+      child_run_ids: ['shell-forecast-demo-cascadia-v1', 'shell-forecast-demo-beacon-v1'],
+      weights: { 'shell-forecast-demo-cascadia-v1': 0.65, 'shell-forecast-demo-beacon-v1': 0.35 },
+      dissent_threshold: 0.05, assumptions: ['Atlas preserves each geographic Shell forecast and its dissenting allocation range.'],
+      source, actor
+    });
+    const actuals = {
+      'shell-forecast-demo-cascadia-v1': [51, 52, 56, 58, 61, 64, 66, 70],
+      'shell-forecast-demo-beacon-v1': [43, 44, 46, 48, 50, 51, 54, 55]
+    };
+    const backtests = Object.entries(actuals).map(([forecast_run_id, series]) => this.backtestShellForecast({
+      id: `shell-backtest-demo-${forecast_run_id.replace('shell-forecast-demo-', '').replace('-v1', '')}-v1`,
+      forecast_run_id, as_of: '2026-09-07T00:00:00.000Z', actual: { series, unit: 'units' },
+      limitations: ['Deterministic Northstar fixture; no live demand, causal holdout, or production accuracy claim.'],
+      truth_class: 'fixture_proof', source, actor
+    }).backtest);
+    return {
+      ok: true, truth_class: 'fixture_proof', production_accuracy_credit: false,
+      runs, opportunities: this.shellOpportunities().opportunities, aggregate, backtests
+    };
+  }
+
+  seedAgentNativeDemoActionContracts(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const contract = this.saveActionContract({
+      id: 'action-contract-demo-inventory-transfer', version: 1, action_type: 'inventory.transfer', provider_family: 'wms',
+      input_schema: { type: 'object', required: ['units', 'from', 'to'] }, output_schema: { type: 'object', required: ['provider_reference', 'status'] },
+      permissions: { required_scopes: ['catalog:write'], credential_policy: 'reference_only' },
+      risk: { level: 'medium', bounded_units: 500, human_gate_is_project_blocker: false },
+      idempotency: { required: true, scope: 'contract_version', duplicate_behavior: 'return_original_receipt' },
+      timeout_ms: 15000, preconditions: [{ key: 'bounded_units', path: 'units', operator: 'lte', expected: 500 }],
+      reversible: true, rollback: { action: 'inventory.transfer.reverse', requires_original_provider_reference: true },
+      source, actor
+    }).contract;
+    const base = {
+      contract_id: contract.id, contract_version: contract.version, shell_id: 'shell-demo-cascadia',
+      scope_key: 'geography:northstar-us-west|product_line:northstar-outdoor-tech', mode: 'reference_execute',
+      credential_ref: 'hapa-keys:northstar-demo-wms', permission_context: { scopes: ['catalog:write'] },
+      input: { units: 180, from: 'northeast-dc', to: 'west-dc' }, amount: { amount: 21000, currency: 'USD' }, quantity: { units: 180 },
+      source, actor
+    };
+    const success = this.executeActionContract({ ...base, id: 'action-run-demo-success', idempotency_key: 'northstar:transfer:success:v1', reference_scenario: 'success', provider_reference: 'wms-demo:transfer:1001' });
+    const duplicate = this.executeActionContract({ ...base, idempotency_key: 'northstar:transfer:success:v1', reference_scenario: 'success' });
+    const denial = this.executeActionContract({ ...base, id: 'action-run-demo-denial', idempotency_key: 'northstar:transfer:denial:v1', permission_context: { scopes: [] }, reference_scenario: 'success' });
+    const partial = this.executeActionContract({ ...base, id: 'action-run-demo-partial', idempotency_key: 'northstar:transfer:partial:v1', reference_scenario: 'partial', provider_reference: 'wms-demo:transfer:1002' });
+    const timeout = this.executeActionContract({ ...base, id: 'action-run-demo-timeout', idempotency_key: 'northstar:transfer:timeout:v1', reference_scenario: 'timeout' });
+    const retryable = this.executeActionContract({ ...base, id: 'action-run-demo-retryable', idempotency_key: 'northstar:transfer:retryable:v1', reference_scenario: 'retryable' });
+    const retry = this.executeActionContract({ ...base, id: 'action-run-demo-retry-success', idempotency_key: 'northstar:transfer:retry-success:v1', retry_of_run_id: retryable.run.id, reference_scenario: 'success' });
+    const rollback = this.rollbackActionRun(partial.run.id, { reason: 'Fixture rollback contract verification', actor });
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, contract, scenarios: { success, duplicate, denial, partial, timeout, retryable, retry, rollback }, runs: this.actionRuns({ contract_id: contract.id }).runs, receipts: this.actionReceipts().receipts };
+  }
+
+  seedAgentNativeDemoInventoryPlans(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const definitions = [
+      {
+        id: 'inventory-plan-demo-cascadia-v1', forecast_run_id: 'shell-forecast-demo-cascadia-v1', budget_account_id: 'budget-demo-cascadia-inventory_otb', reserve_budget: true,
+        constraints: { target_service_level: 0.97, margin_rate: 0.54, carrying_cost_rate: 0.24, lead_time_days: 42, moq: 96, case_pack: 12, shelf_life_days: 730, supplier_risk: 0.28, available_transfer_units: 80, transfer_cost_per_unit: 7, price: 329, unit_cost: 151 },
+        assumptions: ['Supplier capacity and lead-time values are deterministic Northstar fixtures.']
+      },
+      {
+        id: 'inventory-plan-demo-beacon-v1', forecast_run_id: 'shell-forecast-demo-beacon-v1', budget_account_id: 'budget-demo-beacon-inventory_otb', reserve_budget: false,
+        constraints: { target_service_level: 0.95, margin_rate: 0.55, carrying_cost_rate: 0.2, lead_time_days: 35, moq: 72, case_pack: 12, shelf_life_days: 620, supplier_risk: 0.22, available_transfer_units: 54, transfer_cost_per_unit: 6, price: 249, unit_cost: 112 },
+        assumptions: ['Transferable units are a planning fixture and are not reserved in a WMS.']
+      }
+    ];
+    const plans = definitions.map(definition => this.generateInventoryPurchasePlan({ ...definition, truth_class: 'fixture_proof', source, actor }).plan);
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, external_writes: 0, plans };
+  }
+
+  seedAgentNativeDemoProposalPacks(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const definitions = [
+      {
+        id: 'proposal-pack-demo-inventory-west-v1', commercial_record_id: 'proposal-demo-west-wearable-velocity', proposal_type: 'inventory',
+        action_type: 'inventory.purchase', required_spend: 30804, expected_value: { amount: 43000, currency: 'USD', metric: 'protected_margin' },
+        operating_factors: { inventory_plan_id: 'inventory-plan-demo-cascadia-v1', units: 204, margin: 0.54, risk_score: 0.28, demand_claim_key: 'northstar-premium-outdoor-demand', inventory_claims: [{ sku: 'NST-SUMMIT-PULSE', location: 'west-dc', units: 204 }], supplier_claim: { supplier_id: 'Apex Electronics', units: 204, capacity: 180 } },
+        budget_account_id: 'budget-demo-cascadia-inventory_otb', constraints: { service_level: 0.97, supplier_capacity: 'fixture_available' },
+        alternatives: [{ outcome: 'transfer', ref: 'inventory-plan-demo-cascadia-v1' }, { outcome: 'hold', ref: 'inventory-plan-demo-cascadia-v1' }]
+      },
+      {
+        id: 'proposal-pack-demo-assortment-ne-v1', commercial_record_id: 'proposal-demo-northeast-navigation-season', proposal_type: 'assortment',
+        required_spend: 0, expected_value: { amount: 18000, currency: 'USD', metric: 'incremental_margin' },
+        operating_factors: { assortment_actions: [{ sku: 'NST-SUMMIT-NAV', action: 'localize' }, { sku: 'NST-TIDE-SAFE', action: 'keep' }], demand_transfer_assumptions: ['15% of unavailable navigation demand transfers to the safety bundle.'], units: 0, margin: 0.48, risk_score: 0.2 }
+      },
+      {
+        id: 'proposal-pack-demo-media-summit-v1', commercial_record_id: 'proposal-demo-summit-coop-digital-shelf', proposal_type: 'media',
+        action_type: 'marketing.spend', required_spend: 9000, reserve_budget: true, budget_account_id: 'budget-demo-summit-media',
+        expected_value: { amount: 26000, currency: 'USD', metric: 'incremental_margin' },
+        operating_factors: { inventory_readiness: 0.91, margin: 0.48, incrementality: 0.31, share_gap: 0.034, saturation: 0.42, risk_score: 0.25, demand_claim_key: 'northstar-premium-outdoor-demand', inventory_claims: [{ sku: 'NST-SUMMIT-PULSE', location: 'west-dc', units: 120 }] },
+        constraints: { brand_policy: ['premium-price-protection'] }
+      },
+      {
+        id: 'proposal-pack-demo-promotion-ne-v1', commercial_record_id: 'proposal-demo-northeast-navigation-season', proposal_type: 'promotion',
+        required_spend: 6500, expected_value: { amount: 15500, currency: 'USD', metric: 'incremental_margin' },
+        operating_factors: { inventory_readiness: 0.86, margin: 0.44, incrementality: 0.24, share_gap: 0.036, saturation: 0.3, risk_score: 0.3 },
+        constraints: { local_policy: ['discount-15-percent'] }
+      },
+      {
+        id: 'proposal-pack-demo-content-summit-v1', commercial_record_id: 'proposal-demo-summit-coop-digital-shelf', proposal_type: 'content',
+        action_type: 'content.publish', required_spend: 2400, expected_value: { amount: 9700, currency: 'USD', metric: 'incremental_margin' },
+        operating_factors: { product_pages: 18, units: 18, margin: 0.48, risk_score: 0.15 },
+        constraints: { brand: ['Summit Track approved vocabulary'], legal: ['No unsupported safety claim'], locale: ['en-US'], channel: ['ecommerce'], product_truth: ['Canonical item attributes only'] }
+      }
+    ];
+    const packs = definitions.map(definition => this.createCommercialProposalPack({ ...definition, evidence: [{ kind: 'fixture_proof', ref: definition.commercial_record_id }], truth_class: 'fixture_proof', source, actor }).pack);
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, external_writes: 0, packs };
+  }
+
+  seedAgentNativeDemoCouncils(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const council = this.saveAgentCouncil({ id: 'council-demo-atlas-portfolio', name: 'Atlas Portfolio Council', council_type: 'portfolio', chair_shell_id: 'shell-demo-atlas', member_shell_ids: ['shell-demo-cascadia', 'shell-demo-beacon', 'shell-demo-summit'], scope_keys: ['portfolio:northstar-all'], policies: { preserve_child_records: true, conflict_types: this.agentCouncilContract().conflict_types }, truth_class: 'fixture_proof', source, actor }).council;
+    const session = this.runAgentCouncilSession({
+      id: 'council-session-demo-atlas-q3-v1', council_id: council.id,
+      proposal_pack_ids: ['proposal-pack-demo-inventory-west-v1', 'proposal-pack-demo-assortment-ne-v1', 'proposal-pack-demo-media-summit-v1', 'proposal-pack-demo-promotion-ne-v1', 'proposal-pack-demo-content-summit-v1'],
+      selected_proposal_pack_ids: ['proposal-pack-demo-inventory-west-v1', 'proposal-pack-demo-content-summit-v1'],
+      constraints: { budget_limit: 40000 },
+      votes: { 'shell-demo-atlas': { position: 'support', rationale: 'Balance availability and product truth.' }, 'shell-demo-cascadia': { position: 'support', rationale: 'Protect West service.' }, 'shell-demo-beacon': { position: 'dissent', rationale: 'Northeast promotion loses near-term funding.' }, 'shell-demo-summit': { position: 'support', rationale: 'Content preserves premium brand policy.' } },
+      unresolved_tradeoffs: [{ question: 'Whether to fund Northeast promotion after supplier capacity is rebalanced.', owner_shell_id: 'shell-demo-beacon' }],
+      assumptions: ['All proposals and votes are deterministic Northstar fixture proof.'], truth_class: 'fixture_proof', source, actor
+    }).session;
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, councils: [council], sessions: [session] };
+  }
+
+  seedAgentNativeDemoCapitalAllocation(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const base = this.solveCapitalAllocation({ id: 'allocation-demo-atlas-q3-base-v1', name: 'Atlas Q3 governed base', council_session_id: 'council-session-demo-atlas-q3-v1', hard_constraints: { budget: 40000, max_risk: 0.4, max_proposals: 4, required_proposal_types: ['content'] }, soft_goals: { expected_value: 1, service: 0.4, risk: 0.6, spend_efficiency: 0.3, diversity: 0.2 }, scenario_weights: { base: 0.7, downside: 0.2, upside: 0.1 }, reserved_commitments: [{ id: 'commitment-demo-existing-logistics', amount: 5000, currency: 'USD' }], truth_class: 'fixture_proof', source, actor }).scenario;
+    const manual = this.solveCapitalAllocation({ id: 'allocation-demo-atlas-q3-content-priority-v1', parent_scenario_id: base.id, name: 'Atlas Q3 content-priority branch', council_session_id: 'council-session-demo-atlas-q3-v1', hard_constraints: base.hard_constraints, soft_goals: base.soft_goals, scenario_weights: base.scenario_weights, reserved_commitments: base.reserved_commitments, manual_changes: { force_include: ['proposal-pack-demo-content-summit-v1'], force_exclude: ['proposal-pack-demo-media-summit-v1'], rationale: 'Protect product truth before incremental media.' }, truth_class: 'fixture_proof', source, actor }).scenario;
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, scenarios: [base, manual] };
+  }
+
+  seedAgentNativeDemoOutcomes(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const outcomeInputs = [
+      { id: 'outcome-demo-transfer-success-v1', action_run_id: 'action-run-demo-success', proposal_pack_id: 'proposal-pack-demo-inventory-west-v1', baseline: { west_available_units: 265, expected_stockout_units: 120 }, comparison: { method: 'historical_fixture_control', reference: 'northstar-west-prior-period' }, costs: { total: 2200, logistics: 1800, compute: 35, data: 65 }, realized: { sales: 41700, margin: 19800, value: 19800 }, inventory_effects: { transferred_units: 180, stockout_units_avoided: 112, ending_available_units: 333 }, attribution: { assigned_share: 0.72, method: 'fixture_difference_in_differences' }, caveats: ['No randomized holdout; weather and concurrent media remain confounders.'] },
+      { id: 'outcome-demo-transfer-rollback-v1', action_run_id: 'action-run-demo-partial', proposal_pack_id: 'proposal-pack-demo-inventory-west-v1', baseline: { requested_units: 180 }, comparison: { method: 'provider_reference_fixture' }, costs: { total: 950, logistics: 700, compute: 20, data: 30 }, realized: { sales: 0, margin: -950, value: -950 }, inventory_effects: { partially_transferred_units: 45, reversed_units: 45 }, attribution: { assigned_share: 1, method: 'direct_fixture_receipt' }, caveats: ['Reference sandbox receipts are not live WMS acknowledgements.'] }
+    ];
+    const outcomes = outcomeInputs.map(input => this.recordOutcomeAttribution({ ...input, evidence: [{ kind: 'action_receipt', ref: input.action_run_id }], truth_class: 'fixture_proof', source, actor }).outcome);
+    const scorecard = this.buildAgentScorecard({ id: 'scorecard-demo-cascadia-transfer-q3-v1', shell_id: 'shell-demo-cascadia', action_type: 'inventory.transfer', period: { start: '2026-07-01T00:00:00.000Z', end: '2026-10-01T00:00:00.000Z' }, truth_class: 'fixture_proof', source, actor }).scorecard;
+    const evaluation = this.evaluateEarnedAutonomy({ id: 'earned-autonomy-demo-cascadia-transfer-v1', scorecard_id: scorecard.id, program_id: 'autonomy-demo-cascadia-transfer', target_stage: 'recommend', policy: { min_outcomes: 2, min_net_value: 1000, max_reversal_rate: 0.6, max_unauthorized_action_rate: 0, min_evidence_score: 0.2 }, apply: false, reason: 'Fixture evidence may validate policy shape but cannot promote bounded execution.', truth_class: 'fixture_proof', source, actor }).evaluation;
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, outcomes, scorecards: [scorecard], evaluations: [evaluation] };
+  }
+
+  seedAgentNativeDemoDailyBriefs(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' }, as_of = '2026-07-10T08:00:00.000Z';
+    const leaves = ['cascadia', 'beacon', 'summit'].map(name => this.generateAgentDailyBrief({ id: `daily-brief-demo-${name}-v1`, shell_id: `shell-demo-${name}`, as_of, truth_class: 'fixture_proof', source, actor }).brief);
+    const council = this.getAgentCouncilSession('council-session-demo-atlas-q3-v1').session;
+    const portfolio = this.generateAgentDailyBrief({ id: 'daily-brief-demo-atlas-v1', shell_id: 'shell-demo-atlas', as_of, child_brief_ids: leaves.map(brief => brief.id), dissent: council.dissent, truth_class: 'fixture_proof', source, actor }).brief;
+    const statement = leaves[0].statements.find(row => row.type === 'recommendation');
+    const dismissal = statement ? this.actOnDailyBriefStatement(leaves[0].id, { id: 'daily-brief-action-demo-dismiss-v1', statement_id: statement.id, action: 'dismiss', reason: 'Covered by the current Atlas allocation scenario.', actor }) : null;
+    const conversionStatement = leaves[2].statements.find(row => row.type === 'recommendation');
+    const conversion = conversionStatement ? this.actOnDailyBriefStatement(leaves[2].id, { id: 'daily-brief-action-demo-convert-v1', statement_id: conversionStatement.id, action: 'convert_to_proposal', proposal_pack_id: 'proposal-pack-demo-media-summit-v1', actor }) : null;
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, briefs: [...leaves, portfolio], actions: [dismissal, conversion].filter(Boolean) };
+  }
+
+  seedAgentNativeDemoActionInbox(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const definitions = [
+      { id: 'action-inbox-demo-west-transfer', proposal_pack_id: 'proposal-pack-demo-inventory-west-v1', action_type: 'inventory.transfer', contract_id: 'action-contract-demo-inventory-transfer', urgency: 'critical', review_mode: 'approval_required', conflicts: [{ type: 'supplier_constraint', ref: 'conflict-4' }], action_payload: { credential_ref: 'hapa-keys:northstar-demo-wms', input: { units: 180, from: 'northeast-dc', to: 'west-dc' }, permission_context: { scopes: ['catalog:write'] } } },
+      { id: 'action-inbox-demo-summit-media', proposal_pack_id: 'proposal-pack-demo-media-summit-v1', urgency: 'high', review_mode: 'draft_only', conflicts: [{ type: 'double_counted_demand', ref: 'conflict-1' }] },
+      { id: 'action-inbox-demo-summit-content', proposal_pack_id: 'proposal-pack-demo-content-summit-v1', urgency: 'medium', review_mode: 'review_required', conflicts: [] }
+    ];
+    const items = definitions.map(definition => this.saveActionInboxItem({ ...definition, truth_class: 'fixture_proof', source, actor }).item);
+    let west = this.getActionInboxItem('action-inbox-demo-west-transfer').item;
+    if (!west.history.some(event => event.action === 'simulate')) this.actOnActionInboxItem(west.id, { action: 'simulate', idempotency_key: 'inbox-demo-west-simulate-v1', actor });
+    west = this.getActionInboxItem(west.id).item;
+    if (!west.history.some(event => event.action === 'approve')) this.actOnActionInboxItem(west.id, { action: 'approve', reason: 'Northstar fixture approval', actor });
+    west = this.getActionInboxItem(west.id).item;
+    if (!west.history.some(event => event.action === 'execute')) this.actOnActionInboxItem(west.id, { action: 'execute', idempotency_key: 'inbox-demo-west-execute-v1', reference_scenario: 'partial', actor });
+    west = this.getActionInboxItem(west.id).item;
+    if (!west.history.some(event => event.action === 'undo')) this.actOnActionInboxItem(west.id, { action: 'undo', reason: 'Fixture partial receipt rollback proof', actor });
+    const current = this.actionInboxItems().items;
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, items: current, batch_preview: this.previewActionInboxBatch({ item_ids: current.map(item => item.id) }) };
+  }
+
+  seedAgentNativeDemoNotifications(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const names = ['cascadia', 'beacon', 'summit', 'atlas'];
+    const policies = names.map(name => this.saveNotificationPolicy({ id: `notification-policy-demo-${name}`, shell_id: `shell-demo-${name}`, policy: { min_urgency_rank: 1, min_value: 0, min_confidence: 0, max_risk: 0.8 }, preferences: { channel: 'in_app', cadence: 'daily', delivery: name === 'atlas' ? 'suppressed' : 'active', suppressed_kinds: [] }, actor }).policy);
+    const digests = names.map(name => this.generateAgentDigest({ id: `agent-digest-demo-${name}-v1`, shell_id: `shell-demo-${name}`, brief_id: `daily-brief-demo-${name}-v1`, policy_id: `notification-policy-demo-${name}`, digest_key: `northstar:${name}:2026-07-10:v1`, truth_class: 'fixture_proof', source, actor }).digest);
+    const targetStates = { cascadia: 'read', beacon: 'snoozed', summit: 'resolved' };
+    for (const [name, status] of Object.entries(targetStates)) { const current = this.getAgentDigest(`agent-digest-demo-${name}-v1`).digest; if (current.status !== status) this.transitionAgentDigest(current.id, { status, reason: `Northstar ${status} fixture`, until: status === 'snoozed' ? '2026-07-11T08:00:00.000Z' : null, actor }); }
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, policies, digests: this.agentDigests().digests };
+  }
+
+  seedAgentNativeDemoCatalog(actor = 'demo-seed') {
+    if (this.store.getSkuBySku('NST-SUMMIT-PULSE')) return { ok: true, skipped: true, reason: 'Northstar agent-native catalog fixture already present' };
+    const base = {
+      supplier: 'Apex Electronics',
+      lead_time_days: 42,
+      pack_level: 'each',
+      units_per_pack: 1,
+      status: 'active'
+    };
+    const records = [
+      { product_group_id: 'PG-NST-SUMMIT-PULSE', sku: 'NST-SUMMIT-PULSE', name: 'Summit TrailPulse Pro', brand: 'Summit Track', category: 'wearables', gtin: '0085000001011', supplier_sku: 'APX-STP-101', facility: 'west-dc', location: 'wearables-fast-pick', on_hand: 18, reserved: 9, in_transit: 24, safety_stock: 30, reorder_point: 52, sales_30d: 74, price: 329, cost: 151, channel: 'ecommerce' },
+      { product_group_id: 'PG-NST-SUMMIT-PULSE', sku: 'NST-SUMMIT-PULSE', name: 'Summit TrailPulse Pro', brand: 'Summit Track', category: 'wearables', gtin: '0085000001011', supplier_sku: 'APX-STP-101', facility: 'northeast-dc', location: 'wearables-reserve', on_hand: 96, reserved: 12, in_transit: 0, safety_stock: 24, reorder_point: 40, sales_30d: 32, price: 329, cost: 151, channel: 'stores' },
+      { product_group_id: 'PG-NST-SUMMIT-NAV', sku: 'NST-SUMMIT-NAV', name: 'Summit NavGuard Beacon', brand: 'Summit Track', category: 'navigation', gtin: '0085000001028', supplier_sku: 'APX-SNG-102', facility: 'west-dc', location: 'navigation', on_hand: 22, reserved: 5, in_transit: 18, safety_stock: 20, reorder_point: 34, sales_30d: 39, price: 249, cost: 112, channel: 'ecommerce' },
+      { product_group_id: 'PG-NST-SUMMIT-NAV', sku: 'NST-SUMMIT-NAV', name: 'Summit NavGuard Beacon', brand: 'Summit Track', category: 'navigation', gtin: '0085000001028', supplier_sku: 'APX-SNG-102', facility: 'northeast-dc', location: 'seasonal-forward', on_hand: 14, reserved: 8, in_transit: 10, safety_stock: 28, reorder_point: 48, sales_30d: 55, price: 249, cost: 112, channel: 'stores' },
+      { product_group_id: 'PG-NST-TIDE-MOVE', sku: 'NST-TIDE-MOVE', name: 'Tidewater MoveBand', brand: 'Tidewater Labs', category: 'wearables', gtin: '0085000001035', supplier_sku: 'APX-TMB-103', facility: 'west-dc', location: 'wearables-bulk', on_hand: 142, reserved: 14, in_transit: 60, safety_stock: 34, reorder_point: 55, sales_30d: 81, price: 149, cost: 58, channel: 'ecommerce' },
+      { product_group_id: 'PG-NST-TIDE-MOVE', sku: 'NST-TIDE-MOVE', name: 'Tidewater MoveBand', brand: 'Tidewater Labs', category: 'wearables', gtin: '0085000001035', supplier_sku: 'APX-TMB-103', facility: 'northeast-dc', location: 'wearables-bulk', on_hand: 67, reserved: 11, in_transit: 20, safety_stock: 26, reorder_point: 45, sales_30d: 63, price: 149, cost: 58, channel: 'stores' },
+      { product_group_id: 'PG-NST-TIDE-ROUTE', sku: 'NST-TIDE-ROUTE', name: 'Tidewater Route Mini', brand: 'Tidewater Labs', category: 'navigation', gtin: '0085000001042', supplier_sku: 'APX-TRM-104', facility: 'west-dc', location: 'navigation', on_hand: 88, reserved: 9, in_transit: 36, safety_stock: 22, reorder_point: 38, sales_30d: 44, price: 179, cost: 72, channel: 'ecommerce' },
+      { product_group_id: 'PG-NST-TIDE-ROUTE', sku: 'NST-TIDE-ROUTE', name: 'Tidewater Route Mini', brand: 'Tidewater Labs', category: 'navigation', gtin: '0085000001042', supplier_sku: 'APX-TRM-104', facility: 'northeast-dc', location: 'seasonal-forward', on_hand: 31, reserved: 7, in_transit: 16, safety_stock: 24, reorder_point: 41, sales_30d: 49, price: 179, cost: 72, channel: 'stores' }
+    ].map(record => ({ ...base, ...record }));
+    return this.importRecords(records, { source: 'fixture:northstar-agent-native-v1', actor, dryRun: false });
+  }
+
+  seedAgentNativeDemoCommercialRecords(actor = 'demo-seed') {
+    const source = { fixture: 'northstar-outfitters-v1', truth_class: 'fixture_proof' };
+    const stories = [
+      {
+        key: 'west-wearable-velocity', shell_id: 'shell-demo-cascadia', scope_key: 'geography:northstar-us-west|product_line:northstar-outdoor-tech',
+        situation: ['West wearable demand is accelerating ahead of available supply', 'Store and ecommerce velocity are above the fixture baseline while the supplier lead time is extending.'],
+        opportunity: ['Protect West availability and fund the high-intent window', 'Rebalance inventory, advance a bounded buy, and concentrate regional media before the demand window closes.'],
+        proposal: ['West availability play', 'Transfer 420 units, simulate an 800-unit purchase, and reserve $28,000 for geo-targeted merchandising and retail media.'],
+        effects: { revenue_uplift: 146000, gross_margin_uplift: 51000, in_stock_rate_delta: 0.08, working_capital: 62000 }
+      },
+      {
+        key: 'northeast-navigation-season', shell_id: 'shell-demo-beacon', scope_key: 'geography:northstar-us-northeast|product_line:northstar-outdoor-tech',
+        situation: ['Northeast navigation demand is shifting earlier', 'Weather and event fixtures indicate an earlier seasonal peak while current receipts arrive after the highest-value weeks.'],
+        opportunity: ['Pull forward navigation supply and local education', 'An earlier receipt plus store education can capture demand without a portfolio-wide inventory increase.'],
+        proposal: ['Beacon early-season readiness plan', 'Expedite 260 units, re-slot 12 stores, and allocate $11,500 to local content and associate education.'],
+        effects: { revenue_uplift: 79000, stockout_days_avoided: 34, logistics_cost: 6200, working_capital: 31000 }
+      },
+      {
+        key: 'summit-coop-digital-shelf', shell_id: 'shell-demo-summit', scope_key: 'brand:northstar-summit-track',
+        situation: ['Summit Track co-op funds are underused while digital shelf completeness lags', 'The fixture shows strong consideration but missing comparison content and unused brand funding.'],
+        opportunity: ['Convert co-op dollars into measurable shelf quality and demand', 'Use brand funds for content completion and a controlled premium campaign rather than broad discounting.'],
+        proposal: ['Summit premium shelf activation', 'Complete 18 priority product pages and deploy $19,000 of co-op-funded media with no list-price reduction.'],
+        effects: { revenue_uplift: 93000, gross_margin_uplift: 39000, content_completeness_delta: 0.21, company_cash_spend: 7600 }
+      }
+    ];
+    const records = [];
+    for (const story of stories) {
+      const situation = this.createCommercialRecord({
+        id: `situation-demo-${story.key}`,
+        record_type: 'situation', shell_id: story.shell_id, scope_key: story.scope_key,
+        title: story.situation[0], summary: story.situation[1], status: 'observed',
+        idempotency_key: `demo:${story.key}:situation:v1`, evidence: [{ kind: 'fixture-signal-pack', ref: story.key }], source, actor
+      }).record;
+      const opportunity = this.createCommercialRecord({
+        id: `opportunity-demo-${story.key}`,
+        record_type: 'opportunity', parent_id: situation.id, shell_id: story.shell_id, scope_key: story.scope_key,
+        title: story.opportunity[0], summary: story.opportunity[1], status: 'qualified',
+        idempotency_key: `demo:${story.key}:opportunity:v1`, assumptions: ['Fixture demand and cost assumptions are illustrative.'], expected_effects: story.effects, source, actor
+      }).record;
+      const proposal = this.createCommercialRecord({
+        id: `proposal-demo-${story.key}`,
+        record_type: 'proposal', parent_id: opportunity.id, shell_id: story.shell_id, scope_key: story.scope_key,
+        title: story.proposal[0], summary: story.proposal[1], status: 'proposed',
+        idempotency_key: `demo:${story.key}:proposal:v1`, expected_effects: story.effects,
+        constraints: ['simulation_only', 'budget_envelope', 'inventory_and_media_capacity'],
+        alternatives: [{ label: 'hold', status: 'not_selected' }, { label: 'inventory_only', status: 'not_selected' }], source, actor
+      }).record;
+      records.push(situation, opportunity, proposal);
+    }
+    return { ok: true, truth_class: 'fixture_proof', production_credit: false, records };
+  }
+
+  commercialDecisionContract() {
+    return this.commercialDecisions.contract();
+  }
+
+  commercialRecords(options = {}) {
+    return this.commercialDecisions.list(options);
+  }
+
+  getCommercialRecord(id) {
+    return this.commercialDecisions.get(id);
+  }
+
+  createCommercialRecord(input = {}) {
+    this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'commercial decision');
+    return this.commercialDecisions.create(input);
+  }
+
+  transitionCommercialRecord(id, input = {}) {
+    return this.commercialDecisions.transition(id, input);
+  }
+
+  agentAuthorityContract() {
+    return this.authorityCapital.contract();
+  }
+
+  agentAuthorityRules(options = {}) {
+    return this.authorityCapital.rules(options);
+  }
+
+  saveAgentAuthorityRule(input = {}) {
+    return this.authorityCapital.saveRule(input);
+  }
+
+  evaluateAgentAuthority(input = {}) {
+    return this.authorityCapital.evaluate(input);
+  }
+
+  agentBudgetAccounts(options = {}) {
+    return this.authorityCapital.accounts(options);
+  }
+
+  getAgentBudgetAccount(id) {
+    return this.authorityCapital.account(id);
+  }
+
+  saveAgentBudgetAccount(input = {}) {
+    return this.authorityCapital.saveAccount(input);
+  }
+
+  transactAgentBudget(input = {}) {
+    return this.authorityCapital.transact(input);
+  }
+
+  signalContract() {
+    return this.signalsDomain.contract();
+  }
+
+  signals(options = {}) {
+    return this.signalsDomain.signals(options);
+  }
+
+  saveSignal(input = {}) {
+    return this.signalsDomain.saveSignal(input);
+  }
+
+  signalObservations(options = {}) {
+    return this.signalsDomain.observations(options);
+  }
+
+  appendSignalObservation(input = {}) {
+    return this.signalsDomain.appendObservation(input);
+  }
+
+  signalSubscriptions(options = {}) {
+    return this.signalsDomain.subscriptions(options);
+  }
+
+  saveSignalSubscription(input = {}) {
+    return this.signalsDomain.subscribe(input);
+  }
+
+  signalDeliveries(options = {}) {
+    return this.signalsDomain.deliveries(options);
+  }
+
+  autonomyContract() {
+    return this.autonomyStages.contract();
+  }
+
+  autonomyPrograms(options = {}) {
+    return this.autonomyStages.programs(options);
+  }
+
+  saveAutonomyProgram(input = {}) {
+    return this.autonomyStages.saveProgram(input);
+  }
+
+  autonomyReplayRuns(options = {}) {
+    return this.autonomyStages.runs(options);
+  }
+
+  runAutonomyReplay(input = {}) {
+    return this.autonomyStages.replay(input);
+  }
+
+  changeAutonomyStage(id, input = {}) {
+    return this.autonomyStages.changeStage(id, input);
+  }
+
+  autonomyStageEvents(options = {}) {
+    return this.autonomyStages.events(options);
+  }
+
+  marketIntelligenceContract() {
+    return this.marketIntelligenceDomain.contract();
+  }
+
+  marketFacts(options = {}) {
+    return this.marketIntelligenceDomain.facts(options);
+  }
+
+  appendMarketFact(input = {}) {
+    return this.marketIntelligenceDomain.appendFact(input);
+  }
+
+  marketTheses(options = {}) {
+    return this.marketIntelligenceDomain.theses(options);
+  }
+
+  createMarketThesis(input = {}) {
+    return this.marketIntelligenceDomain.createThesis(input);
+  }
+
+  marketBriefings(options = {}) {
+    return this.marketIntelligenceDomain.briefings(options);
+  }
+
+  shellForecastContract() {
+    return this.shellForecasting.contract();
+  }
+
+  shellForecastRuns(options = {}) {
+    return this.shellForecasting.runs(options);
+  }
+
+  getShellForecastRun(id) {
+    return this.shellForecasting.getRun(id);
+  }
+
+  runShellForecast(input = {}) {
+    this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'forecast');
+    return this.shellForecasting.run(input);
+  }
+
+  aggregateShellForecasts(input = {}) {
+    return this.shellForecasting.aggregate(input);
+  }
+
+  shellForecastBacktests(options = {}) {
+    return this.shellForecasting.backtests(options);
+  }
+
+  backtestShellForecast(input = {}) {
+    return this.shellForecasting.backtest(input);
+  }
+
+  shellOpportunities(options = {}) {
+    return this.shellForecasting.opportunities(options);
+  }
+
+  actionContractSdk() {
+    return this.actionContracts.sdkContract();
+  }
+
+  actionContractDefinitions(options = {}) {
+    return this.actionContracts.contracts(options);
+  }
+
+  getActionContract(id, version = 0) {
+    return this.actionContracts.getContract(id, version);
+  }
+
+  saveActionContract(input = {}) {
+    return this.actionContracts.saveContract(input);
+  }
+
+  executeActionContract(input = {}) {
+    this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'action');
+    return this.actionContracts.execute(input);
+  }
+
+  actionRuns(options = {}) {
+    return this.actionContracts.runs(options);
+  }
+
+  getActionRun(id) {
+    return this.actionContracts.getRun(id);
+  }
+
+  reconcileActionRun(id, input = {}) {
+    return this.actionContracts.reconcile(id, input);
+  }
+
+  rollbackActionRun(id, input = {}) {
+    return this.actionContracts.rollback(id, input);
+  }
+
+  actionReceipts(options = {}) {
+    return this.actionContracts.receipts(options);
+  }
+
+  inventoryPurchasePlanContract() {
+    return this.inventoryPurchasing.contract();
+  }
+
+  inventoryPurchasePlans(options = {}) {
+    return this.inventoryPurchasing.plans(options);
+  }
+
+  getInventoryPurchasePlan(id) {
+    return this.inventoryPurchasing.get(id);
+  }
+
+  generateInventoryPurchasePlan(input = {}) {
+    this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'inventory plan');
+    return this.inventoryPurchasing.generate(input);
+  }
+
+  commercialProposalPackContract() {
+    return this.proposalPacks.contract();
+  }
+
+  commercialProposalPacks(options = {}) {
+    return this.proposalPacks.packs(options);
+  }
+
+  getCommercialProposalPack(id) {
+    return this.proposalPacks.get(id);
+  }
+
+  createCommercialProposalPack(input = {}) {
+    this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'proposal');
+    return this.proposalPacks.create(input);
+  }
+
+  agentCouncilContract() { return this.councilDomain.contract(); }
+  agentCouncils(options = {}) { return this.councilDomain.councils(options); }
+  getAgentCouncil(id) { return this.councilDomain.getCouncil(id); }
+  saveAgentCouncil(input = {}) { return this.councilDomain.saveCouncil(input); }
+  agentCouncilSessions(options = {}) { return this.councilDomain.sessions(options); }
+  getAgentCouncilSession(id) { return this.councilDomain.getSession(id); }
+  runAgentCouncilSession(input = {}) { return this.councilDomain.runSession(input); }
+  capitalAllocationContract() { return this.capitalAllocation.contract(); }
+  capitalAllocationScenarios(options = {}) { return this.capitalAllocation.scenarios(options); }
+  getCapitalAllocationScenario(id) { return this.capitalAllocation.get(id); }
+  solveCapitalAllocation(input = {}) { return this.capitalAllocation.solve(input); }
+  outcomeScorecardContract() { return this.outcomeScorecards.contract(); }
+  outcomes(options = {}) { return this.outcomeScorecards.outcomes(options); }
+  getOutcomeAttribution(id) { return this.outcomeScorecards.getOutcome(id); }
+  recordOutcomeAttribution(input = {}) { return this.outcomeScorecards.recordOutcome(input); }
+  agentScorecards(options = {}) { return this.outcomeScorecards.scorecards(options); }
+  getAgentScorecard(id) { return this.outcomeScorecards.getScorecard(id); }
+  buildAgentScorecard(input = {}) { return this.outcomeScorecards.buildScorecard(input); }
+  earnedAutonomyEvaluations(options = {}) { return this.outcomeScorecards.evaluations(options); }
+  evaluateEarnedAutonomy(input = {}) { return this.outcomeScorecards.evaluateAutonomy(input); }
+  agentDailyBriefContract() { return this.dailyBriefsDomain.contract(); }
+  agentDailyBriefs(options = {}) { return this.dailyBriefsDomain.briefs(options); }
+  getAgentDailyBrief(id) { return this.dailyBriefsDomain.get(id); }
+  generateAgentDailyBrief(input = {}) { this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'daily brief'); return this.dailyBriefsDomain.generate(input); }
+  actOnDailyBriefStatement(id, input = {}) { return this.dailyBriefsDomain.act(id, input); }
+
+  explainEvidence(input = {}) {
+    const type = String(input.entity_type || input.entityType || '').trim();
+    const id = String(input.id || '').trim();
+    if (!type || !id) throw new Error('entity_type and id are required');
+    let entity = null;
+    let claimClass = 'agent_inference';
+    let detail = {};
+    if (type === 'shell_forecast') {
+      entity = this.getShellForecastRun(id).run; claimClass = 'model_output';
+      detail = { sources: entity?.source, assumptions: entity?.assumptions, calculations: entity?.forecast, agent_id: entity?.shell_id, scope_key: entity?.scope_key, freshness: entity?.freshness, uncertainty: entity?.uncertainty, prior_decisions: entity?.parent_run_id ? [entity.parent_run_id] : [] };
+    } else if (type === 'shell_opportunity') {
+      entity = this.shellOpportunities().opportunities.find(row => row.id === id); claimClass = 'agent_inference';
+      detail = { sources: entity?.evidence, assumptions: [], calculations: { rank_score: entity?.rank_score, expected_contribution: entity?.expected_contribution, required_spend: entity?.required_spend }, agent_id: entity?.shell_id, scope_key: entity?.scope_key, freshness: {}, uncertainty: { confidence: entity?.confidence }, prior_decisions: [entity?.forecast_run_id].filter(Boolean) };
+    } else if (type === 'proposal_pack') {
+      entity = this.getCommercialProposalPack(id).pack; claimClass = 'agent_inference';
+      detail = { sources: entity?.evidence, assumptions: entity?.operating_factors, calculations: entity?.expected_value, agent_id: entity?.shell_id, scope_key: entity?.scope_key, freshness: {}, uncertainty: { risk: entity?.operating_factors?.risk_score }, prior_decisions: [entity?.commercial_record_id].filter(Boolean) };
+    } else if (type === 'allocation_scenario') {
+      entity = this.getCapitalAllocationScenario(id).scenario; claimClass = entity?.parent_scenario_id ? 'operator_override' : 'model_output';
+      detail = { sources: entity?.source, assumptions: { hard_constraints: entity?.hard_constraints, soft_goals: entity?.soft_goals, scenario_weights: entity?.scenario_weights }, calculations: entity?.summary, agent_id: 'portfolio-council', scope_key: entity?.council_session_id, freshness: { as_of: entity?.created_at }, uncertainty: entity?.scenario_weights, prior_decisions: [entity?.parent_scenario_id, entity?.council_session_id].filter(Boolean) };
+    } else if (type === 'action_run') {
+      const result = this.getActionRun(id); entity = result.run; claimClass = 'external_receipt';
+      detail = { sources: result.receipts, assumptions: entity?.precondition_results, calculations: entity?.result, agent_id: entity?.shell_id, scope_key: entity?.scope_key, freshness: { updated_at: entity?.updated_at }, uncertainty: {}, prior_decisions: [entity?.retry_of_run_id, entity?.contract_id].filter(Boolean) };
+    } else if (type === 'outcome') {
+      entity = this.getOutcomeAttribution(id).outcome; claimClass = 'measured_outcome';
+      detail = { sources: entity?.evidence, assumptions: entity?.caveats, calculations: { baseline: entity?.baseline, comparison: entity?.comparison, attribution: entity?.attribution, realized: entity?.realized, costs: entity?.costs }, agent_id: entity?.shell_id, scope_key: entity?.scope_key, freshness: { observed_at: entity?.observed_at }, uncertainty: { caveats: entity?.caveats }, prior_decisions: [entity?.proposal_pack_id, entity?.action_run_id].filter(Boolean) };
+    } else if (type === 'market_fact') {
+      entity = this.marketFacts().facts.find(row => row.id === id); claimClass = 'verified_fact';
+      detail = { sources: { provider: entity?.source_provider, signal_id: entity?.source_signal_id, provenance: entity?.provenance, entitlement: entity?.entitlement }, assumptions: [], calculations: { value: entity?.value, unit: entity?.unit }, agent_id: entity?.shell_id, scope_key: entity?.geography_scope_key, freshness: { observed_at: entity?.observed_at }, uncertainty: { confidence: entity?.confidence, contradiction_status: entity?.contradiction_status }, prior_decisions: [] };
+    }
+    if (!entity) return { ok: false, error_code: 'evidence_entity_not_found', message: `${type}:${id}` };
+    return stripSecretShape({ ok: true, entity_type: type, entity_id: id, claim_class: claimClass, truth_class: entity.truth_class || entity.source?.truth_class || 'unclassified', redaction: { secrets: 'removed', tenant_fields: 'scope-authorized projection only' }, ...detail });
+  }
+  actionInboxContract() { return this.actionInboxDomain.contract(); }
+  actionInboxItems(options = {}) { return this.actionInboxDomain.items(options); }
+  getActionInboxItem(id) { return this.actionInboxDomain.get(id); }
+  saveActionInboxItem(input = {}) { this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'action inbox item'); return this.actionInboxDomain.save(input); }
+  actOnActionInboxItem(id, input = {}) { const current=this.actionInboxDomain.get(id);if(current.ok)this.agentEconomics.assertShellCanStart(current.item.shell_id,'action inbox transition');return this.actionInboxDomain.act(id, input); }
+  previewActionInboxBatch(input = {}) { return this.actionInboxDomain.batchPreview(input); }
+  notificationContract() { return this.notificationDomain.contract(); }
+  saveNotificationPolicy(input = {}) { return this.notificationDomain.savePolicy(input); }
+  getNotificationPolicy(id) { return this.notificationDomain.getPolicy(id); }
+  generateAgentDigest(input = {}) { return this.notificationDomain.generate(input); }
+  agentDigests(options = {}) { return this.notificationDomain.digests(options); }
+  getAgentDigest(id) { return this.notificationDomain.getDigest(id); }
+  transitionAgentDigest(id, input = {}) { return this.notificationDomain.transition(id, input); }
+  retailAdapterContract() { return this.retailActionAdapters.contract(); }
+  installRetailAdapterContracts(input = {}) { return this.retailActionAdapters.installReferenceContracts(input); }
+  retailAdapterProfiles(options = {}) { return this.retailActionAdapters.profiles(options); }
+  executeRetailAdapter(input = {}) { this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'retail adapter action'); return this.retailActionAdapters.execute(input); }
+  reconcileRetailMediaSpend(id, input = {}) { return this.retailActionAdapters.reconcileSpend(id, input); }
+  logisticsExceptions(options = {}) { return this.retailActionAdapters.logisticsExceptions(options); }
+  getLogisticsException(id) { return this.retailActionAdapters.getLogisticsException(id); }
+  saveLogisticsException(input = {}) { return this.retailActionAdapters.saveLogisticsException(input); }
+  seedRetailActionAdapterDemo(actor = 'demo-seed') { return this.retailActionAdapters.seedReferenceDemo({ actor }); }
+  supplierSourcingContract() { return this.supplierSourcing.contract(); }
+  sourcingTemplates() { return this.supplierSourcing.templates(); }
+  saveSourcingTemplate(input = {}) { return this.supplierSourcing.saveTemplate(input); }
+  sourcingEvents(options = {}) { return this.supplierSourcing.events(options); }
+  getSourcingEvent(id) { return this.supplierSourcing.getEvent(id); }
+  runSourcingSandbox(input = {}) { this.agentEconomics.assertShellCanStart(input.shell_id || input.shellId, 'sourcing event'); return this.supplierSourcing.runSandbox(input); }
+  seedSupplierSourcingDemo(actor = 'demo-seed') { return this.supplierSourcing.seedDemo({ actor }); }
+  shellMarketplaceContract() { return this.shellMarketplace.contract(); }
+  shellPackages() { return this.shellMarketplace.packages(); }
+  getShellPackage(id, version = '') { return this.shellMarketplace.getPackage(id, version); }
+  saveShellPackage(input = {}) { return this.shellMarketplace.savePackage(input); }
+  validateShellPackage(id, version = '', input = {}) { return this.shellMarketplace.validate(id, version, input); }
+  previewShellPackage(id, version = '', input = {}) { return this.shellMarketplace.preview(id, version, input); }
+  transitionShellPackage(input = {}) { return this.shellMarketplace.transition(input); }
+  shellPackageInstalls(options = {}) { return this.shellMarketplace.installs(options); }
+  seedShellMarketplaceDemo(actor = 'demo-seed') { return this.shellMarketplace.seedDemo({ actor }); }
+  a2aContract() { return this.a2aDelegation.contract(); }
+  a2aAgentCard(id, options = {}) { return this.a2aDelegation.agentCard(id, options); }
+  sendA2AMessage(input = {}) { this.agentEconomics.assertAgentCanStart(input.targetAgentId || input.target_agent_id, 'A2A delegation'); return this.a2aDelegation.sendMessage(input); }
+  transitionA2ATask(id, input = {}) { return this.a2aDelegation.transition(id, input); }
+  cancelA2ATask(id, input = {}) { return this.a2aDelegation.cancel(id, input); }
+  getA2ATask(id) { return this.a2aDelegation.getTask(id); }
+  a2aTasks(options = {}) { return this.a2aDelegation.tasks(options); }
+  a2aTaskUpdates(id, options = {}) { return this.a2aDelegation.updates(id, options); }
+  seedA2AConformanceDemo(actor = 'demo-seed') { return this.a2aDelegation.seedConformanceDemo({ actor }); }
+  federationContract() { return this.federation.contract(); }
+  federationTenants() { return this.federation.tenants(); }
+  saveFederationTenant(input = {}) { return this.federation.saveTenant(input); }
+  federationAgreements() { return this.federation.agreements(); }
+  saveFederationAgreement(input = {}) { return this.federation.saveAgreement(input); }
+  revokeFederationAgreement(id, input = {}) { return this.federation.revokeAgreement(id, input); }
+  federationArtifacts(options = {}) { return this.federation.artifacts(options); }
+  exchangeFederationArtifact(input = {}) { return this.federation.exchangeArtifact(input); }
+  federationBudgets() { return this.federation.budgets(); }
+  delegateFederationBudget(input = {}) { return this.federation.delegateBudget(input); }
+  federationActions() { return this.federation.actions(); }
+  executeFederatedAction(input = {}) { return this.federation.executeDelegatedAction(input); }
+  seedFederationDemo(actor = 'demo-seed') { return this.federation.seedDemo({ actor }); }
+  agentEconomicsContract() { return this.agentEconomics.contract(); }
+  agentCosts(options = {}) { return this.agentEconomics.costs(options); }
+  recordAgentCost(input = {}) { return this.agentEconomics.recordCost(input); }
+  agentEconomicScorecards(options = {}) { return this.agentEconomics.scorecards(options); }
+  getAgentEconomicScorecard(id) { return this.agentEconomics.getScorecard(id); }
+  buildAgentEconomicScorecard(input = {}) { return this.agentEconomics.buildScorecard(input); }
+  agentRetirements() { return this.agentEconomics.retirements(); }
+  retireAgentShell(input = {}) { return this.agentEconomics.retire(input); }
+  seedAgentEconomicsDemo(actor = 'demo-seed') { return this.agentEconomics.seedDemo({ actor }); }
+  lovableWorkspacesContract() { return this.lovableWorkspaces.contract(); }
+  agentIdentityScopeMap() { return this.lovableWorkspaces.identityScopeMap(); }
+  agentOperatingRooms() { return this.lovableWorkspaces.operatingRooms(); }
+  getAgentOperatingRoom(id) { return this.lovableWorkspaces.operatingRoom(id); }
+  controlAgentOperatingRoom(id, input = {}) { return this.lovableWorkspaces.control(id, input); }
+  onboardingPlans() { return this.lovableWorkspaces.onboardingPlans(); }
+  getOnboardingPlan(id) { return this.lovableWorkspaces.getOnboarding(id); }
+  previewOnboarding(input = {}) { return this.lovableWorkspaces.previewOnboarding(input); }
+  commitOnboarding(id, input = {}) {
+    const planResult = this.lovableWorkspaces.getOnboarding(id);
+    if (!planResult.ok) return planResult;
+    if (planResult.plan.status === 'committed') return this.lovableWorkspaces.markOnboardingCommitted(id, planResult.plan.commit_result || {}, input.actor || 'local_operator');
+    const plan = planResult.plan;
+    if (plan.mode === 'demo') {
+      this.seedAgentNativeDemo({ actor: input.actor || 'onboarding', include_catalog: input.include_catalog !== false });
+      const first = this.getAgentDailyBrief('daily-brief-demo-atlas-v1').brief;
+      return this.lovableWorkspaces.markOnboardingCommitted(id, { shell_ids: this.listOperatorShells().shells.filter(shell => shell.id.startsWith('shell-demo-')).map(shell => shell.id), first_daily_brief: first }, input.actor || 'local_operator');
+    }
+    const scopeIds = [];
+    for (const [index, scope] of plan.blueprint.scopes.entries()) {
+      const saved = this.saveBusinessScope({ id: scope.id || `scope-onboarding-${slug(id)}-${index + 1}`, dimension: scope.dimension, scope_key: scope.scope_key, name: scope.name, attributes: { onboarding_plan_id: id }, actor: input.actor || 'onboarding' });
+      scopeIds.push(saved.scope.id);
+    }
+    const shellIds = [];
+    for (const [index, agent] of plan.blueprint.agents.entries()) {
+      const selected = agent.scope_ids?.length ? agent.scope_ids : [scopeIds[Math.min(index, scopeIds.length - 1)] || scopeIds[0]];
+      const saved = this.saveOperatorShell({ id: agent.id || `shell-onboarding-${slug(id)}-${index + 1}`, registry_agent_id: agent.registry_agent_id || `agent-onboarding-${slug(id)}-${index + 1}`, name: agent.name, archetype: agent.archetype || 'portfolio', mission: agent.mission || `Own ${agent.name} scope and surface the next governed commercial action.`, autonomy_mode: 'recommend', scope_selectors: { scope_ids: selected }, capabilities: agent.capabilities || ['daily_brief', 'forecast', 'proposal'], source: { onboarding_plan_id: id, truth_class: 'scaffold' }, actor: input.actor || 'onboarding' });
+      shellIds.push(saved.shell.id);
+    }
+    const first = this.generateAgentDailyBrief({ id: `daily-brief-onboarding-${slug(id)}-v1`, shell_id: shellIds[0], as_of: input.as_of || nowIso(), title: `${plan.blueprint.business.name} first daily brief`, truth_class: 'scaffold', source: { onboarding_plan_id: id }, actor: input.actor || 'onboarding' }).brief;
+    return this.lovableWorkspaces.markOnboardingCommitted(id, { scope_ids: scopeIds, shell_ids: shellIds, first_daily_brief: first }, input.actor || 'local_operator');
+  }
+  councilDecisionRooms() { return this.lovableWorkspaces.councilDecisionRooms(); }
+  getCouncilDecisionRoom(id) { return this.lovableWorkspaces.councilDecisionRoom(id); }
+  branchCouncilDecisionScenario(id, input = {}) { return this.lovableWorkspaces.branchCouncilScenario(id, input); }
+  budgetSpendCockpit() { return this.lovableWorkspaces.budgetCockpit(); }
+  previewBudgetReallocation(input = {}) { return this.lovableWorkspaces.previewBudgetReallocation(input); }
+  commitBudgetReallocation(id, input = {}) { return this.lovableWorkspaces.commitBudgetReallocation(id, input); }
+  scenarioSandbox() { return this.lovableWorkspaces.sandboxScenarios(); }
+  branchScenarioSandbox(input = {}) { return this.lovableWorkspaces.branchSandbox(input); }
+  promoteScenarioSandbox(id, input = {}) { return this.lovableWorkspaces.promoteSandbox(id, input); }
+  businessOutcomeStories() { return this.lovableWorkspaces.businessStories(); }
+  seedLovableWorkspaceDemo(actor = 'demo-seed') {
+    let onboarding = this.getOnboardingPlan('onboarding-demo-northstar-v1');
+    if (!onboarding.ok) onboarding = this.previewOnboarding({ id: 'onboarding-demo-northstar-v1', mode: 'demo', actor });
+    if (onboarding.plan.status !== 'committed') onboarding = this.lovableWorkspaces.markOnboardingCommitted(onboarding.plan.id, { shell_ids: ['shell-demo-atlas','shell-demo-cascadia','shell-demo-beacon','shell-demo-summit'], first_daily_brief: this.getAgentDailyBrief('daily-brief-demo-atlas-v1').brief }, actor);
+    let sandbox = this.scenarioSandbox().scenarios.find(row => row.id === 'sandbox-demo-northstar-demand-media-v1');
+    if (!sandbox) sandbox = this.branchScenarioSandbox({ id: 'sandbox-demo-northstar-demand-media-v1', name: 'Northstar West demand + media branch', as_of: '2026-07-09T09:00:00.000Z', levers: { demand: 0.12, media: 0.08, inventory: 0.05, budget: 0.04 }, assumptions: ['West demand lift remains within fixture forecast uncertainty.', 'Media incrementality is illustrative and authority remains recommend-only.'], truth_class: 'fixture_proof', source: { fixture: 'northstar-outfitters' }, actor }).scenario;
+    if (!sandbox.proposal_set) sandbox = this.promoteScenarioSandbox(sandbox.id, { actor }).scenario;
+    let budget = this.budgetSpendCockpit().reallocation_scenarios.find(row => row.id === 'budget-reallocation-demo-preview-v1');
+    if (!budget) {
+      const accounts = this.agentBudgetAccounts().accounts;
+      const source = accounts.find(row => row.id === 'budget-demo-atlas-media-q3') || accounts.find(row => row.balances.remaining >= 1000);
+      const target = accounts.find(row => row.id !== source?.id && row.currency === source?.currency && row.period_start === source?.period_start && row.period_end === source?.period_end);
+      if (source && target) budget = this.previewBudgetReallocation({ id: 'budget-reallocation-demo-preview-v1', source_account_id: source.id, target_account_id: target.id, amount: Math.min(1000, source.balances.remaining), actor }).scenario;
+    }
+    return { ok: true, onboarding: onboarding.plan, sandbox, budget_reallocation_preview: budget || null, operating_rooms: this.agentOperatingRooms().rooms.length, outcome_stories: this.businessOutcomeStories().stories.length, external_writes: 0 };
+  }
+
+  truthMetrics() {
+    const summary = this.store.summary();
+    const imports = this.store.listImportBatches();
+    const committed = imports.filter(batch => batch.status === 'committed' && batch.totals?.dry_run !== true);
+    const fixtureBatches = committed.filter(batch => /(?:fixture|demo|sample|self[-_ ]?test|api[-_ ]?test|web[-_ ]?e2e)/i.test(batch.source || ''));
+    const realBatches = committed.filter(batch => /^(?:pilot:real:|real:)/i.test(batch.source || ''));
+    const reviewedDecisions = this.store.listReviewDecisionRecords({ limit: 500 }).filter(record => (
+      record.actor !== 'self_test'
+      && ['accepted', 'approved', 'reviewed', 'completed'].includes(String(record.status || '').toLowerCase())
+      && (record.payload?.truth_class === 'human_review' || record.evidence?.truth_class === 'human_review')
+    ));
+    const acknowledgedProjections = this.store.listProjectionExports({ limit: 500 }).filter(record => (
+      ['acknowledged', 'accepted', 'synced'].includes(String(record.status || '').toLowerCase())
+      && (record.payload?.truth_class === 'live_integration' || record.evidence?.truth_class === 'live_integration')
+    ));
+    const pilotOutcomes = this.store.listPilotOperationRecords({ limit: 500 }).filter(record => (
+      record.actor !== 'self_test'
+      && ['accepted', 'reviewed', 'completed'].includes(String(record.status || '').toLowerCase())
+      && (record.payload?.truth_class === 'real_pilot' || record.evidence?.truth_class === 'real_pilot')
+    ));
+    const qualityExceptions = this.store.listQualityWorkOrders({ limit: 500 }).filter(record => !['resolved', 'closed'].includes(String(record.status || '').toLowerCase()));
+    const activeSources = [...new Set(realBatches.map(batch => batch.source))];
+    return {
+      taxonomy: ['fixture_proof', 'scaffold', 'live_integration', 'human_review', 'production_evidence'],
+      primary: {
+        real_items: realBatches.reduce((total, batch) => total + Number(batch.totals?.valid || 0), 0),
+        active_sources: activeSources.length,
+        quality_exceptions: qualityExceptions.length + Number(summary.forecast_quality_events || 0),
+        reviewed_decisions: reviewedDecisions.length,
+        acknowledged_projections: acknowledgedProjections.length,
+        pilot_outcomes: pilotOutcomes.length
+      },
+      evidence: {
+        fixture_proof: { items: fixtureBatches.reduce((total, batch) => total + Number(batch.totals?.valid || 0), 0), batches: fixtureBatches.length },
+        scaffold: { roadmap_artifacts: summary.next_cycle_artifacts, synthetic_tests: summary.next_cycle_test_runs, excluded_from_readiness: true },
+        live_integration: { telemetry_registrations: summary.telemetry_registrations, acknowledged_projections: acknowledgedProjections.length },
+        human_review: { reviewed_decisions: reviewedDecisions.length },
+        production_evidence: { pilot_outcomes: pilotOutcomes.length }
+      },
+      synthetic_roadmap: {
+        frozen: !this.config.enableLegacyDrain,
+        override_env: 'HAPA_CATALOG_ENABLE_LEGACY_DRAIN=1',
+        durable_counts_idempotent: true
+      }
     };
   }
 
@@ -697,6 +2252,206 @@ export class CatalogCore {
     return { ok: true, digital_products: this.store.listDigitalProducts(options) };
   }
 
+  hapaCardCatalogContract() {
+    const names = ['hapa.card-catalog-product.v1.schema.json', 'hapa.card-commerce-offer.v1.schema.json', 'hapa.card-commerce-parties.v1.schema.json', 'hapa.card-media-inventory.v1.schema.json', 'hapa.card-product-group.v1.schema.json', 'hapa.card-taxonomy.v1.schema.json'];
+    return {
+      ok: true,
+      contract_family: 'hapa.card-commerce.v1',
+      truth_boundary: 'Products and media are source-backed; generated prices and offers are fixture_reference.',
+      required_offer_roles: ['brand', 'manufacturer', 'distributor', 'seller'],
+      schemas: Object.fromEntries(names.map(name => [name.replace('.schema.json', ''), JSON.parse(readFileSync(`${this.config.root}/docs/contracts/${name}`, 'utf8'))]))
+    };
+  }
+
+  hapaCardProducts(options = {}) {
+    return searchHapaCardCatalog(this.store, options);
+  }
+
+  hapaCardMultiverseContract() {
+    return { ok: true, ...cardMultiverseQueryContract() };
+  }
+
+  hapaCardMultiverseQuery(options = {}) {
+    const cards = searchHapaCardCatalog(this.store, { query: options.q || options.query || '', limit: 10_000 }).items.map(item => ({
+      id: item.product_id,
+      title: item.name,
+      description: item.description,
+      aliases: item.aliases,
+      product_class: item.taxonomy.product_class || item.taxonomy.primary_category,
+      source: { family: item.taxonomy.source_family, schema_kind: item.provenance.source_schema_version || item.taxonomy.schema_version },
+      classification: { semantic_type: item.taxonomy.product_class || item.taxonomy.primary_category },
+      collections: { source_sets: item.groups.map(group => group.group_id), buyer_decks: [] },
+      inventory: item.inventory,
+      offers: item.offers,
+      stock_state: item.stock_state,
+      absence_states: { canon: 'missing', formation: 'missing', run: 'missing', hardpoint: 'not_applicable', relationship: 'missing', history: 'missing' }
+    }));
+    return queryHapaCardMultiverse(cards, options);
+  }
+
+  cardCompositionContract() {
+    return { ok: true, ...cardCompositionContract() };
+  }
+
+  validateCardComposition(input = {}) {
+    return validateCardComposition(input);
+  }
+
+  cardCapabilityState(id = '', context = {}) {
+    return id ? this.cardCapabilities.effective(id, context) : { ok: true, capabilities: this.cardCapabilities.list(), compatibility_matrix: this.cardCapabilities.compatibilityMatrix(), external_writes: 0 };
+  }
+
+  previewCardCapability(input = {}) { return this.cardCapabilities.preview(input.capability_id, input.change || {}, input.contexts || []); }
+  changeCardCapability(input = {}) { return this.cardCapabilities.change(input.capability_id, input.change || {}, input); }
+  killCardProvider(input = {}) { return this.cardCapabilities.killProvider(input.capability_id, input); }
+  markCardProviderOutage(input = {}) { return this.cardCapabilities.markOutage(input.capability_id, input); }
+  rollbackCardCapability(input = {}) { return this.cardCapabilities.rollback(input.capability_id, input.target_version, input); }
+  cardCapabilityAudit(id = '') { return { ok: true, audit: this.cardCapabilities.audit(id), external_writes: 0 }; }
+
+  cardProviderStatus(id = '') { return { ok: true, providers: id ? [this.cardProviderConformance.get(id)].filter(Boolean) : this.cardProviderConformance.list(), certifications: this.cardProviderConformance.certifications(id), quarantine: this.cardProviderConformance.quarantineRows(id), data_health_signals: this.cardProviderConformance.signals(id), external_writes: 0 }; }
+  certifyCardProvider(input = {}) { return this.cardProviderConformance.certify(input.manifest || {}, input.cases || [], input); }
+  observeCardProvider(input = {}) { return this.cardProviderConformance.observe(input.provider_id, input.observation || input, input); }
+  quarantineCardProviderRecord(input = {}) { return this.cardProviderConformance.quarantine(input, input); }
+  releaseCardProviderRecord(input = {}) { return this.cardProviderConformance.release(input.id, input); }
+  cardMerchandisingState(id = '') { return { ok: true, shelves: id ? [this.cardMerchandising.get(id)].filter(Boolean) : this.cardMerchandising.list(), audit: this.cardMerchandising.audits(id), invalidations: this.cardMerchandising.invalidations(), external_writes: 0 }; }
+  cardMerchandisingCommand(input = {}) { const action=input.action;return action==='create'?this.cardMerchandising.create(input.shelf||input,input):action==='revise'?this.cardMerchandising.revise(input.id,input.change||{},input):action==='preview'?this.cardMerchandising.preview(input.id,input):action==='validate'?this.cardMerchandising.validate(input.id,input):action==='schedule'?this.cardMerchandising.schedule(input.id,input.schedule||{},input):action==='publish'?this.cardMerchandising.publish(input.id,input.approval||{},input):action==='expire'?this.cardMerchandising.expire(input.id,input):action==='supersede'?this.cardMerchandising.supersede(input.id,input.replacement_id,input):action==='rollback'?this.cardMerchandising.rollback(input.id,input.target_version,input):{ok:false,error_code:'unsupported_merchandising_action'}; }
+  compositionState(id = '', actorId = '') { if(!id)return{ok:false,error_code:'composition_id_required'};return{ok:true,composition:this.compositionPersistence.get(id),history:this.compositionPersistence.history(id),draft:actorId?this.compositionPersistence.draft(id,actorId):null,audit:this.compositionPersistence.audits(id),external_writes:0}; }
+  compositionCommand(input = {}) { const action=input.action;return action==='create'?this.compositionPersistence.create(input.composition||input,input):action==='save'?this.compositionPersistence.save(input.id,input.state||{},input):action==='save_draft'?this.compositionPersistence.saveDraft(input.id,input.actor_id,input.base_etag,input.state||{},input.created_at):action==='propose_upstream'?this.compositionPersistence.proposeUpstream(input,input):action==='authorize_proposal'?this.compositionPersistence.authorizeProposal(input.id,input.action_contract||{},input):action==='rollback_proposal'?this.compositionPersistence.rollbackProposal(input.id,input):{ok:false,error_code:'unsupported_composition_action'}; }
+
+  hapaCardProduct(id) {
+    return getHapaCardCatalogProduct(this.store, id);
+  }
+
+  hapaCardOffers(options = {}) {
+    const productId = String(options.product_id || '');
+    const offerType = String(options.offer_type || '');
+    const rows = this.store.db.prepare(`SELECT o.*, p.name AS product_name, s.sku, mp.image_units, mp.video_units, mp.model_units, mp.audio_units, mp.document_units, mp.other_units, mp.total_units FROM card_offers o JOIN products p ON p.id=o.product_id JOIN skus s ON s.id=o.sku_id JOIN card_media_pools mp ON mp.id=o.inventory_pool_id WHERE (?='' OR o.product_id=?) AND (?='' OR o.offer_type=?) ORDER BY o.product_id,o.offer_type`).all(productId,productId,offerType,offerType);
+    return { ok: true, offers: rows.map(row => ({ ...row, channel: JSON.parse(row.channel), price: JSON.parse(row.price), license_terms: JSON.parse(row.license_terms), inventory: JSON.parse(row.inventory_cache), party_assignment_ids: JSON.parse(row.party_assignment_ids), territories: JSON.parse(row.territories), attributes: JSON.parse(row.attributes), provenance: JSON.parse(row.provenance), product: { product_id: row.product_id, sku: row.sku, name: row.product_name }, inventory_summary: { image:row.image_units,video:row.video_units,model:row.model_units,audio:row.audio_units,document:row.document_units,other:row.other_units,total:row.total_units } })) };
+  }
+
+  hapaCardParties({ entity_id = '', offer_id = '', role = '' } = {}) {
+    const entities = this.store.db.prepare(`SELECT * FROM card_commerce_entities WHERE (?='' OR id=?) ORDER BY display_name`).all(entity_id, entity_id).map(row => ({ ...row, identifiers: JSON.parse(row.identifiers), contact_refs: JSON.parse(row.contact_refs), attributes: JSON.parse(row.attributes), provenance: JSON.parse(row.provenance) }));
+    const assignments = this.store.db.prepare(`SELECT * FROM card_offer_party_assignments WHERE (?='' OR entity_id=?) AND (?='' OR offer_id=?) AND (?='' OR role=?) ORDER BY offer_id, role`).all(entity_id, entity_id, offer_id, offer_id, role, role).map(row => ({ ...row, territories: JSON.parse(row.territories), channels: JSON.parse(row.channels), provenance: JSON.parse(row.provenance) }));
+    return { ok: true, entities, assignments };
+  }
+
+  hapaCardGroups({ group_id = '', group_type = '', product_id = '' } = {}) {
+    const groups = this.store.db.prepare(`SELECT * FROM card_product_groups WHERE (?='' OR id=?) AND (?='' OR group_type=?) ORDER BY id`).all(group_id, group_id, group_type, group_type).map(row => ({ ...row, provenance: JSON.parse(row.provenance), memberships: this.store.db.prepare(`SELECT product_id, reason, provenance FROM card_product_group_memberships WHERE group_id=? AND (?='' OR product_id=?) ORDER BY product_id`).all(row.id, product_id, product_id).map(item => ({ ...item, provenance: JSON.parse(item.provenance) })) })).filter(group => !product_id || group.memberships.length);
+    return { ok: true, groups };
+  }
+
+  hapaCardInventory(options = {}) {
+    return hapaCardInventoryOverview(this.store, options);
+  }
+
+  hapaCardQuarantine({ status = '', reason_code = '' } = {}) {
+    return { ok: true, quarantine: this.store.db.prepare(`SELECT * FROM card_media_quarantine WHERE (?='' OR status=?) AND (?='' OR reason_code=?) ORDER BY id`).all(status, status, reason_code, reason_code) };
+  }
+
+  hapaCardCatalogStatus() {
+    const summary = this.store.summary();
+    const artifactRoot = `${this.config.root}/data/generated/hapa-card-catalog`;
+    const artifactSummary = existsSync(`${artifactRoot}/summary.json`) ? JSON.parse(readFileSync(`${artifactRoot}/summary.json`, 'utf8')) : null;
+    const manifest = existsSync(`${artifactRoot}/manifest.json`) ? JSON.parse(readFileSync(`${artifactRoot}/manifest.json`, 'utf8')) : null;
+    const validation = existsSync(`${artifactRoot}/validation.json`) ? JSON.parse(readFileSync(`${artifactRoot}/validation.json`, 'utf8')) : null;
+    const snapshots = this.store.db.prepare('SELECT * FROM card_source_snapshots ORDER BY source_family').all().map(row => ({ ...row, summary: JSON.parse(row.summary) }));
+    const lastReceipt = this.store.db.prepare("SELECT * FROM audit_events WHERE action='hapa_card_catalog_import' ORDER BY created_at DESC LIMIT 1").get();
+    return { ok: true, artifact_root: artifactRoot, artifact_available: Boolean(artifactSummary), artifact_summary: artifactSummary, manifest, validation, source_snapshots: snapshots, last_import_receipt: lastReceipt ? { ...lastReceipt, payload: JSON.parse(lastReceipt.payload) } : null, persisted: { products: summary.card_media_pools, offers: summary.card_offers, media_units: summary.card_media_units, quarantine: summary.card_media_quarantine, groups: summary.card_product_groups }, truth_boundary: 'source_backed_products_with_fixture_reference_offers' };
+  }
+
+  semanticQueryPlan(query = {}) {
+    return this.analyticsApi.query(query);
+  }
+
+  crossRoleAnalyticsCorpus(options = {}) { return crossRoleAnalyticsCorpusEnvelope(options); }
+  analyticsApiContract() { return this.analyticsApi.contract(); }
+  analyticsMetrics(options = {}) { return this.analyticsApi.metrics(options); }
+  analyticsDimensions(options = {}) { return this.analyticsApi.dimensions(options); }
+  analyticsExplain(options = {}) { return this.analyticsApi.explain(options); }
+  analyticsCancel(options = {}) { return this.analyticsApi.cancel(options); }
+  analyticsCompileQuestion(input = {}, options = {}) { return this.groundedQuestionCompiler.compile(input, options); }
+  analyticsGroundedAnswer(input = {}) { return this.groundedQuestionCompiler.answer(input); }
+  analyticsDashboardComposer(input = {}) { return createDashboardComposer(input); }
+  analyticsDashboardMigrate(input = {}) { return migrateDashboardLayout(input); }
+  analyticsDashboardSave(snapshot, options = {}) { return this.analyticsConfigSave('dashboard', dashboardSaveInput(snapshot, options)); }
+  analyticsConfigList(kind, options = {}) { return this.analyticsApi.list(kind, options); }
+  analyticsConfigGet(kind, id, options = {}) { return this.analyticsApi.get(kind, id, options); }
+  analyticsConfigSave(kind, input = {}) { return this.analyticsApi.save(kind, input); }
+  analyticsConfigRemove(kind, id, input = {}) { return this.analyticsApi.remove(kind, id, input); }
+  analyticsAgentTools() { return this.analyticsParity.manifest(); }
+  analyticsAgentExecute(action, input = {}) { return this.analyticsParity.execute(action, input); }
+
+  storefrontContract() { return this.storefront.contract(); }
+  storefrontCatalog(options = {}) { return this.storefront.catalog(options); }
+  storefrontProduct(id, sessionKey = '') { return this.storefront.product(id, sessionKey); }
+  storefrontRecommendations(options = {}) { return this.storefront.recommend(options); }
+  storefrontPredictiveSearch(options = {}) { return this.storefront.predictiveSearch(options); }
+  storefrontHydrateProducts(ids = []) { return this.storefront.hydrateProducts(ids); }
+  storefrontConstellation(id, sessionKey = '') { return this.storefront.constellation(id, sessionKey); }
+  storefrontRecordEvent(sessionKey = '', event = {}) { return this.storefront.recordBuyerEvent(sessionKey, event); }
+  storefrontNamedDecks(sessionKey = '') { return this.storefront.namedDeckState(sessionKey); }
+  storefrontNamedDeckCommand(sessionKey = '', command = {}) { return this.storefront.namedDeckCommand(sessionKey, command); }
+  storefrontNamedDeckCompare(sessionKey = '', input = {}) { return this.storefront.namedDeckCompare(sessionKey, input); }
+  storefrontSession(sessionKey = '') { return this.storefront.session(sessionKey); }
+  storefrontCart(sessionKey = '', input = {}) { return this.storefront.cart(sessionKey, input); }
+  storefrontCollection(sessionKey = '', collection = '', input = {}) { return this.storefront.collection(sessionKey, collection, input.action, input.product_id); }
+  storefrontQuote(sessionKey = '', buyer = {}) { return this.storefront.quote(sessionKey, buyer); }
+  storefrontCheckout(sessionKey = '', buyer = {}) { return this.storefront.checkout(sessionKey, buyer); }
+  storefrontPlaceOrder(sessionKey = '', input = {}) { return this.storefront.placeOrder(sessionKey, input); }
+  storefrontOrders(sessionKey = '') { return this.storefront.orders(sessionKey); }
+  storefrontOrder(id, sessionKey = '') { return this.storefront.order(id, sessionKey); }
+  storefrontOwnedVault(sessionKey = '', options = {}) { return this.storefront.ownedVault(sessionKey, options); }
+  storefrontListingProposals(sessionKey = '') { return this.storefront.listingProposals(sessionKey); }
+  storefrontProposeListing(sessionKey = '', input = {}) { return this.storefront.proposeListing(sessionKey, input); }
+  storefrontWithdrawListing(sessionKey = '', proposalId = '') { return this.storefront.withdrawListing(sessionKey, proposalId); }
+  storefrontSourceReveals() {
+    if (!this._storefrontSourceReveals) this._storefrontSourceReveals = buildSourceSpecificRevealSuite({
+      hell_week: buildHellWeekV2Projection(),
+      avatars: this.storefront.catalog({ category: 'avatars', limit: 96 }).products,
+      scene_world: readSceneWorldGraph(),
+      tarot_song: buildTarotSongV2Projection()
+    });
+    return { ok: true, ...structuredClone(this._storefrontSourceReveals) };
+  }
+  storefrontEvents(options = {}) { return this.storefront.events(options); }
+  storefrontMerchandisingOutcomes(options = {}) { return this.storefront.merchandisingOutcomes(options); }
+  storefrontDeleteMerchandisingEvents(options = {}) { return this.storefront.deleteMerchandisingEvents(options); }
+  storefrontOrderMissionControl() { return this.storefront.orderMissionControl(); }
+  storefrontRecordOrderLifecycleFact(sessionKey = '', input = {}) { return this.storefront.recordOrderLifecycleFact(sessionKey, input); }
+  storefrontMedia(id, options = {}) { return this.storefront.mediaRecord(id, options); }
+  storefrontProductMedia(id, options = {}) { return this.storefront.mediaList(id, options); }
+  storefrontMediaReadiness(options = {}) { return this.storefront.readiness(options); }
+
+  /** Extension catalogs add products beside the base catalog; `extension` selects one by id. */
+  hapaCardCatalogExtension(extension = '') {
+    const id = String(extension || '').trim();
+    if (!id) return null;
+    if (id !== TAROT_SONG_EXTENSION_ID) return { ok: false, error: 'unknown_card_catalog_extension', extension: id, known_extensions: [TAROT_SONG_EXTENSION_ID] };
+    return { ok: true, extension: id, artifactRoot: `${this.config.root}/${TAROT_SONG_EXTENSION_DIR}`, generate: generateTarotSongExtensionCatalog };
+  }
+
+  generateHapaCardCatalog({ commit = false, actor = 'local_operator', extension = '' } = {}) {
+    const selected = this.hapaCardCatalogExtension(extension);
+    if (selected && !selected.ok) return selected;
+    const catalog = selected ? selected.generate() : generateCatalog();
+    if (!commit) return { ok: true, dry_run: true, committed: false, summary: catalog.summary, validation: catalog.validation };
+    const artifactRoot = selected ? selected.artifactRoot : `${this.config.root}/data/generated/hapa-card-catalog`;
+    const write = writeCatalogAtomically(catalog, artifactRoot);
+    const loaded = loadGeneratedHapaCardCatalog(artifactRoot);
+    const imported = importGeneratedHapaCardCatalog(this.store, loaded, { actor });
+    if (imported.ok) imported.media_readiness = this.storefrontMediaReadiness({ force: true });
+    return { ...imported, generated: true, artifact_root: write.output_dir, summary: catalog.summary };
+  }
+
+  importHapaCardCatalog({ dry_run = false, actor = 'local_operator', extension = '' } = {}) {
+    const selected = this.hapaCardCatalogExtension(extension);
+    if (selected && !selected.ok) return selected;
+    const root = selected ? selected.artifactRoot : `${this.config.root}/data/generated/hapa-card-catalog`;
+    const result = importGeneratedHapaCardCatalog(this.store, loadGeneratedHapaCardCatalog(root), { dryRun: dry_run, actor });
+    if (!dry_run && result.ok) result.media_readiness = this.storefrontMediaReadiness({ force: true });
+    return result;
+  }
+
   detectDuplicates({ threshold = 0.82, actor = 'local_operator' } = {}) {
     const items = this.store.listItems({ limit: 10000 });
     const candidates = [];
@@ -771,6 +2526,9 @@ export class CatalogCore {
         actual: Number(record.actual ?? record.quantity ?? 0),
         stockout_days: Number(record.stockout_days || 0),
         miss_reason: record.miss_reason || ''
+        ,truth_class: record.truth_class || record.truthClass || 'fixture_reference'
+        ,source_ref: record.source_ref || record.sourceRef || ''
+        ,observed_at: record.observed_at || record.observedAt || record.bucket_end || record.end || nowIso()
       });
       actuals.push(actual);
       const runSummary = latestForecastRunFor(this.store.listForecastRuns(), skuRow.sku, actual.location, actual.channel);
@@ -811,6 +2569,67 @@ export class CatalogCore {
       quality_events: this.store.listForecastQualityEvents(options)
     };
   }
+
+  demandCommandCenter() { return buildDemandCommandCenter({ runs: this.store.listForecastRuns().map(run=>this.store.getForecastRun(run.id)), actuals: this.store.listForecastActuals({limit:10000}), quality_events: this.store.listForecastQualityEvents({limit:10000}), inventory: this.store.listInventory({limit:10000}), overrides: this.store.listForecastOverrides({limit:10000}), purchase_orders: this.store.listForecastPurchaseOrders({limit:10000}) }); }
+  agentConstellationPerformance() { return buildAgentConstellationPerformance({ shells:this.listOperatorShells({limit:5000}).shells, scopes:this.businessScopes({limit:5000}).scopes, forecasts:this.shellForecastRuns({limit:10000}).runs, backtests:this.shellForecastBacktests({limit:10000}).backtests, proposals:this.commercialProposalPacks({limit:10000}).packs, decisions:this.commercialRecords({limit:10000}).records, actions:this.actionRuns({limit:10000}).runs, outcomes:this.outcomes({limit:10000}).outcomes, scorecards:this.agentScorecards({limit:10000}).scorecards, costs:this.agentCosts().costs, economic_scorecards:this.agentEconomicScorecards().scorecards }); }
+  sharedInsightContract(){return this.sharedInsights.contract();}
+  sharedInsightList(options={}){return this.sharedInsights.list(options);}
+  sharedInsight(id){return this.sharedInsights.get(id);}
+  createSharedInsight(input={}){return this.sharedInsights.create(input);}
+  appendSharedInsight(id,input={}){return this.sharedInsights.append(id,input);}
+  compareSharedInsight(id,input={}){return this.sharedInsights.compare(id,input.current_cells||input.currentCells||[]);}
+  localReportContract(){return this.localReports.contract();}
+  localReportSchedules(options={}){return this.localReports.schedules(options);}
+  localReportSchedule(id){return this.localReports.getSchedule(id);}
+  saveLocalReportSchedule(input={}){return this.localReports.save(input);}
+  cloneLocalReportSchedule(id,input={}){return this.localReports.clone(id,input);}
+  pauseLocalReportSchedule(id,input={}){return this.localReports.pause(id,input);}
+  resumeLocalReportSchedule(id,input={}){return this.localReports.resume(id,input);}
+  runLocalReport(id,input={}){return this.localReports.runLocal(id,input);}
+  markLocalReportMissed(id,input={}){return this.localReports.markMissed(id,input);}
+  recoverLocalReportRun(id,input={}){return this.localReports.recover(id,input);}
+  authorizeLocalReportAdapter(id,input={}){return this.localReports.authorizeAdapter(id,input);}
+  localReportRuns(options={}){return this.localReports.runs(options);}
+  dueLocalReports(options={}){return this.localReports.due(options);}
+  cardAnalyticsProjectionContract(){return this.cardAnalyticsProjector.contract();}
+  consumeCardAnalyticsEvents(input={}){return this.cardAnalyticsProjector.consume(input.events||[],{...input,mode:'live'});}
+  backfillCardAnalytics(input={}){return this.cardAnalyticsProjector.backfill(input);}
+  cardAnalyticsProjectionReceipts(){return{ok:true,receipts:this.cardAnalyticsProjector.receipts(),reconciliation:this.cardAnalyticsProjector.reconcile()};}
+  cardAnalyticsProjectionRuns(){return{ok:true,runs:this.cardAnalyticsProjector.runs()};}
+  cardAnalyticsProjectionQuarantine(){return{ok:true,quarantine:this.cardAnalyticsProjector.quarantineRows()};}
+  buildCardAnalyticsQueryCache(input={}){return{ok:true,cache:this.cardAnalyticsProjector.buildQueryCache(input),effects:{source_mutated:false,external_writes:0}};}
+  merchandisingRecommendationIntelligence(){return buildMerchandisingRecommendationIntelligence({events:this.storefrontEvents({limit:10000}).events});}
+  peerHorizon(input={}){return peerHorizonFixture(input);}
+  searchDiscovery(){return searchDiscoveryFixture();}
+  searchDiscoveryProposal(input={}){return draftSearchDiscoveryProposal(this.searchDiscovery(),input);}
+  marketingCreativePerformance(input={}){return marketingCreativeFixture(input);}
+  catalogDigitalShelf(input={}){return catalogDigitalShelfFixture(input);}
+  catalogDigitalShelfRepair(input={}){const model=catalogDigitalShelfFixture({selected_product_id:input.product_id||''});return buildCatalogRepairProposal(model,input);}
+  seasonalProductLifecycle(input={}){return seasonalProductLifecycleFixture(input);}
+  scenarioPlanningStudio(input={}){return scenarioPlanningFixture(input);}
+  scenarioPlanningRevision(input={}){return reviseScenario(scenarioPlanningFixture({selected_scenario_id:input.scenario_id||'scenario:custom'}),input);}
+  scenarioPlanningPromotion(input={}){return promoteScenarioPlan(scenarioPlanningFixture({selected_scenario_id:input.scenario_id||'scenario:custom'}),input);}
+  scenarioPlanningRollback(input={}){return rollbackScenario(scenarioPlanningFixture(),input);}
+  replenishmentPlanning(input={}){return replenishmentPlanningFixture(input);}
+  replenishmentHandoff(input={}){const model=replenishmentPlanningFixture({selected_scenario_id:input.selected_scenario_id||'scenario:canonical',selected_sku_id:input.selected_sku_id||'sku:avatar'});return handoffReplenishmentProposal(model,input);}
+  replenishmentScenarioRevision(input={}){const model=replenishmentPlanningFixture({selected_scenario_id:input.scenario_id||'scenario:custom',selected_sku_id:input.selected_sku_id||'sku:avatar'});return reviseReplenishmentScenario(model,input);}
+  workingCapital(input={}){return workingCapitalFixture(input);}
+  supplierPerformance(input={}){return supplierPerformanceFixture(input);}
+  actionOutcomeLearning(input={}){return actionOutcomeFixture(input);}
+  missionTrajectory(input={}){return missionTrajectoryFixture(input);}
+  missionTargetVersion(input={}){return versionTarget(missionTrajectoryFixture(),input);}
+  watchOscilloscope(input={}){return watchOscilloscopeFixture(input);}
+  watchOscilloscopePreview(input={}){return previewWatch(watchOscilloscopeFixture({selected_rule_id:input.id||''}),input);}
+  watchOscilloscopeToggle(input={}){return toggleWatch(watchOscilloscopeFixture({selected_rule_id:input.id||''}),input);}
+  watchOscilloscopeFalsePositive(input={}){return markTriggerFalsePositive(watchOscilloscopeFixture(),input);}
+  attentionCenter(input={}){return attentionCenterFixture(input);}
+  attentionTransition(input={}){return proposeAttentionTransition(attentionCenterFixture({selected_id:input.id||''}),input);}
+  attentionStageAction(input={}){return stageAttentionAction(attentionCenterFixture({selected_id:input.id||''}),input);}
+  executiveDecisionBrief(input={}){return executiveDecisionFixture(input);}
+  executiveDecisionProposal(input={}){return createDecisionProposal(executiveDecisionFixture({selected_id:input.id||''}),input);}
+  executiveDecisionTriage(input={}){return decisionTriageProposal(executiveDecisionFixture({selected_id:input.id||''}),input);}
+  dataHealthObservatory(input={}){return dataHealthFixture(input);}
+  dataHealthRecovery(input={}){return recoveryProposal(dataHealthFixture({selected_id:input.id||''}),input);}
 
   connectorContracts({ seed = true } = {}) {
     if (seed) {
@@ -881,7 +2700,7 @@ export class CatalogCore {
   hapaCards(options = {}) {
     return {
       ok: true,
-      cards: this.store.listHapaCards(options)
+      cards: this.store.listHapaCards(options).map(card => projectHapaCardProductIdentity(card))
     };
   }
 
@@ -895,13 +2714,13 @@ export class CatalogCore {
       summary: `Upserted Hapa ${card.card_kind} card ${card.name}.`,
       payload: { card }
     });
-    return { ok: true, card };
+    return { ok: true, card: projectHapaCardProductIdentity(card) };
   }
 
   cardPlacements(options = {}) {
     return {
       ok: true,
-      placements: this.store.listHapaCardPlacements(options)
+      placements: this.store.listHapaCardPlacements(options).map(placement => projectHapaCardPlacement(placement))
     };
   }
 
@@ -919,7 +2738,7 @@ export class CatalogCore {
       summary: `Placed ${card.name} as ${placement.role} on ${placement.target_type}:${placement.target_id}.`,
       payload: { placement }
     });
-    return { ok: true, placement };
+    return { ok: true, placement: projectHapaCardPlacement(placement) };
   }
 
   hapaProcesses(options = {}) {
@@ -962,6 +2781,7 @@ export class CatalogCore {
         roleHints,
         identityId: input.identity_id || input.identityId || input.actor || ''
       }))
+      .map(placement => projectHapaCardPlacement(placement))
       .sort((left, right) => left.priority - right.priority || left.id.localeCompare(right.id));
 
     const cardsById = new Map();
@@ -986,7 +2806,8 @@ export class CatalogCore {
         priority: placement.priority,
         target: `${placement.target_type}:${placement.target_id}`,
         skills: placement.card?.skills || [],
-        context: placement.card?.context || {}
+        context: placement.card?.context || {},
+        product_identity: placement.card?.product_identity || null
       })),
       required_reviews: placements
         .filter(placement => placement.decision_mode === 'review_required')
@@ -995,7 +2816,8 @@ export class CatalogCore {
           card_id: placement.card_id,
           name: placement.card?.name,
           role: placement.role,
-          target: `${placement.target_type}:${placement.target_id}`
+          target: `${placement.target_type}:${placement.target_id}`,
+          product_identity: placement.card?.product_identity || null
         })),
       execution_notes: placements.map(placement => cardExecutionNote(placement))
     };
@@ -1025,7 +2847,8 @@ export class CatalogCore {
         name: card.name,
         role: card.role,
         decision_mode: card.decision_mode,
-        target: card.target
+        target: card.target,
+        product_identity: card.product_identity || null
       })),
       required_reviews: requiredReviews,
       execution_context: context.context_bundle,
@@ -2515,6 +4338,7 @@ export class CatalogCore {
     return {
       ok: true,
       summary: this.store.summary(),
+      readiness: this.truthMetrics(),
       schema: this.store.listSchemaMigrations({ limit: 20 }),
       import_review_rows: this.store.listImportReviewRows({ limit: 40 }),
       connector_runs: this.store.listConnectorRuns({ limit: 20 }),
@@ -3008,6 +4832,16 @@ export class CatalogCore {
   runNextCycle(input = {}) {
     const phase = String(input.phase || 'all').trim().toLowerCase();
     const actor = input.actor || 'api_client';
+    if (!this.config.enableLegacyDrain) {
+      return {
+        ok: false,
+        phase,
+        artifacts: [],
+        test_runs: [],
+        error_code: 'synthetic_roadmap_frozen',
+        message: 'Synthetic roadmap artifact generation is frozen. Resolve or explicitly block HCAT-345 through HCAT-352 before enabling the legacy drain override.'
+      };
+    }
     const phases = ['continuation', 'continue', 'phase10+', 'phase-10+', 'pilot-continuation'].includes(phase)
       ? ['pilot_ops', 'agent_ops', 'compliance_admin', 'test_scale', 'pilot_learning']
       : ['review_prep', 'review-prep', 'reviewprep', 'phase15+', 'phase-15+', 'next-review'].includes(phase)
@@ -6027,6 +7861,9 @@ export class CatalogCore {
   }
 
   recordNextArtifact(artifactType, phase, subject, status, payload, evidence = [], actor = 'api_client') {
+    const existing = this.store.listNextCycleArtifacts({ phase, artifact_type: artifactType, limit: 500 })
+      .find(record => record.phase === phase && record.subject === subject);
+    if (existing) return existing;
     return this.store.createNextCycleArtifact({
       artifact_type: artifactType,
       phase,
@@ -6039,6 +7876,9 @@ export class CatalogCore {
   }
 
   recordNextTestRun(testType, status, target, assertions, evidence) {
+    const existing = this.store.listNextCycleTestRuns({ test_type: testType, limit: 500 })
+      .find(record => record.target === target);
+    if (existing) return existing;
     return this.store.createNextCycleTestRun({
       test_type: testType,
       status,
@@ -6715,6 +8555,28 @@ export class CatalogCore {
       { command: 'forecast compare-runs --run-ids <ids>', surface_keys: ['forecast_experiment_compare'], test: 'test/catalog-core.test.mjs' },
       { command: 'forecast plan promote --run-id <id>', surface_keys: ['forecast_plan_of_record'], test: 'test/catalog-core.test.mjs' },
       { command: 'forecast subscriber-payload', surface_keys: ['forecast_subscriber_payload'], test: 'test/catalog-core.test.mjs' },
+      { command: 'shell-forecast contract|runs|get|run|aggregate|backtests|backtest|opportunities', surface_keys: ['shell_forecast_contract', 'shell_forecasts', 'shell_forecast_aggregate', 'shell_forecast_backtests', 'shell_opportunities'], test: 'test/catalog-core.test.mjs' },
+      { command: 'actions sdk|contracts|contract|save-contract|runs|get-run|execute|reconcile|rollback|receipts', surface_keys: ['action_contract_sdk', 'action_contracts', 'action_runs', 'action_receipts'], test: 'test/catalog-core.test.mjs' },
+      { command: 'inventory-plan contract|list|get|generate', surface_keys: ['inventory_purchase_plan_contract', 'inventory_purchase_plans'], test: 'test/catalog-core.test.mjs' },
+      { command: 'proposal-pack contract|list|get|create', surface_keys: ['commercial_proposal_pack_contract', 'commercial_proposal_packs'], test: 'test/catalog-core.test.mjs' },
+      { command: 'councils contract|list|get|save|sessions|session|run', surface_keys: ['agent_council_contract', 'agent_councils', 'agent_council_sessions'], test: 'test/catalog-core.test.mjs' },
+      { command: 'allocation contract|scenarios|get|solve', surface_keys: ['capital_allocation_contract', 'capital_allocation_scenarios'], test: 'test/catalog-core.test.mjs' },
+      { command: 'outcomes contract|list|record; scorecards list|build; earned-autonomy list|evaluate', surface_keys: ['outcome_scorecard_contract', 'outcomes', 'agent_scorecards', 'earned_autonomy_evaluations'], test: 'test/catalog-core.test.mjs' },
+      { command: 'briefs contract|list|get|generate|act', surface_keys: ['agent_daily_brief_contract', 'agent_daily_briefs'], test: 'test/catalog-core.test.mjs' },
+      { command: 'evidence explain --type <type> --id <id>', surface_keys: ['evidence_explain'], test: 'test/catalog-core.test.mjs' },
+      { command: 'inbox contract|list|get|save|act|batch-preview', surface_keys: ['action_inbox_contract', 'action_inbox', 'action_inbox_batch_preview'], test: 'test/catalog-core.test.mjs' },
+      { command: 'notifications contract|digests|generate|transition', surface_keys: ['notification_contract', 'notification_policies', 'agent_digests'], test: 'test/catalog-core.test.mjs' },
+      { command: 'adapters contract|profiles|install-reference|run|reconcile-spend; logistics exceptions|get|save', surface_keys: ['retail_adapter_contract', 'retail_adapter_profiles', 'retail_adapter_runs', 'logistics_exceptions'], test: 'test/catalog-core.test.mjs' },
+      { command: 'sourcing contract|templates|events|save-template|run', surface_keys: ['sourcing_contract', 'sourcing_templates', 'sourcing_events'], test: 'test/catalog-core.test.mjs' },
+      { command: 'marketplace contract|packages|installs|save|preview|validate|transition', surface_keys: ['marketplace_contract', 'marketplace_packages', 'marketplace_installs'], test: 'test/catalog-core.test.mjs' },
+      { command: 'a2a contract|agent-card|tasks|get|send|transition|cancel|updates', surface_keys: ['a2a_contract', 'a2a_agent_card', 'a2a_message_send', 'a2a_tasks'], test: 'test/catalog-core.test.mjs' },
+      { command: 'federation contract|tenants|agreements|artifacts|budgets|actions|save-*|revoke|exchange|delegate-budget|execute', surface_keys: ['federation_contract', 'federation_tenants', 'federation_agreements', 'federation_artifacts', 'federation_budgets', 'federation_actions'], test: 'test/catalog-core.test.mjs' },
+      { command: 'economics contract|costs|record-cost|scorecards|build-scorecard|retirements|retire', surface_keys: ['agent_economics_contract', 'agent_costs', 'agent_economic_scorecards', 'agent_retirements'], test: 'test/catalog-core.test.mjs' },
+      { command: 'workspaces contract|identity-map|rooms|room|stories|control', surface_keys: ['lovable_workspaces_contract', 'agent_operating_rooms', 'agent_identity_scope_map', 'business_outcome_stories'], test: 'test/catalog-core.test.mjs' },
+      { command: 'onboarding list|get|preview|commit', surface_keys: ['onboarding_plans'], test: 'test/catalog-core.test.mjs' },
+      { command: 'decision-room list|get|branch', surface_keys: ['council_decision_rooms'], test: 'test/catalog-core.test.mjs' },
+      { command: 'spend cockpit|preview|commit', surface_keys: ['budget_spend_cockpit', 'budget_reallocations'], test: 'test/catalog-core.test.mjs' },
+      { command: 'scenario list|branch|promote', surface_keys: ['scenario_sandbox'], test: 'test/catalog-core.test.mjs' },
       { command: 'roles list', surface_keys: ['roles'], test: 'test/catalog-core.test.mjs' },
       { command: 'audit search', surface_keys: ['audit_events'], test: 'test/api-smoke.test.mjs' },
       { command: 'market retrieve --upc <upc>', surface_keys: ['market_retrieve'], test: 'test/api-smoke.test.mjs' },
@@ -6739,6 +8601,28 @@ export class CatalogCore {
       { control: 'Inventory view', surface_keys: ['inventory_positions'], test: 'scripts/web-e2e-smoke.mjs' },
       { control: 'Forecast action and view', surface_keys: ['forecast_runs'], test: 'scripts/web-e2e-smoke.mjs' },
       { control: 'Forecast dashboard filters, graph, hybrid table, overrides, and experiments', surface_keys: ['forecast_dashboard', 'forecast_assumption_sets', 'forecast_purchase_orders', 'forecast_overrides', 'forecast_experiments', 'forecast_subscriber_payload'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent scoped forecast, ranked opportunity, freshness, and backtest inspector', surface_keys: ['shell_forecasts', 'shell_opportunities', 'shell_forecast_backtests'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent governed Action Contract receipt and zero-write status inspector', surface_keys: ['action_contracts', 'action_runs', 'action_receipts'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent inventory and purchasing plan inspector', surface_keys: ['inventory_purchase_plans'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent cross-functional commercial proposal-pack inspector', surface_keys: ['commercial_proposal_packs'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent council consensus, dissent, conflict, and child-proposal inspector', surface_keys: ['agent_councils', 'agent_council_sessions'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent capital allocation scenario inspector', surface_keys: ['capital_allocation_scenarios'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent attributed outcome scorecard and earned-autonomy inspector', surface_keys: ['outcomes', 'agent_scorecards', 'earned_autonomy_evaluations'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent daily brief and next-best-action inspector', surface_keys: ['agent_daily_briefs'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Explain-why evidence buttons and redacted drawer', surface_keys: ['evidence_explain'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent governed action inbox and transition history inspector', surface_keys: ['action_inbox'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent digest and exception ritual inspector', surface_keys: ['agent_digests'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent reference adapter, logistics exception, sourcing award, and portable package inspectors', surface_keys: ['retail_adapter_profiles', 'logistics_exceptions', 'sourcing_events', 'marketplace_installs'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'A2A Agent Card, task status, progress, artifact provenance, and cancellation inspector', surface_keys: ['a2a_agent_card', 'a2a_tasks'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Federated tenant, signed artifact, delegated budget, A2A action receipt, and reconciliation inspector', surface_keys: ['federation_tenants', 'federation_artifacts', 'federation_budgets', 'federation_actions'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent cost, net-value, duplicate/idle/uneconomic flag, and retirement-transfer inspector', surface_keys: ['agent_costs', 'agent_economic_scorecards', 'agent_retirements'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Agent operating room with compare, constrain, approve, pause/resume, replay, clone, reassign, and retire controls', surface_keys: ['agent_operating_rooms'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Guided demo, empty, and import-preview onboarding with first-brief landing', surface_keys: ['onboarding_plans'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Accessible agent identity cards and leaf/council scope map', surface_keys: ['agent_identity_scope_map'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Council proposal comparison and explainable constraint branch', surface_keys: ['council_decision_rooms'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Budget and spend cockpit with conflict-aware reallocation preview', surface_keys: ['budget_spend_cockpit', 'budget_reallocations'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Multi-lever commercial scenario branch and governed proposal-set promotion', surface_keys: ['scenario_sandbox'], test: 'scripts/web-e2e-smoke.mjs' },
+      { control: 'Expected-to-realized business activity and learning story', surface_keys: ['business_outcome_stories'], test: 'scripts/web-e2e-smoke.mjs' },
       { control: 'Market lookup panel', surface_keys: ['market_retrieve', 'amazon_listing_retrieve', 'market_prices', 'market_listing'], test: 'scripts/web-e2e-smoke.mjs' },
       { control: 'Workbench view', surface_keys: ['import_mappings', 'import_mapping_preview', 'connector_contracts', 'performance_reports'], test: 'scripts/web-e2e-smoke.mjs' },
       { control: 'Quality view', surface_keys: ['quality_rules', 'quality_work_orders', 'forecast_quality'], test: 'scripts/web-e2e-smoke.mjs' },
@@ -6798,11 +8682,23 @@ export class CatalogCore {
     return {
       ok: true,
       docs: [
+        { id: 'INDEX', path: 'docs/INDEX.md', title: '.hapaCatalog Documentation Index', covers: ['all_public_surfaces', 'truth_and_authority', 'operations', 'release'] },
+        { id: 'SURFACE_CENSUS', path: 'docs/SURFACE_CENSUS.json', title: 'Generated Surface Census', covers: ['api_routes', 'cli_commands', 'ui_views', 'storefront_universes', 'contracts', 'verification_scripts'] },
         { id: 'README', path: 'README.md', title: '.hapaCatalog README', covers: ['health', 'capabilities', 'summary', 'items', 'demo_catalog_import', 'next_cycle_run'] },
         { id: 'API', path: 'docs/API.md', title: 'API', covers: Object.keys(this.capabilities().endpoints) },
+        { id: 'API_REFERENCE', path: 'docs/API_REFERENCE.md', title: 'Generated API Route Reference', covers: ['all_declared_http_routes'] },
+        { id: 'CLI', path: 'docs/CLI.md', title: 'Generated CLI Command Reference', covers: ['all_declared_cli_commands'] },
+        { id: 'FEATURE_GUIDE', path: 'docs/HAPA_CATALOG_FEATURE_GUIDE.md', title: 'Feature Description and How-To', covers: ['card_multiverse_query', 'storefront_decks', 'storefront_owned', 'analytics_contract', 'guide'] },
+        { id: 'AGENT_NATIVE_OPERATING_MODEL', path: 'docs/AGENT_NATIVE_OPERATING_MODEL.md', title: 'Agent-Native Operating Model', covers: ['operator_shell_contract', 'operator_shells', 'operator_shell_lattice', 'business_scopes', 'commercial_records', 'agent_authority_contract', 'agent_authority_rules', 'agent_authority_evaluate', 'agent_budgets', 'signal_contract', 'signals', 'signal_subscriptions', 'signal_deliveries', 'autonomy_contract', 'autonomy_programs', 'autonomy_replays', 'market_intelligence_contract', 'market_facts', 'market_theses', 'market_briefings', 'shell_forecast_contract', 'shell_forecasts', 'shell_forecast_aggregate', 'shell_forecast_backtests', 'shell_opportunities', 'action_contract_sdk', 'action_contracts', 'action_runs', 'action_receipts', 'agent_native_demo_seed'] },
         { id: 'HAPA_CARD_PLACEMENT', path: 'docs/HAPA_CARD_PLACEMENT.md', title: 'Hapa Card Placement', covers: ['hapa_cards', 'hapa_card_placements', 'hapa_processes', 'hapa_decision_run'] },
+        { id: 'STOREFRONT', path: 'docs/STOREFRONT.md', title: 'Hapa Card Storefront', covers: ['storefront_contract', 'storefront_catalog', 'storefront_predictive_search', 'storefront_constellation', 'storefront_products', 'storefront_product_media', 'storefront_recommendations', 'storefront_session', 'storefront_decks', 'storefront_owned', 'storefront_source_reveals', 'storefront_merchandising_outcomes', 'storefront_cart', 'storefront_checkout', 'storefront_orders'] },
+        { id: 'CARD_MULTIVERSE_QUERY', path: 'docs/HAPA_CARD_MULTIVERSE_QUERY.md', title: 'Hapa Card Multiverse Query', covers: ['card_multiverse_query_contract', 'card_multiverse_query'] },
+        { id: 'ANALYTICS', path: 'docs/ANALYTICS_API.md', title: 'Governed Analytics API', covers: ['analytics_contract', 'analytics_context', 'analytics_navigation', 'analytics_metrics', 'analytics_dimensions', 'analytics_query', 'analytics_explain', 'analytics_saved_queries', 'analytics_dashboards', 'analytics_watches', 'analytics_local_reports', 'analytics_data_health'] },
         { id: 'CONNECTORS', path: 'docs/CONNECTORS.md', title: 'Connector Contracts', covers: ['connector_contracts', 'connector_runs', 'market_retrieve', 'amazon_listing_retrieve'] },
-        { id: 'FEATURE_PARITY', path: 'docs/FEATURE_PARITY.md', title: 'Feature Parity', covers: ['health', 'capabilities', 'items', 'ops', 'kanban_board', 'demo_catalog_fixture', 'demo_catalog_import', 'forecast_dashboard', 'forecast_experiments'] },
+        { id: 'FEATURE_PARITY', path: 'docs/FEATURE_PARITY.md', title: 'Feature Parity', covers: ['health', 'capabilities', 'items', 'ops', 'kanban_board', 'demo_catalog_fixture', 'demo_catalog_import', 'forecast_dashboard', 'forecast_experiments', 'shell_forecasts', 'shell_opportunities'] },
+        { id: 'LOVABLE_DESIGN_ACCEPTANCE', path: 'docs/LOVABLE_DESIGN_ACCEPTANCE.md', title: 'Lovable Agent Product Design Acceptance', covers: ['lovable_workspaces_contract', 'agent_operating_rooms', 'agent_identity_scope_map', 'onboarding_plans', 'council_decision_rooms', 'budget_spend_cockpit', 'scenario_sandbox', 'business_outcome_stories'] },
+        { id: 'GOLDEN_PATH_VERIFICATION', path: 'docs/GOLDEN_PATH_VERIFICATION.md', title: 'Lovable Golden Path Verification', covers: ['agent_native_demo_golden_path', 'agent_operating_rooms', 'action_inbox', 'action_runs', 'outcomes', 'business_outcome_stories', 'kanban_board'] },
+        { id: 'AGENT_NATIVE_V1_RELEASE_PACKET', path: 'docs/AGENT_NATIVE_V1_RELEASE_PACKET.md', title: 'Agent-Native Lovable v0.1.0 Release Packet', covers: ['lovable_workspaces_contract', 'agent_native_demo_golden_path', 'agent_operating_rooms', 'onboarding_plans', 'council_decision_rooms', 'budget_spend_cockpit', 'scenario_sandbox', 'business_outcome_stories', 'kanban_board'] },
         { id: 'PERFORMANCE', path: 'docs/PERFORMANCE.md', title: 'Performance Targets', covers: ['performance_reports'] },
         { id: 'OPERATOR_GUIDE', path: 'docs/OPERATOR_GUIDE.md', title: 'Web And Desktop Operator Guide', covers: ['summary', 'items', 'forecast_dashboard', 'kanban_board', 'ops', 'hapa_cards', 'demo_catalog_import'] },
         { id: 'SCREENSHOT_CHECKLIST', path: 'docs/SCREENSHOT_CHECKLIST.md', title: 'Review Screenshot Checklist', covers: ['items', 'kanban_board', 'ops', 'hapa_cards', 'market_listing'] },
@@ -6842,14 +8738,6 @@ export class CatalogCore {
     const desktop = this.createDesktopPackage({ actor: 'self_test' });
     const lineage = this.createLineageExport({ dataset: 'catalog_items', actor: 'self_test' });
     const backup = this.runBackup({ actor: 'self_test' });
-    const nextCycle = this.runNextCycle({ phase: 'all', actor: 'self_test' });
-    const reviewPrep = this.runNextCycle({ phase: 'review-prep', actor: 'self_test' });
-    const reviewExecution = this.runNextCycle({ phase: 'review-execution', actor: 'self_test' });
-    const reviewReadout = this.runNextCycle({ phase: 'review-readout', actor: 'self_test' });
-    const reviewAlpha = this.runNextCycle({ phase: 'review-alpha', actor: 'self_test' });
-    const reviewNext = this.runNextCycle({ phase: 'review-next', actor: 'self_test' });
-    const reviewOperating = this.runNextCycle({ phase: 'review-operating', actor: 'self_test' });
-    const parityDocsUi = this.runNextCycle({ phase: 'parity-docs-ui', actor: 'self_test' });
     const ops = this.opsOverview();
     const steps = [
       { name: 'health', ok: this.health().ok },
@@ -6872,14 +8760,7 @@ export class CatalogCore {
       { name: 'ops_desktop_package', ok: desktop.ok },
       { name: 'ops_lineage_export', ok: lineage.ok },
       { name: 'ops_backup_run', ok: backup.ok },
-      { name: 'next_cycle_drain', ok: nextCycle.ok && nextCycle.artifacts.length >= 28 && nextCycle.test_runs.length >= 5, data: { artifacts: nextCycle.artifacts.length, test_runs: nextCycle.test_runs.length } },
-      { name: 'review_prep_drain', ok: reviewPrep.ok && reviewPrep.artifacts.length >= 25 && reviewPrep.test_runs.length >= 5, data: { artifacts: reviewPrep.artifacts.length, test_runs: reviewPrep.test_runs.length } },
-      { name: 'review_execution_drain', ok: reviewExecution.ok && reviewExecution.artifacts.length >= 25 && reviewExecution.test_runs.length >= 5, data: { artifacts: reviewExecution.artifacts.length, test_runs: reviewExecution.test_runs.length } },
-      { name: 'review_readout_drain', ok: reviewReadout.ok && reviewReadout.artifacts.length >= 25 && reviewReadout.test_runs.length >= 5, data: { artifacts: reviewReadout.artifacts.length, test_runs: reviewReadout.test_runs.length } },
-      { name: 'review_alpha_drain', ok: reviewAlpha.ok && reviewAlpha.artifacts.length >= 25 && reviewAlpha.test_runs.length >= 5, data: { artifacts: reviewAlpha.artifacts.length, test_runs: reviewAlpha.test_runs.length } },
-      { name: 'review_next_drain', ok: reviewNext.ok && reviewNext.artifacts.length >= 25 && reviewNext.test_runs.length >= 5, data: { artifacts: reviewNext.artifacts.length, test_runs: reviewNext.test_runs.length } },
-      { name: 'review_operating_drain', ok: reviewOperating.ok && reviewOperating.artifacts.length >= 25 && reviewOperating.test_runs.length >= 5, data: { artifacts: reviewOperating.artifacts.length, test_runs: reviewOperating.test_runs.length } },
-      { name: 'parity_docs_ui_drain', ok: parityDocsUi.ok && parityDocsUi.artifacts.length >= 25 && parityDocsUi.test_runs.length >= 5, data: { artifacts: parityDocsUi.artifacts.length, test_runs: parityDocsUi.test_runs.length } },
+      { name: 'synthetic_roadmap_freeze', ok: this.truthMetrics().synthetic_roadmap.frozen || this.config.enableLegacyDrain, data: this.truthMetrics().synthetic_roadmap },
       { name: 'ops_overview', ok: ops.ok && ops.summary.backup_runs >= 1 },
       { name: 'authz_denial', ok: this.authorize('supplier_demo', 'catalog:write').ok === false },
       { name: 'telemetry', ok: this.telemetry().ok }
@@ -7519,3 +9400,5 @@ function moneyToNumber(value) {
 export function createCore(options = {}) {
   return new CatalogCore(options);
 }
+
+function certifiedMetricRegistry(root){const fixture=JSON.parse(readFileSync(`${root}/data/fixtures/hapa_cross_domain_certified_metrics.json`,'utf8')),registry=new GovernedMetricRegistry();for(const entry of buildCertifiedMetricCatalog(fixture).entries)registry.register(entry.metric);return registry;}

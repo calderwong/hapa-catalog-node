@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>.hapaCatalog · Projection Observatory</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="projection-observatory.css">
+  <link rel="stylesheet" href="projection-observatory-layout.css">
+</head>
+<body>
+  <a class="skip" href="#observatory">Skip to observatory</a>
+  <header class="topbar">
+    <div><p class="eyebrow">.hapaCatalog / Operations</p><h1>Projection Observatory</h1></div>
+    <div class="head-status" aria-label="Projection freshness"><span></span><div><b>Event head 2,431</b><small>0 external writes · last-known-good ready</small></div></div>
+  </header>
+  <main id="observatory" tabindex="-1">
+    <section class="event-rail panel" aria-labelledby="eventTitle">
+      <div><p class="eyebrow">Event head / lag</p><h2 id="eventTitle">The Card stream is reconciled</h2><p>Trace one domain event through cache invalidation, replay, and resident buyer read models.</p></div>
+      <div class="rail-metrics"><article><small>Watermark</small><b id="watermark">2,431</b></article><article><small>Event lag</small><b id="eventLag">0</b></article><article><small>Variance</small><b id="variance">0</b></article><article><small>Freshness</small><b id="freshness">Fresh</b></article></div>
+      <button id="traceEvent">Trace event 2,431</button>
+    </section>
+
+    <section aria-labelledby="modelsTitle">
+      <div class="section-head"><div><p class="eyebrow">Operational read models</p><h2 id="modelsTitle">Eight projections, one visible checkpoint</h2></div><div class="lane-key"><span class="typed">Typed lineage</span><span class="suggested">Recommendation only</span></div></div>
+      <div id="modelGrid" class="model-grid" role="list"></div>
+    </section>
+
+    <section class="work-grid">
+      <article class="panel reconciliation" aria-labelledby="reconcileTitle"><p class="eyebrow">ID / count reconciliation</p><h2 id="reconcileTitle">Variance matrix</h2><div class="table-wrap"><table><thead><tr><th>Projection</th><th>Expected</th><th>Actual</th><th>Variance</th></tr></thead><tbody id="reconcileRows"></tbody></table></div><p class="seal" id="reconcileSeal">All expected IDs present · zero unexpected IDs</p></article>
+      <article class="panel graph" aria-labelledby="graphTitle"><p class="eyebrow">Index dependency graph</p><h2 id="graphTitle">Invalidation lanes</h2><div class="lane-toggle" role="group" aria-label="Relationship lane"><button data-lane="lineage" aria-pressed="true">Typed lineage</button><button data-lane="similarity" aria-pressed="false">Similarity</button></div><div id="dependencyGraph"></div></article>
+    </section>
+
+    <section class="replay panel" aria-labelledby="replayTitle">
+      <div class="section-head"><div><p class="eyebrow">Replay / rebuild console</p><h2 id="replayTitle">Checkpoint recovery</h2></div><div class="versions"><span>provider v7</span><span>index v3</span><span>strategy v2</span></div></div>
+      <div class="replay-path" id="replayPath" aria-label="Rebuild path"></div>
+      <div class="replay-actions"><label>From checkpoint <select id="checkpoint"><option value="2400">2,400 · 31 events</option><option value="2380">2,380 · 51 events</option><option value="0">Genesis · 2,431 events</option></select></label><button id="rebuild">Rebuild projections</button><button id="degrade" class="secondary">Preview degraded recovery</button></div>
+      <p id="replayStatus" class="status" aria-live="polite">Ready. Rebuilds are local and replayable.</p>
+    </section>
+
+    <section class="inspector panel" aria-labelledby="inspectorTitle">
+      <div class="section-head"><div><p class="eyebrow">Projection inspector</p><h2 id="inspectorTitle">Browse · selected resident model</h2></div><label>State lab <select id="stateLab"><option>ready</option><option>loading</option><option>empty</option><option>partial</option><option>stale</option><option>offline</option><option>error</option><option>mixed_truth</option><option>privacy_suppressed</option></select></label></div>
+      <div class="view-tabs" role="tablist" aria-label="Projection representations"></div>
+      <pre id="viewPanel" role="tabpanel" tabindex="0"></pre>
+      <p id="stateMessage" class="state-message" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="projection-observatory.js"></script>
+</body>
+</html>

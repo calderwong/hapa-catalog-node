@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-catalog-product.v2.schema.json",
+  "title": "Hapa Card Multiverse Catalog Envelope v2",
+  "description": "Source-visible, commerce-neutral Card identity envelope. It augments rather than re-keys v1 products and keeps classification, truth, lineage, collection, equip, and offer axes orthogonal.",
+  "type": "object",
+  "required": ["schema_version", "identity", "source", "classification", "truth", "evolution", "relationships", "collections", "commerce", "provenance"],
+  "properties": {
+    "schema_version": { "const": "hapa.card-catalog-product.v2" },
+    "identity": {
+      "type": "object",
+      "required": ["product_id", "source_record_id", "name", "aliases", "legacy_v1"],
+      "properties": {
+        "product_id": { "$ref": "#/$defs/non_empty_string" },
+        "source_record_id": { "$ref": "#/$defs/non_empty_string" },
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "aliases": { "$ref": "#/$defs/string_set" },
+        "legacy_v1": {
+          "type": ["object", "null"],
+          "required": ["product_id", "sku_id", "sku"],
+          "properties": {
+            "product_id": { "$ref": "#/$defs/non_empty_string" },
+            "sku_id": { "$ref": "#/$defs/non_empty_string" },
+            "sku": { "$ref": "#/$defs/non_empty_string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["provider_id", "source_family", "native_schema", "native_path", "source_role"],
+      "properties": {
+        "provider_id": { "$ref": "#/$defs/non_empty_string" },
+        "source_family": { "$ref": "#/$defs/non_empty_string" },
+        "native_schema": { "$ref": "#/$defs/non_empty_string" },
+        "native_path": { "type": ["string", "null"] },
+        "source_role": { "enum": ["system_of_record", "projection", "derivative", "pointer", "unknown"] }
+      },
+      "additionalProperties": false
+    },
+    "classification": {
+      "type": "object",
+      "required": ["schema_kind", "semantic_type", "media_subtype"],
+      "properties": {
+        "schema_kind": { "$ref": "#/$defs/schema_kind" },
+        "semantic_type": { "$ref": "#/$defs/non_empty_string" },
+        "media_subtype": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "truth": {
+      "type": "object",
+      "required": ["canon", "formation", "declared_rarity"],
+      "properties": {
+        "canon": {
+          "type": "object",
+          "required": ["state", "evidence"],
+          "properties": {
+            "state": { "enum": ["canon", "non_canon", "derived", "disputed", "unknown"] },
+            "evidence": { "$ref": "#/$defs/string_set" }
+          },
+          "additionalProperties": false
+        },
+        "formation": {
+          "type": "object",
+          "required": ["grade", "evidence"],
+          "properties": {
+            "grade": { "enum": ["raw", "forming", "formed", "refined", "masterwork", "unknown", "not_applicable"] },
+            "evidence": { "$ref": "#/$defs/string_set" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "grade": { "not": { "enum": ["unknown", "not_applicable"] } } } },
+              "then": { "properties": { "evidence": { "minItems": 1 } } }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "declared_rarity": {
+          "type": "object",
+          "required": ["label", "declared_by"],
+          "properties": {
+            "label": { "type": ["string", "null"] },
+            "declared_by": { "type": ["string", "null"] }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "label": { "type": "string" } } },
+              "then": { "properties": { "declared_by": { "type": "string", "minLength": 1 } } }
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "evolution": {
+      "type": "object",
+      "required": ["state", "forge_state", "edition", "revision"],
+      "properties": {
+        "state": { "enum": ["draft", "stable", "evolving", "deprecated", "archived", "unknown"] },
+        "forge_state": { "enum": ["unforged", "candidate", "forging", "forged", "failed", "not_applicable", "unknown"] },
+        "edition": { "type": ["string", "null"] },
+        "revision": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "relationships": {
+      "type": "object",
+      "required": ["parents", "children", "assets", "derived_from"],
+      "properties": {
+        "parents": { "$ref": "#/$defs/references" },
+        "children": { "$ref": "#/$defs/references" },
+        "assets": { "$ref": "#/$defs/references" },
+        "derived_from": { "$ref": "#/$defs/references" }
+      },
+      "additionalProperties": false
+    },
+    "collections": {
+      "type": "object",
+      "required": ["source_sets", "buyer_decks"],
+      "properties": {
+        "source_sets": { "$ref": "#/$defs/string_set" },
+        "buyer_decks": { "$ref": "#/$defs/string_set" }
+      },
+      "additionalProperties": false
+    },
+    "commerce": {
+      "type": "object",
+      "required": ["mode", "separately_offerable", "equip_eligible", "availability_state", "offer_ids"],
+      "properties": {
+        "mode": { "enum": ["browse_only", "equip_only", "bundled_asset", "separately_offerable"] },
+        "separately_offerable": { "type": "boolean" },
+        "equip_eligible": { "type": "boolean" },
+        "availability_state": { "enum": ["available", "unavailable", "restricted", "unknown", "not_applicable"] },
+        "offer_ids": { "$ref": "#/$defs/string_set" }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["truth_status", "source_fingerprint", "observed_at", "source_mutated"],
+      "properties": {
+        "truth_status": { "enum": ["source_backed", "fixture_reference", "derived", "unknown"] },
+        "source_fingerprint": { "type": ["string", "null"] },
+        "observed_at": { "type": ["string", "null"], "format": "date-time" },
+        "source_mutated": { "const": false }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "string_set": { "type": "array", "items": { "$ref": "#/$defs/non_empty_string" }, "uniqueItems": true },
+    "schema_kind": { "enum": ["avatar", "item", "object", "scene", "place", "episode", "volume", "tarot_card", "song", "set", "deck", "skill", "node", "quest", "protocol", "media_derivative", "pointer", "unknown"] },
+    "reference": {
+      "type": "object",
+      "required": ["id", "provider_id", "relationship", "truth_status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/non_empty_string" },
+        "provider_id": { "type": ["string", "null"] },
+        "relationship": { "type": ["string", "null"] },
+        "truth_status": { "enum": ["source_backed", "fixture_reference", "derived", "unknown"] }
+      },
+      "additionalProperties": false
+    },
+    "references": { "type": "array", "items": { "$ref": "#/$defs/reference" } }
+  },
+  "additionalProperties": false
+}

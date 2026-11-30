@@ -1,0 +1,40 @@
+{
+  "schema_version": "hapa.card-authority-map.v1",
+  "contexts": [
+    {"id":"native_providers","system_of_record":"provider_specific","owns":["native_cards","native_assets","native_relationships"],"reads":[],"consistency":"provider_native","transaction_boundary":"provider runtime/store","write_policy":"provider owned; Catalog read-only"},
+    {"id":"provider_registry_ingestion","system_of_record":"hapa-catalog-node","owns":["provider_manifests","snapshots","cursors","quarantine"],"reads":["native_providers"],"consistency":"eventual_replayable","transaction_boundary":"Catalog ingestion transaction","write_policy":"Catalog registry/checkpoint state only"},
+    {"id":"identity_lineage","system_of_record":"hapa-catalog-node","owns":["projection_ids","identity_decisions","typed_edges","edition_history"],"reads":["provider_registry_ingestion"],"consistency":"append_only_local","transaction_boundary":"Catalog identity decision","write_policy":"reversible Catalog mappings only"},
+    {"id":"catalog_commerce","system_of_record":"hapa-catalog-node","owns":["products","skus","offers","parties","eligibility","stock","orders","entitlements"],"reads":["identity_lineage"],"consistency":"strong_local","transaction_boundary":"Catalog commerce database transaction","write_policy":"Catalog database only"},
+    {"id":"composition","system_of_record":"hapa-catalog-node","owns":["buyer_decks","builds","recipes","compatibility_results","equip_proposals"],"reads":["identity_lineage","catalog_commerce"],"consistency":"strong_local","transaction_boundary":"revisioned composition aggregate","write_policy":"local composition; upstream proposal only"},
+    {"id":"experience_merchandising","system_of_record":"hapa-catalog-node","owns":["buyer_state","storefront_read_models","shelf_publications"],"reads":["identity_lineage","catalog_commerce","composition"],"consistency":"eventual_replayable","transaction_boundary":"versioned buyer/shelf state","write_policy":"Catalog experience state only"},
+    {"id":"analytics","system_of_record":"hapa-catalog-node","owns":["facts","dimensions","metrics","queries","charts","reports","snapshots"],"reads":["identity_lineage","catalog_commerce","composition","experience_merchandising"],"consistency":"eventual_replayable","transaction_boundary":"side-effect-free analytic read/projection","write_policy":"analytic facts/cache/snapshots only"},
+    {"id":"governance_operations","system_of_record":"hapa-catalog-node","owns":["audit","feature_flags","health","backup_restore","rollback"],"reads":["provider_registry_ingestion","identity_lineage","catalog_commerce","composition","analytics"],"consistency":"append_only_local","transaction_boundary":"Catalog governance/audit transaction","write_policy":"local control state only"}
+  ],
+  "datum_authorities": [
+    {"datum":"avatar_item_scene_tarot_song_inventory","authority":"hapa-avatar-builder","source_role":"authority","catalog_projection":"read_only_versioned_projection","conflict_policy":"preserve provider claim and typed conflict"},
+    {"datum":"hell_week_card_run_forge_history","authority":"hapa-dev-proto-hypercore","source_role":"authority","catalog_projection":"wiki accepted mirror plus SQLite drift evidence","conflict_policy":"Hypercore/provider evidence wins; never add projections"},
+    {"datum":"dev_proto_wiki","authority":"hapa-dev-proto-hypercore","source_role":"accepted_mirror","catalog_projection":"read_only Storefront mirror","conflict_policy":"emit drift"},
+    {"datum":"dev_proto_sqlite","authority":"hapa-dev-proto-hypercore","source_role":"rebuildable_projection","catalog_projection":"drift and reconciliation only","conflict_policy":"never silently promote projection"},
+    {"datum":"avatar_generated_media_lineage","authority":"hapa-avatar-node","source_role":"authority","catalog_projection":"sanitized enrichment","conflict_policy":"explicit provider IDs/evidence only"},
+    {"datum":"lore_canon_claims","authority":"attributed_lore_provider_or_human","source_role":"enrichment","catalog_projection":"attributed claim","conflict_policy":"preserve missing disputed provider-specific and superseded states"},
+    {"datum":"standard_evaluation_and_attestation","authority":"hapa-anvil-node_and_consul-node-proto","source_role":"evidence","catalog_projection":"external report/receipt","conflict_policy":"never auto-change identity canon quality or commerce"},
+    {"datum":"cross_source_catalog_identity","authority":"hapa-catalog-node","source_role":"catalog_owner","catalog_projection":"reversible Storefront-scope mapping","conflict_policy":"evidence queue; no title-only merge"},
+    {"datum":"commerce_and_composition","authority":"hapa-catalog-node","source_role":"catalog_owner","catalog_projection":"native local record","conflict_policy":"versioned eligibility and revisioned commands"},
+    {"datum":"analytics","authority":"hapa-catalog-node","source_role":"catalog_owner","catalog_projection":"governed side-effect-free facts and results","conflict_policy":"truth/freshness/lineage remain explicit"}
+  ],
+  "proposed_nodes": [
+    {"id":"name-card-identity-node","status":"proposed_scaffold","blocking":false,"extraction_gate":["multi_consumer_demand","independent_lifecycle_or_security_boundary","id_preserving_migration_and_rollback"]},
+    {"id":"card-library-node","status":"proposed_scaffold","blocking":false,"extraction_gate":["multi_consumer_demand","independent_lifecycle_or_security_boundary","id_preserving_migration_and_rollback"]},
+    {"id":"wormhole-ingestion-node","status":"proposed_scaffold","blocking":false,"extraction_gate":["multi_consumer_demand","independent_lifecycle_or_security_boundary","id_preserving_migration_and_rollback"]}
+  ],
+  "invariants": [
+    "native_card_identity_is_not_commerce_identity",
+    "source_set_is_not_buyer_deck",
+    "recommendation_similarity_is_not_lineage",
+    "provider_outage_is_not_deletion",
+    "evaluation_attestation_and_commerce_acceptance_are_distinct",
+    "discovery_compatibility_sellability_and_ownership_are_distinct",
+    "analytics_has_no_action_authority",
+    "external_sources_are_read_only_by_default"
+  ]
+}

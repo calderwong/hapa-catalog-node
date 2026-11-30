@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.management-work-graph.v1.schema.json",
+  "title": "Hapa Management Work Graph v1",
+  "type": "object",
+  "required": ["contract", "id", "name", "context_ref", "nodes", "edges", "current_node_ids", "render_contract", "truth_boundary", "updated_at"],
+  "properties": {
+    "contract": { "const": "hapa.management-work-graph.v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "context_ref": { "$ref": "#/$defs/objectRef" },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "stage", "label", "object_ref", "owner_assignment_ref", "state", "state_label", "state_icon", "input_refs", "output_refs", "deadline", "receipt_refs", "provenance", "next_transition_ids"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "stage": { "$ref": "#/$defs/stage" },
+          "label": { "type": "string", "minLength": 1 },
+          "object_ref": { "$ref": "#/$defs/objectRef" },
+          "owner_assignment_ref": { "$ref": "#/$defs/objectRef" },
+          "state": { "enum": ["idle", "active", "selected", "channeling", "cooldown", "disabled", "blocked", "error", "triumphant"] },
+          "state_label": { "type": "string", "minLength": 1 },
+          "state_icon": { "type": "string", "minLength": 1 },
+          "input_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } },
+          "output_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } },
+          "deadline": { "type": ["string", "null"], "format": "date-time" },
+          "receipt_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } },
+          "provenance": {
+            "type": "object",
+            "required": ["source_refs", "record_owner", "truth_class", "updated_at"],
+            "properties": {
+              "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/objectRef" } },
+              "record_owner": { "type": "string", "minLength": 1 },
+              "truth_class": { "enum": ["verified_fact", "assumption", "agent_recommendation", "committed_action", "external_receipt", "measured_outcome", "fixture_proof", "scaffold", "live_integration", "production_evidence"] },
+              "updated_at": { "type": "string", "format": "date-time" }
+            },
+            "additionalProperties": false
+          },
+          "next_transition_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+        },
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to", "transition", "state", "reason", "authority_ref", "evidence_refs"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "transition": { "enum": ["advance", "exception", "dissent", "rollback", "supersede", "handoff", "retry", "skip"] },
+          "state": { "enum": ["available", "queued", "working", "requires_review", "blocked", "complete", "superseded", "error"] },
+          "reason": { "type": "string", "minLength": 1 },
+          "authority_ref": { "$ref": "#/$defs/objectRef" },
+          "evidence_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "current_node_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+    "render_contract": {
+      "type": "object",
+      "required": ["stable_ids", "same_truth_all_presentations", "presentations", "accessible_edge_list"],
+      "properties": {
+        "stable_ids": { "const": true },
+        "same_truth_all_presentations": { "const": true },
+        "presentations": { "type": "array", "items": { "enum": ["graph", "timeline", "table", "json"] }, "minItems": 4, "uniqueItems": true },
+        "accessible_edge_list": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "truth_boundary": {
+      "type": "object",
+      "required": ["implicit_writes", "human_gate_project_blocker"],
+      "properties": {
+        "implicit_writes": { "const": 0 },
+        "human_gate_project_blocker": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "stage": { "enum": ["signal", "analysis", "forecast", "proposal", "council", "allocation", "simulation", "action", "acknowledgement", "outcome", "learning"] },
+    "objectRef": {
+      "type": "object",
+      "required": ["contract", "id"],
+      "properties": {
+        "contract": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

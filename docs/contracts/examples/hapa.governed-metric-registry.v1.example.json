@@ -1,0 +1,129 @@
+{
+  "contract_id": "hapa.governed-metric-registry.v1",
+  "common": {
+    "truth": { "class": "fixture_proof", "completeness": "complete", "confidence": 1 },
+    "freshness": { "status": "fresh", "as_of": "2026-07-10T12:00:00.000Z", "policy_seconds": 86400 },
+    "lineage": {
+      "source_refs": ["hapa://source/hcat-608-metric-fixture"],
+      "strategy_id": "hapa://strategy/governed-metric-registration",
+      "strategy_version": "1.0.0",
+      "transformation_digest": "sha256:hcat608-fixture"
+    },
+    "created_at": "2026-07-10T10:00:00.000Z",
+    "updated_at": "2026-07-10T12:00:00.000Z"
+  },
+  "metric_seeds": [
+    {
+      "id": "hapa://analytics/metric/net-revenue", "version": "1.0.0", "name": "Net revenue", "description": "Recognized merchandise revenue before refund correction.",
+      "question_aliases": ["How much did we sell?", "What is net revenue?"], "domain": "commerce",
+      "expression": "sum(order_line.net_revenue)", "aggregation": "sum",
+      "numerator": { "expression": "sum(order_line.net_revenue)", "semantic_role": "value" },
+      "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+      "additivity": { "classification": "additive", "across_dimensions": ["product", "channel", "time"], "across_time": true, "reason": "Recognized line revenue sums across declared slices." },
+      "entity_grain": "commerce_order_line", "time_grain": "day",
+      "null_behavior": { "input_null": "reject", "empty_set": "zero" },
+      "zero_behavior": { "meaning": "No recognized revenue in scope.", "denominator_zero": "unsupported" },
+      "unit": { "code": "USD", "kind": "currency" }, "format": { "style": "currency", "decimals": 2, "scale": 1 },
+      "dimensions": [
+        { "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Product is present on every order-line fact." },
+        { "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Channel is present on every order-line fact." },
+        { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "requires_filter", "reason": "Cohort requires an authorized, non-suppressed customer join." },
+        { "dimension_ref": "hapa://analytics/dimension/location", "status": "incompatible", "reason": "Order-line recognition has no authoritative fulfillment-location allocation." }
+      ],
+      "owner": { "identity_ref": "hapa://agent/commerce-steward", "team": "commerce" },
+      "sensitivity": { "class": "internal", "reason": "Commercial performance is internal operating data." },
+      "certification": { "status": "uncertified", "certifier_ref": null, "certified_at": null, "evidence_refs": [] },
+      "lifecycle": { "state": "draft", "reason": "Awaiting refund treatment evidence.", "effective_at": "2026-07-10T10:00:00.000Z", "successor_ref": null },
+      "usage_lineage": ["hapa://analytics/query/commerce-overview"]
+    },
+    {
+      "id": "hapa://analytics/metric/net-revenue", "version": "2.0.0", "name": "Net revenue", "description": "Recognized merchandise revenue net of acknowledged refunds.",
+      "question_aliases": ["How much did we sell after refunds?", "What is certified net revenue?"], "domain": "commerce",
+      "expression": "sum(order_line.net_revenue - acknowledged_refund.amount)", "aggregation": "sum",
+      "numerator": { "expression": "sum(order_line.net_revenue - acknowledged_refund.amount)", "semantic_role": "value_net_of_refunds" },
+      "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+      "additivity": { "classification": "additive", "across_dimensions": ["product", "channel", "time"], "across_time": true, "reason": "Revenue and acknowledged refunds share order-line allocation." },
+      "entity_grain": "commerce_order_line", "time_grain": "day",
+      "null_behavior": { "input_null": "reject", "empty_set": "zero" },
+      "zero_behavior": { "meaning": "No recognized revenue after refunds in scope.", "denominator_zero": "unsupported" },
+      "unit": { "code": "USD", "kind": "currency" }, "format": { "style": "currency", "decimals": 2, "scale": 1 },
+      "dimensions": [
+        { "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Product survives the order-line and refund allocation." },
+        { "dimension_ref": "hapa://analytics/dimension/channel", "status": "compatible", "reason": "Channel survives the order-line and refund allocation." },
+        { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "requires_filter", "reason": "Cohort requires an authorized, non-suppressed customer join." },
+        { "dimension_ref": "hapa://analytics/dimension/location", "status": "incompatible", "reason": "Revenue recognition remains independent of fulfillment location." }
+      ],
+      "owner": { "identity_ref": "hapa://agent/commerce-steward", "team": "commerce" },
+      "sensitivity": { "class": "internal", "reason": "Commercial performance is internal operating data." },
+      "certification": { "status": "certified", "certifier_ref": "hapa://agent/metric-council", "certified_at": "2026-07-10T12:00:00.000Z", "evidence_refs": ["hapa://evidence/metric/net-revenue-v2"] },
+      "lifecycle": { "state": "certified", "reason": "Refund allocation reconciliation passed.", "effective_at": "2026-07-10T12:00:00.000Z", "successor_ref": null },
+      "usage_lineage": ["hapa://analytics/query/commerce-overview", "hapa://analytics/dashboard/executive-overview"]
+    },
+    {
+      "id": "hapa://analytics/metric/available-units", "version": "1.0.0", "name": "Available units", "description": "Latest sellable units after reservations.",
+      "question_aliases": ["What is in stock?", "How many units can we sell?"], "domain": "inventory",
+      "expression": "last_value(inventory_snapshot.available)", "aggregation": "last_value",
+      "numerator": { "expression": "last_value(inventory_snapshot.available)", "semantic_role": "latest_balance" },
+      "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+      "additivity": { "classification": "semi_additive", "across_dimensions": ["product", "location"], "across_time": false, "reason": "Balances sum across locations but not across observation time." },
+      "entity_grain": "inventory_snapshot", "time_grain": "instant",
+      "null_behavior": { "input_null": "propagate", "empty_set": "null" },
+      "zero_behavior": { "meaning": "Authoritative zero sellable units.", "denominator_zero": "unsupported" },
+      "unit": { "code": "units", "kind": "count" }, "format": { "style": "integer", "decimals": 0, "scale": 1 },
+      "dimensions": [
+        { "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Product is part of snapshot grain." },
+        { "dimension_ref": "hapa://analytics/dimension/location", "status": "compatible", "reason": "Location is part of snapshot grain." },
+        { "dimension_ref": "hapa://analytics/dimension/time", "status": "requires_filter", "reason": "A single as-of instant must be selected to avoid summing balances." },
+        { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "incompatible", "reason": "Inventory snapshots have no customer-cohort identity." }
+      ],
+      "owner": { "identity_ref": "hapa://agent/inventory-governor", "team": "supply" },
+      "sensitivity": { "class": "restricted", "reason": "Exact stock levels may expose operating capacity." },
+      "certification": { "status": "uncertified", "certifier_ref": null, "certified_at": null, "evidence_refs": [] },
+      "lifecycle": { "state": "draft", "reason": "Reservation latency policy is under review.", "effective_at": "2026-07-10T10:00:00.000Z", "successor_ref": null },
+      "usage_lineage": ["hapa://analytics/query/inventory-availability"]
+    },
+    {
+      "id": "hapa://analytics/metric/sell-through-rate", "version": "1.0.0", "name": "Sell-through rate", "description": "Legacy sold-units share of received units.",
+      "question_aliases": ["How quickly is inventory selling?"], "domain": "merchandising",
+      "expression": "sum(sold_units) / sum(received_units)", "aggregation": "ratio",
+      "numerator": { "expression": "sum(sold_units)", "semantic_role": "sold_units" },
+      "denominator": { "expression": "sum(received_units)", "semantic_role": "received_units" },
+      "additivity": { "classification": "non_additive", "across_dimensions": ["product", "channel"], "across_time": false, "reason": "Ratios must be recomputed from additive operands." },
+      "entity_grain": "product_location_period", "time_grain": "week",
+      "null_behavior": { "input_null": "propagate", "empty_set": "null" },
+      "zero_behavior": { "meaning": "No sold units when received units exist.", "denominator_zero": "null" },
+      "unit": { "code": "percent", "kind": "percent" }, "format": { "style": "percent", "decimals": 1, "scale": 100 },
+      "dimensions": [
+        { "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Both operands share product allocation." },
+        { "dimension_ref": "hapa://analytics/dimension/channel", "status": "requires_filter", "reason": "Received units need a declared channel allocation policy." },
+        { "dimension_ref": "hapa://analytics/dimension/customer-cohort", "status": "incompatible", "reason": "Received inventory has no cohort attribution." }
+      ],
+      "owner": { "identity_ref": "hapa://agent/merchandising-steward", "team": "merchandising" },
+      "sensitivity": { "class": "internal", "reason": "Merchandising performance is internal." },
+      "certification": { "status": "expired", "certifier_ref": "hapa://agent/metric-council", "certified_at": "2026-01-01T00:00:00.000Z", "evidence_refs": ["hapa://evidence/metric/sell-through-v1"] },
+      "lifecycle": { "state": "deprecated", "reason": "Received-unit allocation is being replaced.", "effective_at": "2026-07-10T12:00:00.000Z", "successor_ref": "hapa://analytics/metric/demand-conversion" },
+      "usage_lineage": ["hapa://analytics/query/legacy-merchandising"]
+    },
+    {
+      "id": "hapa://analytics/metric/legacy-stock-score", "version": "1.0.0", "name": "Legacy stock score", "description": "Retired composite availability score.",
+      "question_aliases": ["Is stock healthy?"], "domain": "inventory",
+      "expression": "legacy_stock_score", "aggregation": "custom",
+      "numerator": { "expression": "legacy_stock_score", "semantic_role": "legacy_score" },
+      "denominator": { "expression": "literal(1)", "semantic_role": "identity" },
+      "additivity": { "classification": "non_additive", "across_dimensions": ["product"], "across_time": false, "reason": "The retired composite cannot be meaningfully summed." },
+      "entity_grain": "product", "time_grain": "day",
+      "null_behavior": { "input_null": "propagate", "empty_set": "unsupported" },
+      "zero_behavior": { "meaning": "Legacy score floor, not zero inventory.", "denominator_zero": "unsupported" },
+      "unit": { "code": "score", "kind": "score" }, "format": { "style": "decimal", "decimals": 1, "scale": 1 },
+      "dimensions": [
+        { "dimension_ref": "hapa://analytics/dimension/product", "status": "compatible", "reason": "Legacy score was emitted per product." },
+        { "dimension_ref": "hapa://analytics/dimension/location", "status": "incompatible", "reason": "Legacy source never retained location grain." }
+      ],
+      "owner": { "identity_ref": "hapa://agent/inventory-governor", "team": "supply" },
+      "sensitivity": { "class": "public", "reason": "Retired fixture score has no sensitive operating value." },
+      "certification": { "status": "revoked", "certifier_ref": "hapa://agent/metric-council", "certified_at": "2025-01-01T00:00:00.000Z", "evidence_refs": ["hapa://evidence/metric/legacy-stock-revocation"] },
+      "lifecycle": { "state": "superseded", "reason": "Replaced by the governed available-units metric.", "effective_at": "2026-07-10T12:00:00.000Z", "successor_ref": "hapa://analytics/metric/available-units" },
+      "usage_lineage": ["hapa://analytics/query/archived-stock-health"]
+    }
+  ]
+}
