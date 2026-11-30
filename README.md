@@ -22,7 +22,7 @@ Demo: [GitHub Pages static demo](https://calderwong.github.io/hapa-catalog-node/
 
 Status: verified local/internal-pilot implementation across API, CLI, responsive web, Electron, static Pages projection, tests, and documentation. Current working-tree capabilities include Card Multiverse query/composition/provider/merchandising, expanded Storefront with Deck Builder, Avatar Equip, Owned, lineage/history and source reveals, governed analytics, and an in-app Guide. Public `main` can trail the uncommitted release-preparation tranche.
 
-Management Constellation UI governance: [design architecture](docs/MANAGEMENT_CONSTELLATION_DESIGN_ARCHITECTURE.md), [design-system adoption and extension rules](docs/MANAGEMENT_CONSTELLATION_DESIGN_SYSTEM_ADOPTION.md), [component showcase](docs/MANAGEMENT_CONSTELLATION_SHOWCASE.md), and [golden walkthroughs](docs/audits/2026-07-10-management-constellation-golden-walkthroughs.md).
+Management Constellation UI governance: [design architecture](docs/MANAGEMENT_CONSTELLATION_DESIGN_ARCHITECTURE.md), [design-system adoption and extension rules](docs/MANAGEMENT_CONSTELLATION_DESIGN_SYSTEM_ADOPTION.md), and [component showcase](docs/MANAGEMENT_CONSTELLATION_SHOWCASE.md). The owning checkout retains the historical golden walkthroughs under `docs/audits/`.
 
 ## Documentation map
 
