@@ -2,11 +2,11 @@
 
 ## Current posture
 
-- Repository: valid Git worktree on `main`.
+- Repository: valid Git worktree on `feat/tarot-song-storefront-products`.
 - Remote: `origin` is `https://github.com/calderwong/hapa-catalog-node.git`.
 - Remote visibility: public at the time of the 2026-07-12 audit.
-- Base relationship before this documentation tranche: local `main` matched `origin/main` at `7850f7f` with zero ahead/behind.
-- Current tranche: intentionally uncommitted and unstaged. No commit, branch creation, remote setting, or push is performed by documentation verification.
+- At the November 30, 2026 review, the native checkout was at `716ce7e`. Public `main` remained at `7850f7f`. The legacy defensive update was published separately at `54087e3` on `source/catalog-hardening-20261130`.
+- The native repository and documentation checks passed. A native source package still needs staged-file and fixture provenance review, including the generated Pages projection. The check itself performs no commit or push.
 - Release meaning: “ready to push” means source, documentation, hygiene, tests, and staged-file policy pass review. A maintainer still chooses the final staged set and explicitly authorizes the commit/push.
 
 ## Inclusion policy
