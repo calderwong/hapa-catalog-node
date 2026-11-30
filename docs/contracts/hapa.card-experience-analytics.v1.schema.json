@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-experience-analytics.v1.schema.json",
+  "title": "Hapa Card Experience Event and Analytics Fact v1",
+  "type": "object",
+  "required": [
+    "contract_id", "record_id", "record_kind", "strategy", "grain",
+    "analytics_context", "analytics_object", "identity", "truth", "freshness",
+    "privacy", "lineage", "delivery", "idempotency", "payload"
+  ],
+  "properties": {
+    "contract_id": { "const": "hapa.card-experience-analytics.v1" },
+    "record_id": { "type": "string", "pattern": "^hapa://card-analytics/(event|fact)/[a-zA-Z0-9._~:/?#@!$&'()*+,;=%-]+$" },
+    "record_kind": { "enum": ["experience_event", "analytics_fact"] },
+    "strategy": { "$ref": "#/$defs/strategy" },
+    "grain": { "$ref": "#/$defs/grain" },
+    "analytics_context": { "$ref": "#/$defs/analytics_context" },
+    "analytics_object": { "$ref": "#/$defs/analytics_object" },
+    "identity": { "$ref": "#/$defs/identity" },
+    "truth": { "$ref": "#/$defs/truth" },
+    "freshness": { "$ref": "#/$defs/freshness" },
+    "privacy": { "$ref": "#/$defs/privacy" },
+    "lineage": { "$ref": "#/$defs/lineage" },
+    "delivery": { "$ref": "#/$defs/delivery" },
+    "idempotency": { "$ref": "#/$defs/idempotency" },
+    "payload": {
+      "oneOf": [
+        { "$ref": "#/$defs/experience_event" },
+        { "$ref": "#/$defs/analytics_fact" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "record_kind": { "const": "experience_event" } } },
+      "then": {
+        "properties": {
+          "record_id": { "pattern": "^hapa://card-analytics/event/" },
+          "grain": { "properties": { "entity": { "const": "experience_event" } } },
+          "payload": { "$ref": "#/$defs/experience_event" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "record_kind": { "const": "analytics_fact" } } },
+      "then": {
+        "properties": {
+          "record_id": { "pattern": "^hapa://card-analytics/fact/" },
+          "grain": { "properties": { "entity": { "const": "analytics_fact" } } },
+          "payload": { "$ref": "#/$defs/analytics_fact" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "nullable_key": { "type": ["string", "null"] },
+    "string_set": { "type": "array", "items": { "$ref": "#/$defs/non_empty_string" }, "uniqueItems": true },
+    "strategy": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^hapa://strategy/" },
+        "version": { "type": "string", "pattern": "^[1-9][0-9]*\\.[0-9]+\\.[0-9]+(?:[-+].*)?$" }
+      },
+      "additionalProperties": false
+    },
+    "grain": {
+      "type": "object",
+      "required": ["entity", "uniqueness_dimensions", "time_grain"],
+      "properties": {
+        "entity": { "enum": ["experience_event", "analytics_fact"] },
+        "uniqueness_dimensions": { "$ref": "#/$defs/string_set" },
+        "time_grain": { "enum": ["instant", "minute", "hour", "day", "week", "month", "lifetime"] }
+      },
+      "additionalProperties": false
+    },
+    "analytics_context": {
+      "type": "object",
+      "required": ["contract_id", "digest", "context", "effects"],
+      "properties": {
+        "contract_id": { "const": "hapa.analytics-context.v1" },
+        "digest": { "$ref": "#/$defs/non_empty_string" },
+        "context": {
+          "type": "object",
+          "required": ["tenant", "role", "sphere", "geography", "brand", "category", "product", "sku", "offer", "channel", "facility", "customer", "supplier", "agent", "date_start", "date_end", "comparison", "currency", "timezone", "scenario", "truth", "freshness", "selection"],
+          "properties": {
+            "tenant": { "type": "string" }, "role": { "type": "string" }, "sphere": { "type": "string" },
+            "geography": { "type": "string" }, "brand": { "type": "string" }, "category": { "type": "string" },
+            "product": { "type": "string" }, "sku": { "type": "string" }, "offer": { "type": "string" },
+            "channel": { "type": "string" }, "facility": { "type": "string" }, "customer": { "type": "string" },
+            "supplier": { "type": "string" }, "agent": { "type": "string" }, "date_start": { "type": "string" },
+            "date_end": { "type": "string" }, "comparison": { "type": "string" }, "currency": { "type": "string" },
+            "timezone": { "type": "string" }, "scenario": { "type": "string" }, "truth": { "type": "string" },
+            "freshness": { "type": "string" }, "selection": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "effects": {
+          "type": "object",
+          "required": ["permission", "truth", "authority"],
+          "properties": {
+            "permission": { "const": "none" }, "truth": { "const": "none" }, "authority": { "const": "none" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "analytics_object": {
+      "type": "object",
+      "required": ["contract_id", "object_id", "object_type", "version"],
+      "properties": {
+        "contract_id": { "const": "hapa.analytics-object-model.v1" },
+        "object_id": { "type": "string", "pattern": "^hapa://analytics/" },
+        "object_type": { "enum": ["semantic_query", "result_cell", "metric_definition", "dimension"] },
+        "version": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "identity": {
+      "type": "object",
+      "required": ["card_id", "source_id", "source_family", "form_id", "form_type", "lineage_id", "shelf_id", "query_id", "compare_id", "deck_id", "equip_id", "commerce", "ownership"],
+      "properties": {
+        "card_id": { "$ref": "#/$defs/nullable_key" },
+        "source_id": { "$ref": "#/$defs/nullable_key" },
+        "source_family": { "$ref": "#/$defs/nullable_key" },
+        "form_id": { "$ref": "#/$defs/nullable_key" },
+        "form_type": { "$ref": "#/$defs/nullable_key" },
+        "lineage_id": { "$ref": "#/$defs/nullable_key" },
+        "shelf_id": { "$ref": "#/$defs/nullable_key" },
+        "query_id": { "$ref": "#/$defs/nullable_key" },
+        "compare_id": { "$ref": "#/$defs/nullable_key" },
+        "deck_id": { "$ref": "#/$defs/nullable_key" },
+        "equip_id": { "$ref": "#/$defs/nullable_key" },
+        "commerce": {
+          "type": "object",
+          "required": ["product_id", "sku", "offer_id", "cart_id", "order_id", "line_item_id", "entitlement_id"],
+          "properties": {
+            "product_id": { "$ref": "#/$defs/nullable_key" }, "sku": { "$ref": "#/$defs/nullable_key" },
+            "offer_id": { "$ref": "#/$defs/nullable_key" }, "cart_id": { "$ref": "#/$defs/nullable_key" },
+            "order_id": { "$ref": "#/$defs/nullable_key" }, "line_item_id": { "$ref": "#/$defs/nullable_key" },
+            "entitlement_id": { "$ref": "#/$defs/nullable_key" }
+          },
+          "additionalProperties": false
+        },
+        "ownership": {
+          "type": "object",
+          "required": ["owner_actor_id", "rights_owner_party_id", "brand_party_id", "manufacturer_party_id", "distributor_party_id", "seller_party_id", "customer_id"],
+          "properties": {
+            "owner_actor_id": { "$ref": "#/$defs/nullable_key" }, "rights_owner_party_id": { "$ref": "#/$defs/nullable_key" },
+            "brand_party_id": { "$ref": "#/$defs/nullable_key" }, "manufacturer_party_id": { "$ref": "#/$defs/nullable_key" },
+            "distributor_party_id": { "$ref": "#/$defs/nullable_key" }, "seller_party_id": { "$ref": "#/$defs/nullable_key" },
+            "customer_id": { "$ref": "#/$defs/nullable_key" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "truth": {
+      "type": "object",
+      "required": ["class", "observed_at", "completeness", "confidence"],
+      "properties": {
+        "class": { "type": "string" },
+        "observed_at": { "type": ["string", "null"], "format": "date-time" },
+        "completeness": { "enum": ["complete", "partial", "empty", "suppressed"] },
+        "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "freshness": {
+      "type": "object",
+      "required": ["status", "as_of", "policy_seconds"],
+      "properties": {
+        "status": { "enum": ["live", "fresh", "stale", "offline", "unknown"] },
+        "as_of": { "type": "string", "format": "date-time" },
+        "policy_seconds": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "privacy": {
+      "type": "object",
+      "required": ["classification", "consent_basis", "subject_key_mode", "suppressed", "suppressed_fields", "suppression_reason", "unauthorized_values_materialized"],
+      "properties": {
+        "classification": { "enum": ["public", "internal", "restricted", "suppressed"] },
+        "consent_basis": { "enum": ["not_required", "consented", "contractual", "legitimate_interest", "unknown"] },
+        "subject_key_mode": { "enum": ["none", "anonymous", "pseudonymous", "identified"] },
+        "suppressed": { "type": "boolean" },
+        "suppressed_fields": { "$ref": "#/$defs/string_set" },
+        "suppression_reason": { "type": ["string", "null"] },
+        "unauthorized_values_materialized": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "lineage": {
+      "type": "object",
+      "required": ["source_refs", "upstream_event_ids", "transform_ref", "strategy_id", "strategy_version", "transformation_digest", "ingest_receipt_ref"],
+      "properties": {
+        "source_refs": { "$ref": "#/$defs/string_set" },
+        "upstream_event_ids": { "$ref": "#/$defs/string_set" },
+        "transform_ref": { "type": "string", "pattern": "^hapa://transform/" },
+        "strategy_id": { "type": "string", "pattern": "^hapa://strategy/" },
+        "strategy_version": { "$ref": "#/$defs/non_empty_string" },
+        "transformation_digest": { "$ref": "#/$defs/non_empty_string" },
+        "ingest_receipt_ref": { "type": "string", "pattern": "^hapa://receipt/" }
+      },
+      "additionalProperties": false
+    },
+    "delivery": {
+      "type": "object",
+      "required": ["state", "attempt_count", "max_attempts", "retryable", "next_attempt_at", "last_error_code"],
+      "properties": {
+        "state": { "enum": ["accepted", "pending", "retry_scheduled", "dead_lettered"] },
+        "attempt_count": { "type": "integer", "minimum": 0 },
+        "max_attempts": { "type": "integer", "minimum": 1 },
+        "retryable": { "type": "boolean" },
+        "next_attempt_at": { "type": ["string", "null"], "format": "date-time" },
+        "last_error_code": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "idempotency": {
+      "type": "object",
+      "required": ["idempotency_key", "dedupe_key", "dedupe_algorithm", "dedupe_version", "collision_policy", "replay_safe"],
+      "properties": {
+        "idempotency_key": { "$ref": "#/$defs/non_empty_string" },
+        "dedupe_key": { "$ref": "#/$defs/non_empty_string" },
+        "dedupe_algorithm": { "const": "sha256" },
+        "dedupe_version": { "type": "integer", "minimum": 1 },
+        "collision_policy": { "const": "quarantine_conflict_never_sum" },
+        "replay_safe": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "experience_event": {
+      "type": "object",
+      "required": ["payload_kind", "event_id", "event_type", "occurred_at", "sequence", "quantity"],
+      "properties": {
+        "payload_kind": { "const": "experience_event" },
+        "event_id": { "type": "string", "pattern": "^hapa://card-analytics/event/" },
+        "event_type": { "enum": ["impression", "detail_view", "media_start", "media_progress", "media_complete", "search_result", "compare_add", "compare_remove", "shelf_add", "shelf_remove", "deck_add", "deck_remove", "equip", "unequip", "cart_add", "cart_remove", "checkout_start", "order_acknowledged", "entitlement_granted", "ownership_changed"] },
+        "occurred_at": { "type": "string", "format": "date-time" },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "quantity": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "analytics_fact": {
+      "type": "object",
+      "required": ["payload_kind", "fact_id", "metric_ref", "query_ref", "result_cell_ref", "window_start", "window_end", "value", "unit", "value_kind"],
+      "properties": {
+        "payload_kind": { "const": "analytics_fact" },
+        "fact_id": { "type": "string", "pattern": "^hapa://card-analytics/fact/" },
+        "metric_ref": { "type": "string", "pattern": "^hapa://analytics/metric/" },
+        "query_ref": { "type": "string", "pattern": "^hapa://analytics/query/" },
+        "result_cell_ref": { "type": "string", "pattern": "^hapa://analytics/result" },
+        "window_start": { "type": "string", "format": "date-time" },
+        "window_end": { "type": "string", "format": "date-time" },
+        "value": { "type": ["number", "string", "null"] },
+        "unit": { "$ref": "#/$defs/non_empty_string" },
+        "value_kind": { "enum": ["fact", "forecast", "scenario", "missing", "suppressed", "unsupported"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

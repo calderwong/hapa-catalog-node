@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-taxonomy.v1.schema.json",
+  "title": "Hapa Card Taxonomy v1",
+  "type": "object",
+  "required": ["schema_version", "source_family", "product_class", "primary_category", "categories", "topics", "tags", "raw"],
+  "properties": {
+    "schema_version": { "const": "hapa.card-taxonomy.v1" },
+    "source_family": {
+      "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
+    },
+    "product_class": {
+      "enum": ["protocol_card", "avatar_card", "tarot_card", "song_card"]
+    },
+    "primary_category": {
+      "enum": [
+        "rules",
+        "concepts",
+        "entities",
+        "protocols",
+        "systems",
+        "processes",
+        "tools_and_mechanisms",
+        "artifacts_and_world",
+        "quests_and_missions",
+        "nodes",
+        "avatars",
+        "tarot",
+        "songs",
+        "uncategorized"
+      ]
+    },
+    "categories": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "topics": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "facets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 },
+        "uniqueItems": true
+      }
+    },
+    "raw": {
+      "type": "object",
+      "description": "Lossless source classification values before normalization."
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["vocabulary_id", "rule_id"],
+      "properties": {
+        "vocabulary_id": { "const": "hapa-card-taxonomy-2026-07-10" },
+        "rule_id": { "type": "string", "minLength": 1 },
+        "fallback_used": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

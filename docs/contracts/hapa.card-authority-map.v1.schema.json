@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-authority-map.v1.schema.json",
+  "title": "Hapa Card Datum Authority Map v1",
+  "type": "object",
+  "required": ["schema_version", "contexts", "datum_authorities", "proposed_nodes", "invariants"],
+  "properties": {
+    "schema_version": { "const": "hapa.card-authority-map.v1" },
+    "contexts": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["id", "system_of_record", "owns", "reads", "consistency", "transaction_boundary", "write_policy"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "system_of_record": { "type": "string", "minLength": 1 },
+          "owns": { "type": "array", "items": { "type": "string" } },
+          "reads": { "type": "array", "items": { "type": "string" } },
+          "consistency": { "enum": ["provider_native", "strong_local", "eventual_replayable", "append_only_local"] },
+          "transaction_boundary": { "type": "string", "minLength": 1 },
+          "write_policy": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "datum_authorities": {
+      "type": "array",
+      "minItems": 9,
+      "items": {
+        "type": "object",
+        "required": ["datum", "authority", "source_role", "catalog_projection", "conflict_policy"],
+        "properties": {
+          "datum": { "type": "string" },
+          "authority": { "type": "string" },
+          "source_role": { "enum": ["authority", "accepted_mirror", "rebuildable_projection", "enrichment", "evidence", "catalog_owner"] },
+          "catalog_projection": { "type": "string" },
+          "conflict_policy": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "proposed_nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "blocking", "extraction_gate"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "const": "proposed_scaffold" },
+          "blocking": { "const": false },
+          "extraction_gate": { "type": "array", "minItems": 3, "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "invariants": { "type": "array", "minItems": 7, "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

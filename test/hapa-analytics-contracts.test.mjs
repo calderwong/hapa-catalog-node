@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { ANALYTICS_OBJECT_KINDS, validateAnalyticsContractSet } from '../src/domains/hapa-analytics-contracts.mjs';
+
+const fixture = JSON.parse(readFileSync('data/fixtures/hapa_analytics_contract_set.json', 'utf8'));
+
+test('analytics object schema is a closed versioned draft 2020-12 contract', () => { const schema = JSON.parse(readFileSync('docs/contracts/hapa.analytics-object.v1.schema.json', 'utf8')); assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema'); assert.equal(schema.$id, 'https://hapa.local/contracts/hapa.analytics-object.v1.schema.json'); assert.equal(schema.additionalProperties, false); assert.deepEqual(new Set(schema.properties.kind.enum), new Set(ANALYTICS_OBJECT_KINDS)); });
+
+test('contract set covers all ten analytic object kinds exactly once', () => { assert.deepEqual(validateAnalyticsContractSet(fixture), { ok: true, errors: [], object_count: 10, referenced_object_count: 16 }); assert.deepEqual(new Set(fixture.objects.map(object => object.kind)), new Set(ANALYTICS_OBJECT_KINDS)); });
+
+test('every object carries stable Hapa identity, version, truth, freshness, lineage, and read authorization context', () => { for (const object of fixture.objects) { assert.match(object.id, /^hapa:\/\/analytics\//); assert.match(object.version, /^1\./); assert.ok(object.truth.status); assert.ok(object.truth.evidence_refs.length); assert.ok(object.freshness.observed_at); assert.ok(object.freshness.watermark); assert.ok(object.lineage.strategy_id); assert.ok(object.lineage.strategy_version); assert.ok(object.lineage.transformation_digest); assert.equal(object.authorization_context.decision, 'read'); assert.ok(object.authorization_context.actor_ref); assert.ok(object.authorization_context.scopes.length); assert.ok(object.authorization_context.policy_version); } });
+
+test('all upstream analytic object references resolve and authorization never implies a write', () => { const ids = new Set(fixture.objects.map(object => object.id)); for (const object of fixture.objects) for (const ref of object.lineage.upstream_object_refs) assert.equal(ids.has(ref), true, ref); assert.ok(fixture.objects.every(object => object.authorization_context.decision === 'read')); assert.equal(fixture.objects.find(object => object.kind === 'watch_rule').payload.notification_mode, 'local_only'); assert.equal(fixture.objects.find(object => object.kind === 'report_snapshot').payload.external_sends, 0); });
+
+test('validator rejects missing kinds, duplicate IDs, dangling lineage, and write decisions', () => { const bad = structuredClone(fixture); bad.objects.pop(); bad.objects[1].id = bad.objects[0].id; bad.objects[2].lineage.upstream_object_refs.push('hapa://analytics/metric/missing'); bad.objects[3].authorization_context.decision = 'write'; const result = validateAnalyticsContractSet(bad); assert.equal(result.ok, false); assert.ok(result.errors.some(error => error.includes('duplicated'))); assert.ok(result.errors.some(error => error.includes('unknown upstream'))); assert.ok(result.errors.some(error => error.includes('missing analytics object kind'))); assert.ok(result.errors.some(error => error.includes('read authorization'))); });

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-media-inventory.v1.schema.json",
+  "title": "Hapa Card Media Inventory v1",
+  "description": "Typed media units, one reconciled product inventory pool, and preserved quarantine evidence for a Hapa Card SKU.",
+  "type": "object",
+  "required": ["schema_version", "pool", "units", "quarantine"],
+  "properties": {
+    "schema_version": { "const": "hapa.card-media-inventory.v1" },
+    "pool": { "$ref": "#/$defs/pool" },
+    "units": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/media_unit" }
+    },
+    "quarantine": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/quarantine_record" }
+    }
+  },
+  "$defs": {
+    "media_type": {
+      "enum": ["image", "video", "model", "audio", "document", "other"]
+    },
+    "pool": {
+      "type": "object",
+      "required": [
+        "pool_id",
+        "product_id",
+        "sku_id",
+        "source_family",
+        "inventory_semantics",
+        "buckets",
+        "total_units",
+        "reconciliation_status"
+      ],
+      "properties": {
+        "pool_id": {
+          "type": "string",
+          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "product_id": {
+          "type": "string",
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "sku_id": {
+          "type": "string",
+          "pattern": "^hapa-card-sku:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "source_family": {
+          "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
+        },
+        "inventory_semantics": { "const": "one_assignable_media_record_one_unit" },
+        "buckets": {
+          "type": "object",
+          "required": ["image", "video", "model", "audio", "document", "other"],
+          "properties": {
+            "image": { "type": "integer", "minimum": 0 },
+            "video": { "type": "integer", "minimum": 0 },
+            "model": { "type": "integer", "minimum": 0 },
+            "audio": { "type": "integer", "minimum": 0 },
+            "document": { "type": "integer", "minimum": 0 },
+            "other": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "total_units": { "type": "integer", "minimum": 0 },
+        "reconciliation_status": {
+          "enum": ["reconciled", "discrepant", "quarantined"]
+        },
+        "observed_at": { "type": ["string", "null"], "format": "date-time" },
+        "source_snapshot_id": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "media_unit": {
+      "type": "object",
+      "required": [
+        "media_unit_id",
+        "pool_id",
+        "product_id",
+        "source_media_id",
+        "media_type",
+        "assignment_key",
+        "source_authority",
+        "status",
+        "provenance"
+      ],
+      "properties": {
+        "media_unit_id": {
+          "type": "string",
+          "pattern": "^media-unit:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "pool_id": {
+          "type": "string",
+          "pattern": "^media-pool:hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "product_id": {
+          "type": "string",
+          "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+        },
+        "source_media_id": { "type": "string", "minLength": 1 },
+        "media_type": { "$ref": "#/$defs/media_type" },
+        "assignment_key": {
+          "type": "string",
+          "description": "Stable product-specific key used for within-product deduplication."
+        },
+        "uri": { "type": ["string", "null"] },
+        "source_path": { "type": ["string", "null"] },
+        "mime_type": { "type": ["string", "null"] },
+        "source_authority": {
+          "enum": ["dev_proto_media_projection", "avatar_card_direct_asset", "tarot_card_direct_asset", "song_card_media_link", "song_card_primary_audio", "song_card_registry_cover"]
+        },
+        "status": { "const": "assignable" },
+        "attributes": { "type": "object" },
+        "provenance": {
+          "type": "object",
+          "required": ["truth_status", "source_record_path"],
+          "properties": {
+            "truth_status": { "const": "source_backed" },
+            "source_record_path": { "type": "string", "minLength": 1 },
+            "source_fingerprint": { "type": ["string", "null"] },
+            "enrichment_refs": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "quarantine_record": {
+      "type": "object",
+      "required": ["quarantine_id", "source_family", "source_media_id", "reason_code", "reason", "source_record_path", "status"],
+      "properties": {
+        "quarantine_id": { "type": "string", "minLength": 1 },
+        "source_family": {
+          "enum": ["hapa_dev_proto", "hapa_avatar_builder", "hapa_avatar_builder_tarot", "hapa_avatar_builder_song"]
+        },
+        "source_media_id": { "type": "string", "minLength": 1 },
+        "candidate_product_id": { "type": ["string", "null"] },
+        "media_type": { "$ref": "#/$defs/media_type" },
+        "reason_code": {
+          "enum": ["missing_parent", "duplicate_within_product", "invalid_record", "unknown_media_type", "missing_source_identity"]
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "source_record_path": { "type": "string", "minLength": 1 },
+        "suggested_remediation": { "type": ["string", "null"] },
+        "status": { "enum": ["open", "resolved", "accepted_exception"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

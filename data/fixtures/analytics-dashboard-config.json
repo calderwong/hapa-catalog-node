@@ -1,0 +1,1 @@
+{"id":"dashboard:parity","name":"Parity Dashboard","payload":{"tiles":[]},"idempotency_key":"dashboard:parity:create","reason":"CLI parity fixture","authorization":{"actor_ref":"hapa://actor/test","tenant_id":"tenant:hapa","allowed_tenants":["tenant:hapa"],"permissions":["analytics:configure"],"policy_version":"test-v1"}}

@@ -1,0 +1,54 @@
+{
+  "manifest": {
+    "shelf_id": "shelf:multiverse-field-notes",
+    "version": "3.1.0",
+    "selection": {
+      "mode": "deterministic_query",
+      "query": {
+        "all": [
+          { "field": "commerce_eligibility", "operator": "eq", "value": "eligible" },
+          { "field": "semantic_type", "operator": "in", "value": ["Avatar", "Item", "Tarot"] }
+        ],
+        "order_by": [
+          { "field": "title", "direction": "asc" },
+          { "field": "product_id", "direction": "asc" }
+        ],
+        "limit": 6
+      }
+    },
+    "portfolio_scope": {
+      "source_families": ["avatar_builder", "dev_proto", "tarot_library"],
+      "semantic_types": ["Avatar", "Item", "Tarot"],
+      "truth_classes": ["source_backed"],
+      "commerce_eligibility": ["eligible"]
+    },
+    "source_balance": {
+      "strategy": "round_robin",
+      "enforcement": "hard",
+      "min_distinct_sources": 3,
+      "max_items_per_source": 2,
+      "required_source_families": ["avatar_builder", "dev_proto", "tarot_library"]
+    },
+    "curator": {
+      "actor_id": "agent:merchandising-orbit",
+      "display_name": "Orbit Merchandising Agent",
+      "actor_type": "agent",
+      "evidence": [{ "ref": "curation-brief:field-notes:v3", "truth_status": "operator_approved", "observed_at": "2026-07-10T18:00:00.000Z" }]
+    },
+    "explanation": "A source-balanced field guide to Cards that help buyers understand three distinct parts of the Hapa Multiverse.",
+    "truth_class": "curated_source_backed",
+    "claims": [{ "claim_type": "editorial_relevance", "basis": "named_curator_brief", "evidence": [{ "ref": "curation-brief:field-notes:v3", "truth_status": "operator_approved", "observed_at": "2026-07-10T18:00:00.000Z" }] }],
+    "schedule": { "starts_at": "2026-07-10T19:00:00.000Z", "expires_at": "2026-08-01T00:00:00.000Z" },
+    "fallback": { "strategy": "explicit_membership", "product_ids": ["product:fallback-orientation"], "explanation": "Show the evergreen orientation Card outside the publication window or when hard source balance fails." }
+  },
+  "portfolio": [
+    { "product_id": "product:avatar-a", "title": "Aster Navigator", "source_family": "avatar_builder", "schema_kind": "avatar", "semantic_type": "Avatar", "truth_class": "source_backed", "commerce_eligibility": "eligible", "availability_state": "in_stock", "media_count": 1, "fixture_price": 999 },
+    { "product_id": "product:avatar-b", "title": "Beacon Weaver", "source_family": "avatar_builder", "schema_kind": "avatar", "semantic_type": "Avatar", "truth_class": "source_backed", "commerce_eligibility": "eligible", "availability_state": "in_stock", "media_count": 99, "fixture_price": 1 },
+    { "product_id": "product:item-a", "title": "Compass Relay", "source_family": "dev_proto", "schema_kind": "item", "semantic_type": "Item", "truth_class": "source_backed", "commerce_eligibility": "eligible", "availability_state": "limited", "media_count": 30, "fixture_price": 2 },
+    { "product_id": "product:item-b", "title": "Dawn Archive", "source_family": "dev_proto", "schema_kind": "item", "semantic_type": "Item", "truth_class": "source_backed", "commerce_eligibility": "eligible", "availability_state": "in_stock", "media_count": 2, "fixture_price": 800 },
+    { "product_id": "product:tarot-a", "title": "Echo Gate", "source_family": "tarot_library", "schema_kind": "tarot_card", "semantic_type": "Tarot", "truth_class": "source_backed", "commerce_eligibility": "eligible", "availability_state": "in_stock", "media_count": 50, "fixture_price": 4 },
+    { "product_id": "product:tarot-b", "title": "Field Lantern", "source_family": "tarot_library", "schema_kind": "tarot_card", "semantic_type": "Tarot", "truth_class": "source_backed", "commerce_eligibility": "eligible", "availability_state": "in_stock", "media_count": 3, "fixture_price": 500 },
+    { "product_id": "product:ineligible", "title": "Hidden Forge", "source_family": "dev_proto", "schema_kind": "item", "semantic_type": "Item", "truth_class": "source_backed", "commerce_eligibility": "ineligible", "availability_state": "unknown", "media_count": 500, "fixture_price": 1 },
+    { "product_id": "product:fallback-orientation", "title": "Orientation Card", "source_family": "avatar_builder", "schema_kind": "item", "semantic_type": "Item", "truth_class": "source_backed", "commerce_eligibility": "eligible", "availability_state": "in_stock", "media_count": 1, "fixture_price": 0 }
+  ]
+}

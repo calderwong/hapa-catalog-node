@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-product-group.v1.schema.json",
+  "title": "Hapa Card Product Group v1",
+  "type": "object",
+  "required": ["schema_version", "group_id", "label", "group_type", "status", "memberships", "provenance"],
+  "properties": {
+    "schema_version": { "const": "hapa.card-product-group.v1" },
+    "group_id": {
+      "type": "string",
+      "pattern": "^(group|collection):[a-z0-9][a-z0-9:-]*$"
+    },
+    "label": { "type": "string", "minLength": 1 },
+    "group_type": {
+      "enum": ["source_family", "category", "topic", "team", "collection", "deck", "bundle"]
+    },
+    "status": { "enum": ["active", "inactive", "archived"] },
+    "memberships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["product_id", "reason", "provenance"],
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "pattern": "^hapa-card:(dev-proto|avatar-builder|avatar-builder-tarot|avatar-builder-song):[^\\s]+$"
+          },
+          "reason": { "type": "string", "minLength": 1 },
+          "provenance": {
+            "type": "object",
+            "required": ["truth_status", "source"],
+            "properties": {
+              "truth_status": { "enum": ["source_backed", "derived_from_source", "curated"] },
+              "source": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["truth_status", "source"],
+      "properties": {
+        "truth_status": { "enum": ["source_backed", "derived_from_source", "curated"] },
+        "source": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa://contracts/hapa.analytics-card.v1",
+  "title": "Hapa Analytics Card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_id", "contract_version", "id", "title", "question", "result", "result_ref", "metric_ids", "cell_ids", "mark", "encodings", "series", "interactions", "context", "state", "provenance", "accessible", "actions", "selection", "twins", "faces", "calculation_layer", "authority_effect", "operational_writes", "external_writes", "spec_fingerprint"],
+  "properties": {
+    "contract_id": { "const": "hapa.analytics-card.v1" },
+    "contract_version": { "const": "1.0.0" },
+    "id": { "$ref": "#/$defs/nonempty" },
+    "title": { "$ref": "#/$defs/nonempty" },
+    "question": { "$ref": "#/$defs/nonempty" },
+    "description": { "type": "string" },
+    "value": {}, "comparison": {}, "target": {}, "unit": { "type": ["string", "null"] },
+    "result": {
+      "type": "object", "additionalProperties": false, "required": ["query_fingerprint", "version", "rows"],
+      "properties": { "query_fingerprint": { "$ref": "#/$defs/fingerprint" }, "version": { "$ref": "#/$defs/nonempty" }, "rows": { "type": ["integer", "null"], "minimum": 0 } }
+    },
+    "result_ref": { "$ref": "#/$defs/fingerprint" },
+    "metric_ids": { "$ref": "#/$defs/refs" },
+    "cell_ids": { "$ref": "#/$defs/refs" },
+    "mark": { "enum": ["line", "area", "bar", "stacked_bar", "spark", "gauge", "donut", "heatmap", "waterfall", "funnel", "scatter", "table", "gantt", "sankey", "node_graph", "map", "treemap", "capacity"] },
+    "encodings": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["channel", "field", "type", "aggregate", "scale", "sort", "cell_ids", "format"], "properties": {
+        "channel": { "enum": ["x", "y", "color", "size", "shape", "detail", "facet", "tooltip"] }, "field": { "$ref": "#/$defs/nonempty" }, "type": { "enum": ["quantitative", "temporal", "ordinal", "nominal"] }, "aggregate": {}, "scale": {}, "sort": {}, "cell_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }, "format": {}
+      }}
+    },
+    "series": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "metric_id", "cell_ids", "semantics", "truth", "pattern"], "properties": {
+        "id": { "$ref": "#/$defs/nonempty" }, "label": { "$ref": "#/$defs/nonempty" }, "metric_id": { "$ref": "#/$defs/nonempty" }, "cell_ids": { "$ref": "#/$defs/refs" }, "semantics": { "enum": ["observed", "forecast", "scenario", "target", "comparison", "unknown"] }, "truth": {}, "pattern": {}
+      }}
+    },
+    "interactions": { "type": "object", "additionalProperties": false, "required": ["select", "drill", "focus", "copy_refs", "export", "zoom", "brush"], "properties": { "select": { "type": "boolean" }, "drill": { "type": "boolean" }, "focus": { "type": "boolean" }, "copy_refs": { "type": "boolean" }, "export": { "type": "boolean" }, "zoom": { "type": "boolean" }, "brush": { "type": "boolean" } } },
+    "context": { "type": "object", "additionalProperties": false, "required": ["scope", "footer"], "properties": { "scope": { "type": "object" }, "footer": { "type": "object", "additionalProperties": false, "required": ["as_of", "freshness", "truth", "query_fingerprint", "timezone", "grain", "unit", "quality", "confidence", "completeness"], "properties": { "as_of": { "type": ["string", "null"] }, "freshness": { "$ref": "#/$defs/nonempty" }, "truth": { "$ref": "#/$defs/nonempty" }, "query_fingerprint": { "$ref": "#/$defs/fingerprint" }, "timezone": { "$ref": "#/$defs/nonempty" }, "grain": {}, "unit": {}, "quality": {}, "confidence": {}, "completeness": {} } } } },
+    "state": { "type": "object", "additionalProperties": false, "required": ["kind", "label", "detail", "last_known_good", "missing_refs", "recovery"], "properties": { "kind": { "enum": ["loading", "ready", "empty", "partial", "stale", "offline", "error", "mixed_truth", "privacy_suppressed"] }, "label": { "$ref": "#/$defs/nonempty" }, "detail": { "$ref": "#/$defs/nonempty" }, "last_known_good": {}, "missing_refs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }, "recovery": {} } },
+    "provenance": { "type": "object", "additionalProperties": false, "required": ["source_refs", "transform_refs", "query_fingerprint", "metric_versions", "compiled_at"], "properties": { "source_refs": { "$ref": "#/$defs/refs" }, "transform_refs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }, "query_fingerprint": { "$ref": "#/$defs/fingerprint" }, "metric_versions": { "type": "object" }, "compiled_at": {} } },
+    "accessible": { "type": "object", "additionalProperties": false, "required": ["narrative", "table", "announcements", "keyboard_model", "high_contrast", "reduced_motion", "reduced_data", "query_fingerprint", "cell_ids", "tooltip_only_facts", "color_only_facts"], "properties": { "narrative": { "$ref": "#/$defs/nonempty" }, "table": { "type": "object" }, "announcements": { "type": "boolean" }, "keyboard_model": { "$ref": "#/$defs/nonempty" }, "high_contrast": { "const": true }, "reduced_motion": { "const": true }, "reduced_data": { "const": true }, "query_fingerprint": { "$ref": "#/$defs/fingerprint" }, "cell_ids": { "$ref": "#/$defs/refs" }, "tooltip_only_facts": { "const": false }, "color_only_facts": { "const": false } } },
+    "actions": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "hook", "authority", "confirmation", "enabled", "reason"], "properties": { "id": { "$ref": "#/$defs/nonempty" }, "label": { "$ref": "#/$defs/nonempty" }, "hook": { "$ref": "#/$defs/nonempty" }, "authority": { "enum": ["read", "configure", "propose", "execute"] }, "confirmation": { "enum": ["none", "review", "explicit"] }, "enabled": { "type": "boolean" }, "reason": {} } } },
+    "selection": { "type": "object", "additionalProperties": false, "required": ["mode", "resident_dossier", "stable_cell_refs", "selected_cell_ids"], "properties": { "mode": { "enum": ["none", "single", "multiple", "interval"] }, "resident_dossier": { "type": "boolean" }, "stable_cell_refs": { "const": true }, "selected_cell_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true } } },
+    "twins": { "const": ["visual", "narrative", "table", "json", "explain"] },
+    "faces": { "type": "object", "additionalProperties": false, "required": ["visual", "narrative", "table", "json", "explain"], "properties": { "visual": { "$ref": "#/$defs/face" }, "narrative": { "$ref": "#/$defs/face" }, "table": { "$ref": "#/$defs/face" }, "json": { "$ref": "#/$defs/face" }, "explain": { "$ref": "#/$defs/face" } } },
+    "calculation_layer": { "const": "none" }, "authority_effect": { "const": "none" }, "operational_writes": { "const": 0 }, "external_writes": { "const": 0 }, "spec_fingerprint": { "$ref": "#/$defs/fingerprint" }
+  },
+  "$defs": {
+    "nonempty": { "type": "string", "minLength": 1 },
+    "fingerprint": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "face": { "type": "object", "additionalProperties": false, "required": ["face", "query_fingerprint", "metric_ids", "cell_ids", "result_version"], "properties": { "face": { "enum": ["visual", "narrative", "table", "json", "explain"] }, "query_fingerprint": { "$ref": "#/$defs/fingerprint" }, "metric_ids": { "$ref": "#/$defs/refs" }, "cell_ids": { "$ref": "#/$defs/refs" }, "result_version": { "$ref": "#/$defs/nonempty" } } }
+  }
+}

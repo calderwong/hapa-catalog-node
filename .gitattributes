@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.md whitespace=-blank-at-eol
+docs/design-system/*.css whitespace=-blank-at-eof
+web/design-system/*.css whitespace=-blank-at-eof
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.sqlite binary
+*.sqlite3 binary
+*.db binary

@@ -1,0 +1,6320 @@
+{
+  "schema": "hapa.catalog.documentation-surface-census.v1",
+  "node_id": "hapa-catalog-node",
+  "source_of_truth": [
+    "src/server.mjs",
+    "bin/hapa-catalog.mjs help",
+    "web/app.js",
+    "web/index.html",
+    "hapa-node.json",
+    "manifest.json",
+    "package.json"
+  ],
+  "source_fingerprints": {
+    "server_sha256": "d05e892b15ddb283a6e482a670b9eeeab7bc88a7721469a02dcfac128fb2abb0",
+    "cli_sha256": "2df82335a55abe5b5ef8ae863a9eecade5298665f948d8539f5c8bef3a290c7f",
+    "web_app_sha256": "c4f37e34f23a10c825fe72efe3772c32f531140d31ce70196ec8876785ffe25c",
+    "web_index_sha256": "b80744fe7c31b06114d3126a1fcda301d2e64fd809efe93474610fb6275ef384",
+    "hapa_node_sha256": "01ae59f470de34c2b9e5d859d2a4930012be377e510cbe4647413d4854cb1321",
+    "manifest_sha256": "7f769ef3c5ae4ed48c2801473ccc3e94e749439e53947712c27515f8ed3c142d"
+  },
+  "counts": {
+    "api_routes": 493,
+    "api_route_families": 127,
+    "cli_commands": 289,
+    "cli_families": 86,
+    "ui_views": 22,
+    "storefront_universes": 11,
+    "protocol_contracts": 25,
+    "manifest_contract_declarations": 25,
+    "contract_artifacts": 88,
+    "narrative_documents": 237,
+    "npm_scripts": 125
+  },
+  "authority": {
+    "default_bind": "127.0.0.1",
+    "public_routes": [
+      "GET /",
+      "GET /health",
+      "GET /web/*",
+      "GET /docs/*",
+      "POST /auth/bootstrap (first-party loopback UI only)"
+    ],
+    "api_auth": "Bearer token or first-party same-origin HttpOnly session",
+    "ui_context_effect": "presentation_only",
+    "external_writes": "disabled unless a separately governed action contract explicitly authorizes them",
+    "runtime_data": "external to Git"
+  },
+  "api": {
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/",
+        "shape": "exact",
+        "family": "root",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/auth/bootstrap",
+        "shape": "exact",
+        "family": "auth",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "DELETE",
+        "path": "/auth/session",
+        "shape": "exact",
+        "family": "auth",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/auth/session",
+        "shape": "exact",
+        "family": "auth",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/capabilities",
+        "shape": "exact",
+        "family": "capabilities",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/docs/*",
+        "shape": "prefix",
+        "family": "docs",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/health",
+        "shape": "exact",
+        "family": "health",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/a2a/agents/:id/agent-card",
+        "shape": "pattern",
+        "family": "v1/a2a",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/a2a/contract",
+        "shape": "exact",
+        "family": "v1/a2a",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/a2a/message:send",
+        "shape": "exact",
+        "family": "v1/a2a",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/a2a/tasks",
+        "shape": "exact",
+        "family": "v1/a2a",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/a2a/tasks/:id",
+        "shape": "pattern",
+        "family": "v1/a2a",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/a2a/tasks/:id:cancel",
+        "shape": "pattern",
+        "family": "v1/a2a",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/a2a/tasks/:id/transition",
+        "shape": "pattern",
+        "family": "v1/a2a",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/a2a/tasks/:id/updates",
+        "shape": "pattern",
+        "family": "v1/a2a",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-contracts",
+        "shape": "exact",
+        "family": "v1/action-contracts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/action-contracts",
+        "shape": "exact",
+        "family": "v1/action-contracts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-contracts/:id",
+        "shape": "pattern",
+        "family": "v1/action-contracts",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-contracts/sdk",
+        "shape": "exact",
+        "family": "v1/action-contracts",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-inbox",
+        "shape": "exact",
+        "family": "v1/action-inbox",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/action-inbox",
+        "shape": "exact",
+        "family": "v1/action-inbox",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-inbox/:id",
+        "shape": "pattern",
+        "family": "v1/action-inbox",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/action-inbox/:id/actions",
+        "shape": "pattern",
+        "family": "v1/action-inbox",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/action-inbox/batch-preview",
+        "shape": "exact",
+        "family": "v1/action-inbox",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-inbox/contract",
+        "shape": "exact",
+        "family": "v1/action-inbox",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-receipts",
+        "shape": "exact",
+        "family": "v1/action-receipts",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-runs",
+        "shape": "exact",
+        "family": "v1/action-runs",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/action-runs",
+        "shape": "exact",
+        "family": "v1/action-runs",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/action-runs/:id",
+        "shape": "pattern",
+        "family": "v1/action-runs",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/action-runs/:id/reconcile",
+        "shape": "pattern",
+        "family": "v1/action-runs",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/action-runs/:id/rollback",
+        "shape": "pattern",
+        "family": "v1/action-runs",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-authority/contract",
+        "shape": "exact",
+        "family": "v1/agent-authority",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-authority/evaluate",
+        "shape": "exact",
+        "family": "v1/agent-authority",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-authority/rules",
+        "shape": "exact",
+        "family": "v1/agent-authority",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-authority/rules",
+        "shape": "exact",
+        "family": "v1/agent-authority",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-budgets",
+        "shape": "exact",
+        "family": "v1/agent-budgets",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-budgets",
+        "shape": "exact",
+        "family": "v1/agent-budgets",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-budgets/:id",
+        "shape": "pattern",
+        "family": "v1/agent-budgets",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-budgets/transactions",
+        "shape": "exact",
+        "family": "v1/agent-budgets",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-council-sessions",
+        "shape": "exact",
+        "family": "v1/agent-council-sessions",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-council-sessions",
+        "shape": "exact",
+        "family": "v1/agent-council-sessions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-council-sessions/:id",
+        "shape": "pattern",
+        "family": "v1/agent-council-sessions",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-councils",
+        "shape": "exact",
+        "family": "v1/agent-councils",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-councils",
+        "shape": "exact",
+        "family": "v1/agent-councils",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-councils/:id",
+        "shape": "pattern",
+        "family": "v1/agent-councils",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-councils/contract",
+        "shape": "exact",
+        "family": "v1/agent-councils",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-daily-briefs",
+        "shape": "exact",
+        "family": "v1/agent-daily-briefs",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-daily-briefs",
+        "shape": "exact",
+        "family": "v1/agent-daily-briefs",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-daily-briefs/:id",
+        "shape": "pattern",
+        "family": "v1/agent-daily-briefs",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-daily-briefs/:id/statements",
+        "shape": "pattern",
+        "family": "v1/agent-daily-briefs",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-daily-briefs/contract",
+        "shape": "exact",
+        "family": "v1/agent-daily-briefs",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-digests",
+        "shape": "exact",
+        "family": "v1/agent-digests",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-digests",
+        "shape": "exact",
+        "family": "v1/agent-digests",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-digests/:id",
+        "shape": "pattern",
+        "family": "v1/agent-digests",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-digests/:id/status",
+        "shape": "pattern",
+        "family": "v1/agent-digests",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-economics/contract",
+        "shape": "exact",
+        "family": "v1/agent-economics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-economics/costs",
+        "shape": "exact",
+        "family": "v1/agent-economics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-economics/costs",
+        "shape": "exact",
+        "family": "v1/agent-economics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-economics/retirements",
+        "shape": "exact",
+        "family": "v1/agent-economics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-economics/retirements",
+        "shape": "exact",
+        "family": "v1/agent-economics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-economics/scorecards",
+        "shape": "exact",
+        "family": "v1/agent-economics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-economics/scorecards",
+        "shape": "exact",
+        "family": "v1/agent-economics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-economics/scorecards/:id",
+        "shape": "pattern",
+        "family": "v1/agent-economics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-governance/records",
+        "shape": "exact",
+        "family": "v1/agent-governance",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-governance/records",
+        "shape": "exact",
+        "family": "v1/agent-governance",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-identity-scope-map",
+        "shape": "exact",
+        "family": "v1/agent-identity-scope-map",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-operating-rooms",
+        "shape": "exact",
+        "family": "v1/agent-operating-rooms",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-operating-rooms/:id",
+        "shape": "pattern",
+        "family": "v1/agent-operating-rooms",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-operating-rooms/:id/control",
+        "shape": "pattern",
+        "family": "v1/agent-operating-rooms",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-registry-discovery",
+        "shape": "exact",
+        "family": "v1/agent-registry-discovery",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-registry-projections",
+        "shape": "exact",
+        "family": "v1/agent-registry-projections",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-registry-projections/:id",
+        "shape": "pattern",
+        "family": "v1/agent-registry-projections",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-registry-projections/contract",
+        "shape": "exact",
+        "family": "v1/agent-registry-projections",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-scorecards",
+        "shape": "exact",
+        "family": "v1/agent-scorecards",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/agent-scorecards",
+        "shape": "exact",
+        "family": "v1/agent-scorecards",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/agent-scorecards/:id",
+        "shape": "pattern",
+        "family": "v1/agent-scorecards",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/action-outcome-learning",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/agent-constellation-performance",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/attention-center",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/attention-center/staged-actions",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/attention-center/transitions",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/cancellations",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/card-multiverse-projection/backfill",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/card-multiverse-projection/consume",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/card-multiverse-projection/contract",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/card-multiverse-projection/quarantine",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/card-multiverse-projection/query-cache",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/card-multiverse-projection/receipts",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/card-multiverse-projection/runs",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/catalog-digital-shelf",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/catalog-digital-shelf/repair-proposals",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/context",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/contract",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/corpus",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/dashboards",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/dashboards",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/analytics/dashboards/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/dashboards/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "PUT",
+        "path": "/v1/analytics/dashboards/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/data-health-observatory",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/data-health-observatory/recovery-proposals",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/demand-command-center",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/executive-decision-brief",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/executive-decision-brief/proposals",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/executive-decision-brief/triage",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/explain",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/hapa-productivity",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/local-reports/contract",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/local-reports/due",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/local-reports/runs",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/runs/:id/recover",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/local-reports/schedules",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/schedules",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/local-reports/schedules/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/schedules/:id/authorize-adapter",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/schedules/:id/clone",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/schedules/:id/missed",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/schedules/:id/pause",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/schedules/:id/resume",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/local-reports/schedules/:id/run",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/marketing-creative-performance",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/merchandising-recommendation-intelligence",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/metadata/dimensions",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/metadata/metrics",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/metrics",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/metrics/lifecycle-preview",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/mission-trajectory",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/mission-trajectory/target-versions",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/navigation",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/order-mission-control",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/peer-horizon",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/performance-drill",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/query",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/query-plan",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/questions/answer",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/questions/compile",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/replenishment-planning",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/replenishment-planning/handoffs",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/replenishment-planning/scenario-revisions",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/saved-queries",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/saved-queries",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/analytics/saved-queries/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/saved-queries/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "PUT",
+        "path": "/v1/analytics/saved-queries/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/scenario-planning-studio",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/scenario-planning-studio/promotions",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/scenario-planning-studio/revisions",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/scenario-planning-studio/rollbacks",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/search-discovery",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/search-discovery/proposals",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/seasonal-product-lifecycle",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/shared-insights",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/shared-insights",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/shared-insights/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/shared-insights/:id/compare",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/shared-insights/:id/events",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/shared-insights/contract",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/supplier-performance",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/watch-oscilloscope",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/watch-oscilloscope/false-positives",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/watch-oscilloscope/previews",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/watch-oscilloscope/toggles",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/watches",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/analytics/watches",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v1/analytics/watches/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/watches/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "PUT",
+        "path": "/v1/analytics/watches/:id",
+        "shape": "pattern",
+        "family": "v1/analytics",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/analytics/working-capital",
+        "shape": "exact",
+        "family": "v1/analytics",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/audit-events",
+        "shape": "exact",
+        "family": "v1/audit-events",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/autonomy/contract",
+        "shape": "exact",
+        "family": "v1/autonomy",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/autonomy/programs",
+        "shape": "exact",
+        "family": "v1/autonomy",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/autonomy/programs",
+        "shape": "exact",
+        "family": "v1/autonomy",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/autonomy/programs/:id/stage",
+        "shape": "pattern",
+        "family": "v1/autonomy",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/autonomy/replays",
+        "shape": "exact",
+        "family": "v1/autonomy",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/autonomy/replays",
+        "shape": "exact",
+        "family": "v1/autonomy",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/autonomy/stage-events",
+        "shape": "exact",
+        "family": "v1/autonomy",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/backups",
+        "shape": "exact",
+        "family": "v1/backups",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/backups",
+        "shape": "exact",
+        "family": "v1/backups",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/budget-spend-cockpit",
+        "shape": "exact",
+        "family": "v1/budget-spend-cockpit",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/budget-spend-cockpit/reallocations",
+        "shape": "exact",
+        "family": "v1/budget-spend-cockpit",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/budget-spend-cockpit/reallocations/:id/commit",
+        "shape": "pattern",
+        "family": "v1/budget-spend-cockpit",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/business-outcome-stories",
+        "shape": "exact",
+        "family": "v1/business-outcome-stories",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/business-scopes",
+        "shape": "exact",
+        "family": "v1/business-scopes",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/business-scopes",
+        "shape": "exact",
+        "family": "v1/business-scopes",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/capabilities",
+        "shape": "exact",
+        "family": "v1/capabilities",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/capital-allocation/contract",
+        "shape": "exact",
+        "family": "v1/capital-allocation",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/capital-allocation/scenarios",
+        "shape": "exact",
+        "family": "v1/capital-allocation",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/capital-allocation/scenarios",
+        "shape": "exact",
+        "family": "v1/capital-allocation",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/capital-allocation/scenarios/:id",
+        "shape": "pattern",
+        "family": "v1/capital-allocation",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-catalog/contract",
+        "shape": "exact",
+        "family": "v1/card-catalog",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/card-catalog/generate",
+        "shape": "exact",
+        "family": "v1/card-catalog",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/card-catalog/import",
+        "shape": "exact",
+        "family": "v1/card-catalog",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-catalog/status",
+        "shape": "exact",
+        "family": "v1/card-catalog",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-groups",
+        "shape": "exact",
+        "family": "v1/card-groups",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-inventory",
+        "shape": "exact",
+        "family": "v1/card-inventory",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-offers",
+        "shape": "exact",
+        "family": "v1/card-offers",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-parties",
+        "shape": "exact",
+        "family": "v1/card-parties",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-products",
+        "shape": "exact",
+        "family": "v1/card-products",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-products/:id",
+        "shape": "pattern",
+        "family": "v1/card-products",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/card-quarantine",
+        "shape": "exact",
+        "family": "v1/card-quarantine",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/commercial-proposal-packs",
+        "shape": "exact",
+        "family": "v1/commercial-proposal-packs",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/commercial-proposal-packs",
+        "shape": "exact",
+        "family": "v1/commercial-proposal-packs",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/commercial-proposal-packs/:id",
+        "shape": "pattern",
+        "family": "v1/commercial-proposal-packs",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/commercial-proposal-packs/contract",
+        "shape": "exact",
+        "family": "v1/commercial-proposal-packs",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/commercial-records",
+        "shape": "exact",
+        "family": "v1/commercial-records",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/commercial-records",
+        "shape": "exact",
+        "family": "v1/commercial-records",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/commercial-records/:id",
+        "shape": "pattern",
+        "family": "v1/commercial-records",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/commercial-records/:id/transition",
+        "shape": "pattern",
+        "family": "v1/commercial-records",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/commercial-records/contract",
+        "shape": "exact",
+        "family": "v1/commercial-records",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/commercial/readiness",
+        "shape": "exact",
+        "family": "v1/commercial",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/commercial/readiness",
+        "shape": "exact",
+        "family": "v1/commercial",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/connectors/contracts",
+        "shape": "exact",
+        "family": "v1/connectors",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/connectors/run",
+        "shape": "exact",
+        "family": "v1/connectors",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/connectors/runs",
+        "shape": "exact",
+        "family": "v1/connectors",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/connectors/validate",
+        "shape": "exact",
+        "family": "v1/connectors",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/council-decision-rooms",
+        "shape": "exact",
+        "family": "v1/council-decision-rooms",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/council-decision-rooms/:id",
+        "shape": "pattern",
+        "family": "v1/council-decision-rooms",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/council-decision-rooms/:id/scenarios",
+        "shape": "pattern",
+        "family": "v1/council-decision-rooms",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/credential-refs",
+        "shape": "exact",
+        "family": "v1/credential-refs",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/credential-refs",
+        "shape": "exact",
+        "family": "v1/credential-refs",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/decision-review-queue",
+        "shape": "exact",
+        "family": "v1/decision-review-queue",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/decision-review-queue",
+        "shape": "exact",
+        "family": "v1/decision-review-queue",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/decision-review-queue/actions",
+        "shape": "exact",
+        "family": "v1/decision-review-queue",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/demo/agent-native/golden-path",
+        "shape": "exact",
+        "family": "v1/demo",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/demo/agent-native/seed",
+        "shape": "exact",
+        "family": "v1/demo",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/desktop/packages",
+        "shape": "exact",
+        "family": "v1/desktop",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/desktop/packages",
+        "shape": "exact",
+        "family": "v1/desktop",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/digital-products",
+        "shape": "exact",
+        "family": "v1/digital-products",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/docs",
+        "shape": "exact",
+        "family": "v1/docs",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/earned-autonomy/evaluations",
+        "shape": "exact",
+        "family": "v1/earned-autonomy",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/earned-autonomy/evaluations",
+        "shape": "exact",
+        "family": "v1/earned-autonomy",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/events",
+        "shape": "exact",
+        "family": "v1/events",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/events",
+        "shape": "exact",
+        "family": "v1/events",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/evidence/explain",
+        "shape": "exact",
+        "family": "v1/evidence",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/federation/actions",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/federation/actions",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/federation/agreements",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/federation/agreements",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/federation/agreements/:id/revoke",
+        "shape": "pattern",
+        "family": "v1/federation",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/federation/artifacts",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/federation/artifacts",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/federation/budgets",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/federation/budgets",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/federation/contract",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/federation/tenants",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/federation/tenants",
+        "shape": "exact",
+        "family": "v1/federation",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/fixtures/demo-catalog-100",
+        "shape": "exact",
+        "family": "v1/fixtures",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/fixtures/demo-catalog-100/import",
+        "shape": "exact",
+        "family": "v1/fixtures",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/actuals",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/assumption-sets",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/assumption-sets",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/dashboard",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/experiments",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/experiments/compare",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/experiments/run",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/model-comparisons",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/model-comparisons",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/overrides",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/overrides/revert",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/plan-of-record",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/purchase-orders",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/purchase-orders",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/quality",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/runs",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/runs",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/forecasts/scenarios",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/forecasts/subscriber-payload",
+        "shape": "exact",
+        "family": "v1/forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/hapa-card-placements",
+        "shape": "exact",
+        "family": "v1/hapa-card-placements",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/hapa-card-placements",
+        "shape": "exact",
+        "family": "v1/hapa-card-placements",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/hapa-cards",
+        "shape": "exact",
+        "family": "v1/hapa-cards",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/hapa-cards",
+        "shape": "exact",
+        "family": "v1/hapa-cards",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/hapa-decision-context",
+        "shape": "exact",
+        "family": "v1/hapa-decision-context",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/hapa-decisions/run",
+        "shape": "exact",
+        "family": "v1/hapa-decisions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/hapa-decisions/runs",
+        "shape": "exact",
+        "family": "v1/hapa-decisions",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/hapa-processes",
+        "shape": "exact",
+        "family": "v1/hapa-processes",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/hapa-processes",
+        "shape": "exact",
+        "family": "v1/hapa-processes",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/hapa-processes/run-due",
+        "shape": "exact",
+        "family": "v1/hapa-processes",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/identifiers/resolve",
+        "shape": "exact",
+        "family": "v1/identifiers",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/identities",
+        "shape": "exact",
+        "family": "v1/identities",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/identity-sessions",
+        "shape": "exact",
+        "family": "v1/identity-sessions",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/identity-sessions",
+        "shape": "exact",
+        "family": "v1/identity-sessions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/identity-sessions/rotate",
+        "shape": "exact",
+        "family": "v1/identity-sessions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/import-batches",
+        "shape": "exact",
+        "family": "v1/import-batches",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/import-batches",
+        "shape": "exact",
+        "family": "v1/import-batches",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/import-mappings",
+        "shape": "exact",
+        "family": "v1/import-mappings",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/import-mappings",
+        "shape": "exact",
+        "family": "v1/import-mappings",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/import-mappings/preview",
+        "shape": "exact",
+        "family": "v1/import-mappings",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/import-review",
+        "shape": "exact",
+        "family": "v1/import-review",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/import-review/commit",
+        "shape": "exact",
+        "family": "v1/import-review",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/import-review/rows",
+        "shape": "exact",
+        "family": "v1/import-review",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/inventory-purchase-plans",
+        "shape": "exact",
+        "family": "v1/inventory-purchase-plans",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/inventory-purchase-plans",
+        "shape": "exact",
+        "family": "v1/inventory-purchase-plans",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/inventory-purchase-plans/:id",
+        "shape": "pattern",
+        "family": "v1/inventory-purchase-plans",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/inventory-purchase-plans/contract",
+        "shape": "exact",
+        "family": "v1/inventory-purchase-plans",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/inventory/ledger",
+        "shape": "exact",
+        "family": "v1/inventory",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/inventory/ledger",
+        "shape": "exact",
+        "family": "v1/inventory",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/inventory/positions",
+        "shape": "exact",
+        "family": "v1/inventory",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/inventory/reconciliations",
+        "shape": "exact",
+        "family": "v1/inventory",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/inventory/reconciliations",
+        "shape": "exact",
+        "family": "v1/inventory",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/items",
+        "shape": "exact",
+        "family": "v1/items",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/items/*",
+        "shape": "prefix",
+        "family": "v1/items",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/kanban-board",
+        "shape": "exact",
+        "family": "v1/kanban-board",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/lifecycle/events",
+        "shape": "exact",
+        "family": "v1/lifecycle",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/lifecycle/events",
+        "shape": "exact",
+        "family": "v1/lifecycle",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/lineage/exports",
+        "shape": "exact",
+        "family": "v1/lineage",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/lineage/exports",
+        "shape": "exact",
+        "family": "v1/lineage",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/logistics-exceptions",
+        "shape": "exact",
+        "family": "v1/logistics-exceptions",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/logistics-exceptions",
+        "shape": "exact",
+        "family": "v1/logistics-exceptions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/logistics-exceptions/:id",
+        "shape": "pattern",
+        "family": "v1/logistics-exceptions",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/lovable-workspaces/contract",
+        "shape": "exact",
+        "family": "v1/lovable-workspaces",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market-briefings",
+        "shape": "exact",
+        "family": "v1/market-briefings",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market-facts",
+        "shape": "exact",
+        "family": "v1/market-facts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/market-facts",
+        "shape": "exact",
+        "family": "v1/market-facts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market-intelligence/contract",
+        "shape": "exact",
+        "family": "v1/market-intelligence",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market-theses",
+        "shape": "exact",
+        "family": "v1/market-theses",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/market-theses",
+        "shape": "exact",
+        "family": "v1/market-theses",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/market/amazon-listing/retrieve",
+        "shape": "exact",
+        "family": "v1/market",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market/listing",
+        "shape": "exact",
+        "family": "v1/market",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market/listings",
+        "shape": "exact",
+        "family": "v1/market",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market/prices",
+        "shape": "exact",
+        "family": "v1/market",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/market/provider-runs",
+        "shape": "exact",
+        "family": "v1/market",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/market/retrieve",
+        "shape": "exact",
+        "family": "v1/market",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/mdm/detect-duplicates",
+        "shape": "exact",
+        "family": "v1/mdm",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/mdm/duplicates",
+        "shape": "exact",
+        "family": "v1/mdm",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/mdm/merge",
+        "shape": "exact",
+        "family": "v1/mdm",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/next-cycle/artifacts",
+        "shape": "exact",
+        "family": "v1/next-cycle",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/next-cycle/run",
+        "shape": "exact",
+        "family": "v1/next-cycle",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/next-cycle/test-runs",
+        "shape": "exact",
+        "family": "v1/next-cycle",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/notification-policies",
+        "shape": "exact",
+        "family": "v1/notification-policies",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/notifications/contract",
+        "shape": "exact",
+        "family": "v1/notifications",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/onboarding/plans",
+        "shape": "exact",
+        "family": "v1/onboarding",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/onboarding/plans",
+        "shape": "exact",
+        "family": "v1/onboarding",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/onboarding/plans/:id",
+        "shape": "pattern",
+        "family": "v1/onboarding",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/onboarding/plans/:id/commit",
+        "shape": "pattern",
+        "family": "v1/onboarding",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/operator-shells",
+        "shape": "exact",
+        "family": "v1/operator-shells",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/operator-shells",
+        "shape": "exact",
+        "family": "v1/operator-shells",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/operator-shells/:id",
+        "shape": "pattern",
+        "family": "v1/operator-shells",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/operator-shells/:id/clone",
+        "shape": "pattern",
+        "family": "v1/operator-shells",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/operator-shells/:id/history",
+        "shape": "pattern",
+        "family": "v1/operator-shells",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/operator-shells/:id/lifecycle",
+        "shape": "pattern",
+        "family": "v1/operator-shells",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/operator-shells/:id/scope",
+        "shape": "pattern",
+        "family": "v1/operator-shells",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/operator-shells/contract",
+        "shape": "exact",
+        "family": "v1/operator-shells",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/operator-shells/lattice",
+        "shape": "exact",
+        "family": "v1/operator-shells",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/ops",
+        "shape": "exact",
+        "family": "v1/ops",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/organizations",
+        "shape": "exact",
+        "family": "v1/organizations",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/organizations",
+        "shape": "exact",
+        "family": "v1/organizations",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/outcomes",
+        "shape": "exact",
+        "family": "v1/outcomes",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/outcomes",
+        "shape": "exact",
+        "family": "v1/outcomes",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/outcomes/:id",
+        "shape": "pattern",
+        "family": "v1/outcomes",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/outcomes/contract",
+        "shape": "exact",
+        "family": "v1/outcomes",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/cards",
+        "shape": "exact",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/cards/:id",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/cards/:id/comments",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/overwind/cards/:id/comments",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/cards/:id/convergence-portal",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/cards/:id/history",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/cards/:id/lineage",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/cards/:id/projection-status",
+        "shape": "pattern",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/overwind/subscriber/rebuild",
+        "shape": "exact",
+        "family": "v1/overwind",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/overwind/subscriber/status",
+        "shape": "exact",
+        "family": "v1/overwind",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/overwind/subscriber/sync",
+        "shape": "exact",
+        "family": "v1/overwind",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/performance/reports",
+        "shape": "exact",
+        "family": "v1/performance",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/performance/reports",
+        "shape": "exact",
+        "family": "v1/performance",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/permissions",
+        "shape": "exact",
+        "family": "v1/permissions",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/pilot/operations",
+        "shape": "exact",
+        "family": "v1/pilot",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/pilot/operations",
+        "shape": "exact",
+        "family": "v1/pilot",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/pilot/runbooks",
+        "shape": "exact",
+        "family": "v1/pilot",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/pilot/runbooks",
+        "shape": "exact",
+        "family": "v1/pilot",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/platform/hardening",
+        "shape": "exact",
+        "family": "v1/platform",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/platform/hardening",
+        "shape": "exact",
+        "family": "v1/platform",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/pricing/scenarios",
+        "shape": "exact",
+        "family": "v1/pricing",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/pricing/scenarios",
+        "shape": "exact",
+        "family": "v1/pricing",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/projection-checkpoints",
+        "shape": "exact",
+        "family": "v1/projection-checkpoints",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/projection-checkpoints",
+        "shape": "exact",
+        "family": "v1/projection-checkpoints",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/projections",
+        "shape": "exact",
+        "family": "v1/projections",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/projections/sync",
+        "shape": "exact",
+        "family": "v1/projections",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/publishing/runs",
+        "shape": "exact",
+        "family": "v1/publishing",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/publishing/runs",
+        "shape": "exact",
+        "family": "v1/publishing",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/quality/evaluate",
+        "shape": "exact",
+        "family": "v1/quality",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/quality/rules",
+        "shape": "exact",
+        "family": "v1/quality",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/quality/rules",
+        "shape": "exact",
+        "family": "v1/quality",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/quality/work-orders",
+        "shape": "exact",
+        "family": "v1/quality",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/release-gates/evaluations",
+        "shape": "exact",
+        "family": "v1/release-gates",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/release-gates/evaluations",
+        "shape": "exact",
+        "family": "v1/release-gates",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/retail-adapters/contract",
+        "shape": "exact",
+        "family": "v1/retail-adapters",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/retail-adapters/install-reference",
+        "shape": "exact",
+        "family": "v1/retail-adapters",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/retail-adapters/profiles",
+        "shape": "exact",
+        "family": "v1/retail-adapters",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/retail-adapters/runs",
+        "shape": "exact",
+        "family": "v1/retail-adapters",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/retail-adapters/runs/:id/reconcile-spend",
+        "shape": "pattern",
+        "family": "v1/retail-adapters",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/retention/policies",
+        "shape": "exact",
+        "family": "v1/retention",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/retention/policies",
+        "shape": "exact",
+        "family": "v1/retention",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/review/decision-records",
+        "shape": "exact",
+        "family": "v1/review",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/review/decision-records",
+        "shape": "exact",
+        "family": "v1/review",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/review/evidence-bundles",
+        "shape": "exact",
+        "family": "v1/review",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/review/evidence-bundles",
+        "shape": "exact",
+        "family": "v1/review",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/roles",
+        "shape": "exact",
+        "family": "v1/roles",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/scenario-sandbox",
+        "shape": "exact",
+        "family": "v1/scenario-sandbox",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/scenario-sandbox",
+        "shape": "exact",
+        "family": "v1/scenario-sandbox",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/scenario-sandbox/:id/promote",
+        "shape": "pattern",
+        "family": "v1/scenario-sandbox",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/schema/migrations",
+        "shape": "exact",
+        "family": "v1/schema",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/schema/migrations",
+        "shape": "exact",
+        "family": "v1/schema",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/search",
+        "shape": "exact",
+        "family": "v1/search",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-forecast-backtests",
+        "shape": "exact",
+        "family": "v1/shell-forecast-backtests",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/shell-forecast-backtests",
+        "shape": "exact",
+        "family": "v1/shell-forecast-backtests",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-forecasts",
+        "shape": "exact",
+        "family": "v1/shell-forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/shell-forecasts",
+        "shape": "exact",
+        "family": "v1/shell-forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-forecasts/:id",
+        "shape": "pattern",
+        "family": "v1/shell-forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/shell-forecasts/aggregate",
+        "shape": "exact",
+        "family": "v1/shell-forecasts",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-forecasts/contract",
+        "shape": "exact",
+        "family": "v1/shell-forecasts",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-marketplace/contract",
+        "shape": "exact",
+        "family": "v1/shell-marketplace",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-marketplace/installs",
+        "shape": "exact",
+        "family": "v1/shell-marketplace",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-marketplace/packages",
+        "shape": "exact",
+        "family": "v1/shell-marketplace",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/shell-marketplace/packages",
+        "shape": "exact",
+        "family": "v1/shell-marketplace",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-marketplace/packages/:id/preview",
+        "shape": "pattern",
+        "family": "v1/shell-marketplace",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-marketplace/packages/:id/validate",
+        "shape": "pattern",
+        "family": "v1/shell-marketplace",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/shell-marketplace/transitions",
+        "shape": "exact",
+        "family": "v1/shell-marketplace",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/shell-opportunities",
+        "shape": "exact",
+        "family": "v1/shell-opportunities",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/signal-deliveries",
+        "shape": "exact",
+        "family": "v1/signal-deliveries",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/signal-observations",
+        "shape": "exact",
+        "family": "v1/signal-observations",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/signal-observations",
+        "shape": "exact",
+        "family": "v1/signal-observations",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/signal-subscriptions",
+        "shape": "exact",
+        "family": "v1/signal-subscriptions",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/signal-subscriptions",
+        "shape": "exact",
+        "family": "v1/signal-subscriptions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/signals",
+        "shape": "exact",
+        "family": "v1/signals",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/signals",
+        "shape": "exact",
+        "family": "v1/signals",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/signals/contract",
+        "shape": "exact",
+        "family": "v1/signals",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/sourcing/contract",
+        "shape": "exact",
+        "family": "v1/sourcing",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/sourcing/events",
+        "shape": "exact",
+        "family": "v1/sourcing",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/sourcing/events",
+        "shape": "exact",
+        "family": "v1/sourcing",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/sourcing/events/:id",
+        "shape": "pattern",
+        "family": "v1/sourcing",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/sourcing/templates",
+        "shape": "exact",
+        "family": "v1/sourcing",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/sourcing/templates",
+        "shape": "exact",
+        "family": "v1/sourcing",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/cart",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/catalog",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/checkout",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/compare",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/constellation/:id",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/contract",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/decks",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/decks/commands",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/decks/compare",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/events",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/events",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/listing-proposals",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/listing-proposals",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/listing-proposals/:id/withdraw",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/media-readiness",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/media/:id",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "HEAD",
+        "path": "/v1/storefront/media/:id",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/merchandising-outcomes",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/merchandising-outcomes/retention",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/order-lifecycle-facts",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/orders",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/orders",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/orders/:id",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/owned",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/predictive-search",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/products/:id",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/products/:id/media",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/products/hydrate",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/quote",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/recommendations",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/session",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/storefront/source-reveals",
+        "shape": "exact",
+        "family": "v1/storefront",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/storefront/wishlist",
+        "shape": "pattern",
+        "family": "v1/storefront",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/summary",
+        "shape": "exact",
+        "family": "v1/summary",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/telemetry",
+        "shape": "exact",
+        "family": "v1/telemetry",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/telemetry/ping",
+        "shape": "exact",
+        "family": "v1/telemetry",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/telemetry/registrations",
+        "shape": "exact",
+        "family": "v1/telemetry",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/telemetry/registrations",
+        "shape": "exact",
+        "family": "v1/telemetry",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v1/trust/attestations",
+        "shape": "exact",
+        "family": "v1/trust",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/trust/attestations",
+        "shape": "exact",
+        "family": "v1/trust",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-capabilities",
+        "shape": "exact",
+        "family": "v2/card-capabilities",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-capabilities-audit",
+        "shape": "exact",
+        "family": "v2/card-capabilities-audit",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-capabilities/:id",
+        "shape": "pattern",
+        "family": "v2/card-capabilities",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-capabilities/change",
+        "shape": "exact",
+        "family": "v2/card-capabilities",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-capabilities/preview",
+        "shape": "exact",
+        "family": "v2/card-capabilities",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-capabilities/provider-kill",
+        "shape": "exact",
+        "family": "v2/card-capabilities",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-capabilities/provider-outage",
+        "shape": "exact",
+        "family": "v2/card-capabilities",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-capabilities/rollback",
+        "shape": "exact",
+        "family": "v2/card-capabilities",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-compositions/command",
+        "shape": "exact",
+        "family": "v2/card-compositions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-compositions/contract",
+        "shape": "exact",
+        "family": "v2/card-compositions",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-compositions/state",
+        "shape": "exact",
+        "family": "v2/card-compositions",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-compositions/validate",
+        "shape": "exact",
+        "family": "v2/card-compositions",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-merchandising",
+        "shape": "exact",
+        "family": "v2/card-merchandising",
+        "effect": "read"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-merchandising/command",
+        "shape": "exact",
+        "family": "v2/card-merchandising",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-providers/certify",
+        "shape": "exact",
+        "family": "v2/card-providers",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-providers/observe",
+        "shape": "exact",
+        "family": "v2/card-providers",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-providers/quarantine",
+        "shape": "exact",
+        "family": "v2/card-providers",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/card-providers/release",
+        "shape": "exact",
+        "family": "v2/card-providers",
+        "effect": "mutation_or_command"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-providers/status",
+        "shape": "exact",
+        "family": "v2/card-providers",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-query",
+        "shape": "exact",
+        "family": "v2/card-query",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/card-query/contract",
+        "shape": "exact",
+        "family": "v2/card-query",
+        "effect": "read"
+      },
+      {
+        "method": "GET",
+        "path": "/web/*",
+        "shape": "prefix",
+        "family": "web",
+        "effect": "read"
+      }
+    ],
+    "families": {
+      "auth": 3,
+      "capabilities": 1,
+      "docs": 1,
+      "health": 1,
+      "root": 1,
+      "v1/a2a": 8,
+      "v1/action-contracts": 4,
+      "v1/action-inbox": 6,
+      "v1/action-receipts": 1,
+      "v1/action-runs": 5,
+      "v1/agent-authority": 4,
+      "v1/agent-budgets": 4,
+      "v1/agent-council-sessions": 3,
+      "v1/agent-councils": 4,
+      "v1/agent-daily-briefs": 5,
+      "v1/agent-digests": 4,
+      "v1/agent-economics": 8,
+      "v1/agent-governance": 2,
+      "v1/agent-identity-scope-map": 1,
+      "v1/agent-operating-rooms": 3,
+      "v1/agent-registry-discovery": 1,
+      "v1/agent-registry-projections": 3,
+      "v1/agent-scorecards": 3,
+      "v1/analytics": 92,
+      "v1/audit-events": 1,
+      "v1/autonomy": 7,
+      "v1/backups": 2,
+      "v1/budget-spend-cockpit": 3,
+      "v1/business-outcome-stories": 1,
+      "v1/business-scopes": 2,
+      "v1/capabilities": 1,
+      "v1/capital-allocation": 4,
+      "v1/card-catalog": 4,
+      "v1/card-groups": 1,
+      "v1/card-inventory": 1,
+      "v1/card-offers": 1,
+      "v1/card-parties": 1,
+      "v1/card-products": 2,
+      "v1/card-quarantine": 1,
+      "v1/commercial": 2,
+      "v1/commercial-proposal-packs": 4,
+      "v1/commercial-records": 5,
+      "v1/connectors": 4,
+      "v1/council-decision-rooms": 3,
+      "v1/credential-refs": 2,
+      "v1/decision-review-queue": 3,
+      "v1/demo": 2,
+      "v1/desktop": 2,
+      "v1/digital-products": 1,
+      "v1/docs": 1,
+      "v1/earned-autonomy": 2,
+      "v1/events": 2,
+      "v1/evidence": 1,
+      "v1/federation": 12,
+      "v1/fixtures": 2,
+      "v1/forecasts": 19,
+      "v1/hapa-card-placements": 2,
+      "v1/hapa-cards": 2,
+      "v1/hapa-decision-context": 1,
+      "v1/hapa-decisions": 2,
+      "v1/hapa-processes": 3,
+      "v1/identifiers": 1,
+      "v1/identities": 1,
+      "v1/identity-sessions": 3,
+      "v1/import-batches": 2,
+      "v1/import-mappings": 3,
+      "v1/import-review": 3,
+      "v1/inventory": 5,
+      "v1/inventory-purchase-plans": 4,
+      "v1/items": 2,
+      "v1/kanban-board": 1,
+      "v1/lifecycle": 2,
+      "v1/lineage": 2,
+      "v1/logistics-exceptions": 3,
+      "v1/lovable-workspaces": 1,
+      "v1/market": 6,
+      "v1/market-briefings": 1,
+      "v1/market-facts": 2,
+      "v1/market-intelligence": 1,
+      "v1/market-theses": 2,
+      "v1/mdm": 3,
+      "v1/next-cycle": 3,
+      "v1/notification-policies": 1,
+      "v1/notifications": 1,
+      "v1/onboarding": 4,
+      "v1/operator-shells": 9,
+      "v1/ops": 1,
+      "v1/organizations": 2,
+      "v1/outcomes": 4,
+      "v1/overwind": 11,
+      "v1/performance": 2,
+      "v1/permissions": 1,
+      "v1/pilot": 4,
+      "v1/platform": 2,
+      "v1/pricing": 2,
+      "v1/projection-checkpoints": 2,
+      "v1/projections": 2,
+      "v1/publishing": 2,
+      "v1/quality": 4,
+      "v1/release-gates": 2,
+      "v1/retail-adapters": 5,
+      "v1/retention": 2,
+      "v1/review": 4,
+      "v1/roles": 1,
+      "v1/scenario-sandbox": 3,
+      "v1/schema": 2,
+      "v1/search": 1,
+      "v1/shell-forecast-backtests": 2,
+      "v1/shell-forecasts": 5,
+      "v1/shell-marketplace": 7,
+      "v1/shell-opportunities": 1,
+      "v1/signal-deliveries": 1,
+      "v1/signal-observations": 2,
+      "v1/signal-subscriptions": 2,
+      "v1/signals": 3,
+      "v1/sourcing": 6,
+      "v1/storefront": 33,
+      "v1/summary": 1,
+      "v1/telemetry": 4,
+      "v1/trust": 2,
+      "v2/card-capabilities": 7,
+      "v2/card-capabilities-audit": 1,
+      "v2/card-compositions": 4,
+      "v2/card-merchandising": 2,
+      "v2/card-providers": 5,
+      "v2/card-query": 2,
+      "web": 1
+    }
+  },
+  "cli": {
+    "commands": [
+      {
+        "command": "health",
+        "family": "health",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "capabilities",
+        "family": "capabilities",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "summary",
+        "family": "summary",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "serve",
+        "family": "serve",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "self-test",
+        "family": "self-test",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells contract",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells list [--status <status>] [--archetype <type>]",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells get --id <shell-id>",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells upsert --file <path>",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells clone --id <shell-id> [--new-id <shell-id>] [--name <name>]",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells pause|resume|retire --id <shell-id> [--reason <text>]",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells history --id <shell-id>",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells validate-lattice [--at <iso>]",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shells resolve-scope --id <shell-id> [--at <iso>]",
+        "family": "shells",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "registry contract",
+        "family": "registry",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "registry projections [--agent-id <id>] [--capability <id>] [--query <text>]",
+        "family": "registry",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "registry projection --agent-id <id>",
+        "family": "registry",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "registry discover [--registry-url <url>] [--registry-token <token>] [--capability <id>] [--query <text>]",
+        "family": "registry",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "a2a contract",
+        "family": "a2a",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "a2a agent-card --agent-id <id>",
+        "family": "a2a",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "a2a tasks [--context-id <id>] [--status <state>] [--target-agent-id <id>]",
+        "family": "a2a",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "a2a get --id <task-id>",
+        "family": "a2a",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "a2a send|transition --file <path> [--id <task-id>]",
+        "family": "a2a",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "a2a cancel --id <task-id> [--reason <text>]",
+        "family": "a2a",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "a2a updates --id <task-id> [--after-sequence <n>]",
+        "family": "a2a",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "scopes list [--dimension <dimension>] [--active]",
+        "family": "scopes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "scopes upsert --file <path>",
+        "family": "scopes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "demo seed-agent-native [--reset] [--catalog-limit <n>]",
+        "family": "demo",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "demo golden-path",
+        "family": "demo",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "commercial contract",
+        "family": "commercial",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "commercial records [--type <type>] [--shell-id <id>] [--status <status>]",
+        "family": "commercial",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "commercial get --id <record-id>",
+        "family": "commercial",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "commercial create --file <path>",
+        "family": "commercial",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "commercial transition --id <record-id> --status <status> [--reason <text>]",
+        "family": "commercial",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "authority contract",
+        "family": "authority",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "authority rules [--shell-id <id>] [--action-type <type>]",
+        "family": "authority",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "authority save --file <path>",
+        "family": "authority",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "authority evaluate --shell-id <id> --action-type <type> --scope-key <key> [--amount <n>] [--units <n>] [--margin <0-1>] [--risk-score <n>]",
+        "family": "authority",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "budgets accounts [--shell-id <id>] [--budget-type <type>]",
+        "family": "budgets",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "budgets get --id <account-id>",
+        "family": "budgets",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "budgets create --file <path>",
+        "family": "budgets",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "budgets transact --account-id <id> --entry-type <type> --amount <n> [--idempotency-key <key>]",
+        "family": "budgets",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "signals contract",
+        "family": "signals",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "signals list [--provider <name>] [--type <type>] [--truth-class <class>]",
+        "family": "signals",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "signals save --file <path>",
+        "family": "signals",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "signals observe --file <path>",
+        "family": "signals",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "signals subscriptions [--shell-id <id>] [--signal-id <id>]",
+        "family": "signals",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "signals subscribe --file <path>",
+        "family": "signals",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "signals deliveries [--shell-id <id>] [--at <iso>]",
+        "family": "signals",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "autonomy contract",
+        "family": "autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "autonomy programs [--shell-id <id>] [--stage <stage>]",
+        "family": "autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "autonomy save --file <path>",
+        "family": "autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "autonomy replay --file <path>",
+        "family": "autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "autonomy stage --id <program-id> --stage <stage> [--reason <text>]",
+        "family": "autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "autonomy events [--program-id <id>]",
+        "family": "autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "intelligence contract",
+        "family": "intelligence",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "intelligence facts [--shell-id <id>] [--geography <key>] [--type <type>]",
+        "family": "intelligence",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "intelligence append-fact --file <path>",
+        "family": "intelligence",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "intelligence theses [--shell-id <id>] [--geography <key>]",
+        "family": "intelligence",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "intelligence create-thesis --file <path>",
+        "family": "intelligence",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "intelligence briefings [--shell-id <id>] [--geography <key>]",
+        "family": "intelligence",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast contract",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast runs [--shell-id <id>] [--scope-key <key>] [--truth-class <class>]",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast get --id <run-id>",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast run --file <path>",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast aggregate --file <path>",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast backtests [--forecast-run-id <id>] [--truth-class <class>]",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast backtest --file <path>",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "shell-forecast opportunities [--shell-id <id>] [--forecast-run-id <id>]",
+        "family": "shell-forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions sdk",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions contracts [--action-type <type>] [--provider-family <family>]",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions contract --id <id> [--version <n>]",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions save-contract --file <path>",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions runs [--shell-id <id>] [--contract-id <id>] [--status <status>]",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions get-run --id <id>",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions execute --file <path>",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions reconcile --id <run-id> --file <path>",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions rollback --id <run-id> [--reason <text>]",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "actions receipts [--run-id <id>]",
+        "family": "actions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inventory-plan contract",
+        "family": "inventory-plan",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inventory-plan list [--shell-id <id>] [--forecast-run-id <id>]",
+        "family": "inventory-plan",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inventory-plan get --id <id>",
+        "family": "inventory-plan",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inventory-plan generate --file <path>",
+        "family": "inventory-plan",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "proposal-pack contract",
+        "family": "proposal-pack",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "proposal-pack list [--shell-id <id>] [--type <type>]",
+        "family": "proposal-pack",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "proposal-pack get --id <id>",
+        "family": "proposal-pack",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "proposal-pack create --file <path>",
+        "family": "proposal-pack",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "councils contract",
+        "family": "councils",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "councils list [--type <type>]",
+        "family": "councils",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "councils get --id <id>",
+        "family": "councils",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "councils save --file <path>",
+        "family": "councils",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "councils sessions [--council-id <id>]",
+        "family": "councils",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "councils session --id <id>",
+        "family": "councils",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "councils run --file <path>",
+        "family": "councils",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "allocation contract",
+        "family": "allocation",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "allocation scenarios [--council-session-id <id>]",
+        "family": "allocation",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "allocation get --id <id>",
+        "family": "allocation",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "allocation solve --file <path>",
+        "family": "allocation",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "outcomes contract",
+        "family": "outcomes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "outcomes list [--shell-id <id>]",
+        "family": "outcomes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "outcomes record --file <path>",
+        "family": "outcomes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "scorecards list [--shell-id <id>]",
+        "family": "scorecards",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "scorecards build --file <path>",
+        "family": "scorecards",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "earned-autonomy list [--program-id <id>]",
+        "family": "earned-autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "earned-autonomy evaluate --file <path>",
+        "family": "earned-autonomy",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "briefs contract",
+        "family": "briefs",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "briefs list [--shell-id <id>]",
+        "family": "briefs",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "briefs get --id <id>",
+        "family": "briefs",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "briefs generate --file <path>",
+        "family": "briefs",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "briefs act --id <brief-id> --file <path>",
+        "family": "briefs",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "evidence explain --type <entity-type> --id <id>",
+        "family": "evidence",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inbox contract",
+        "family": "inbox",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inbox list [filters]",
+        "family": "inbox",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inbox get --id <id>",
+        "family": "inbox",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inbox save --file <path>",
+        "family": "inbox",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inbox act --id <id> --file <path>",
+        "family": "inbox",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inbox batch-preview --file <path>",
+        "family": "inbox",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "notifications contract",
+        "family": "notifications",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "notifications digests [--shell-id <id>] [--status <status>]",
+        "family": "notifications",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "notifications generate --file <path>",
+        "family": "notifications",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "notifications transition --id <id> --status <state> [--reason <text>]",
+        "family": "notifications",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "adapters contract",
+        "family": "adapters",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "adapters profiles [--family inventory|commerce|media|logistics]",
+        "family": "adapters",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "adapters install-reference",
+        "family": "adapters",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "adapters run --file <path>",
+        "family": "adapters",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "adapters reconcile-spend --id <run-id> --file <path>",
+        "family": "adapters",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "logistics exceptions [--event-type <type>] [--urgency <level>]",
+        "family": "logistics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "logistics get --id <id>",
+        "family": "logistics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "logistics save --file <path>",
+        "family": "logistics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "sourcing contract|templates|events",
+        "family": "sourcing",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "sourcing save-template|run --file <path>",
+        "family": "sourcing",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "marketplace contract|packages|installs",
+        "family": "marketplace",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "marketplace save --file <path>",
+        "family": "marketplace",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "marketplace preview|validate --id <package-id> [--version <version>]",
+        "family": "marketplace",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "marketplace transition --file <path>",
+        "family": "marketplace",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "federation contract|tenants|agreements|artifacts|budgets|actions",
+        "family": "federation",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "federation save-tenant|save-agreement|exchange|delegate-budget|execute --file <path>",
+        "family": "federation",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "federation revoke --id <agreement-id> [--reason <text>]",
+        "family": "federation",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "economics contract",
+        "family": "economics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "economics costs [--shell-id <id>] [--cost-type <type>] [--provider <id>]",
+        "family": "economics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "economics scorecards [--shell-id <id>]",
+        "family": "economics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "economics retirements",
+        "family": "economics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "economics record-cost|build-scorecard|retire --file <path>",
+        "family": "economics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "workspaces contract|identity-map|rooms|stories",
+        "family": "workspaces",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "workspaces room --id <shell-id>",
+        "family": "workspaces",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "workspaces control --id <shell-id> --file <path>",
+        "family": "workspaces",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "onboarding list|get|preview|commit [--id <plan-id>] [--file <path>]",
+        "family": "onboarding",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "decision-room list|get|branch [--id <session-id>] [--file <path>]",
+        "family": "decision-room",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "spend cockpit|preview|commit [--id <scenario-id>] [--file <path>]",
+        "family": "spend",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "scenario list|branch|promote [--id <scenario-id>] [--file <path>]",
+        "family": "scenario",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics context [--tenant <id>] [--role <role>] [--sphere <scope>] [--sku <sku>] [--date-start <date>] [--date-end <date>] [--currency <code>] [--scenario <id>] [--truth <class>]",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics plan --file <path>",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics corpus [--days <7-366>] [--seed <text>] [--include-records]",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics api-contract",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics metrics|dimensions [--limit <n>] [--cursor <cursor>]",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics explain --file <path>",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics saved-queries|dashboards|watches list [--limit <n>] [--cursor <cursor>]",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics saved-queries|dashboards|watches save --file <path>",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics saved-queries|dashboards|watches archive --id <id> --file <path>",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "analytics list-metrics|describe|ask|query|explain|save|export|dashboard|watch [--id <id>] [--file <path>]",
+        "family": "analytics",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "import --file <path> [--dry-run] [--mapping-id <id>] [--mapping-file <path>]",
+        "family": "import",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "fixtures demo-catalog [--limit <n>]",
+        "family": "fixtures",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "fixtures import-demo-catalog [--limit <n>] [--dry-run]",
+        "family": "fixtures",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "mapping save --file <path>",
+        "family": "mapping",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "mapping preview --mapping-id <id>|--mapping-file <path> --records-file <path>",
+        "family": "mapping",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "items search <query>",
+        "family": "items",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "item get <id-or-sku>",
+        "family": "item",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inventory position --sku <sku>",
+        "family": "inventory",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast run --sku <sku> [--location <location>] [--dry-run]",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast dashboard [--sku <sku>] [--granularity sku|category|brand|portfolio] [--increment days|weeks|months|quarters|years]",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast explain <run_id>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast actuals --file <path>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast quality [--sku <sku>]",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast assumptions [--scope-level <level>]",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast assumption-save --file <path>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast purchase-orders [--sku <sku>]",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast purchase-order --sku <sku> --units <n> --expected-delivery-date <date>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast override --sku <sku> --bucket-start <iso> --field <field> --value <n> --reason-code <code> --rationale <text>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast subscriber-payload [--sku <sku>]",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast experiment --sku <sku>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast compare-runs --run-ids <id,id>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast plan promote --run-id <id> --rationale <text>",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "digital list [--sku <sku>]",
+        "family": "digital",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog contract|status",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "overwind status [--card-id <global-card-id>] [--expected-revision <n>]",
+        "family": "overwind",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "overwind convergence-portal --card-id <global-card-id> [--expected-revision <n>]",
+        "family": "overwind",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "overwind sync",
+        "family": "overwind",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog products [--query <text>] [--source-family <id>] [--category <id>] [--media-type <type>] [--stock-state <state>] [--group-id <id>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog query-v2 [--query <text>] [--source <id>] [--schema-kind <kind>] [--semantic-type <type>] [--canon <state>] [--formation <state>] [--run <id>] [--collection <id>] [--hardpoint <id>] [--relationship <type>] [--history <type>] [--media-role <role>] [--commerce-state <state>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog composition-contract|validate --file <rules-cards-inputs-proposal.json>",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog capabilities [--id <capability>] [--surface <surface>] [--cohort <cohort>] [--subject-id <id>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog capability-preview|capability-change|provider-kill|provider-outage|capability-rollback --file <governed-command.json>",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog provider-status [--provider-id <id>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog provider-certify|provider-observe|provider-quarantine|provider-release --file <command.json>",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog merchandising [--id <shelf-id>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog merchandising-command --file <command.json>",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog composition-state --id <composition-id> [--actor-id <actor>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog composition-command --file <command.json>",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog get --id <product-id-or-sku>",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog offers [--product-id <id>] [--offer-type <type>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog parties [--entity-id <id>] [--offer-id <id>] [--role <role>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog groups [--group-id <id>] [--group-type <type>] [--product-id <id>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog inventory [--product-id <id>|--sku <sku>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog quarantine [--status <status>] [--reason-code <code>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog generate [--commit] [--extension <id>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "card-catalog import [--dry-run] [--extension <id>]",
+        "family": "card-catalog",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront contract|catalog [--query <text>] [--category <id>] [--media-type <type>] [--stock-state <state>] [--sort <mode>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront get --id <product-id-or-sku> [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront recommendations [--product-id <id>] [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront predictive-search --query <text> [--limit <n>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront hydrate --file <json-with-ids>",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront constellation --id <product-id> [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront media-readiness [--force]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront product-media --id <product-id> [--media-type <type>] [--offset <n>] [--limit <n>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront session|orders [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront decks [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront deck-command --file <json>",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront deck-compare --file <json>",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront owned [--session-key <key>] [--equipped-proposal-ids <ids>] [--source-equipped-ids <ids>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront source-reveals",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront listing-proposals [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront propose-listing --file <json>",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront withdraw-listing --id <proposal-id> [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront order --id <order-id> [--session-key <key>]",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "storefront cart|compare|wishlist|checkout|place-order --file <json>",
+        "family": "storefront",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "mdm detect [--threshold <0-1>]",
+        "family": "mdm",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "mdm duplicates",
+        "family": "mdm",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "mdm merge --winner-sku <sku> --merged-sku <sku>",
+        "family": "mdm",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "connectors contracts",
+        "family": "connectors",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "connectors validate",
+        "family": "connectors",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "connectors run --connector-id <id> [--commit]",
+        "family": "connectors",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "performance report [--measured-skus <n>] [--measured-events <n>]",
+        "family": "performance",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "schema migrations",
+        "family": "schema",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "schema apply [--version <version>] [--name <name>]",
+        "family": "schema",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "import-review create --file <path> [--mapping-id <id>]",
+        "family": "import-review",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "import-review rows [--batch-id <id>]",
+        "family": "import-review",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "import-review commit --batch-id <id>",
+        "family": "import-review",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "sessions create --identity-id <id>",
+        "family": "sessions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "sessions rotate --session-id <id>",
+        "family": "sessions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "forecast compare --sku <sku> [--seasonality <n>] [--promotion-uplift <n>]",
+        "family": "forecast",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "pricing scenario --sku <sku> [--target-margin <n>]",
+        "family": "pricing",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "lifecycle transition --sku <sku> --to-state <state>",
+        "family": "lifecycle",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "publishing run [--channel <channel>]",
+        "family": "publishing",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "telemetry register [--endpoint <endpoint>]",
+        "family": "telemetry",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "org create --name <name> [--identity-id <id>]",
+        "family": "org",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inventory ledger --sku <sku> --quantity <n> [--facility <id>] [--location <id>]",
+        "family": "inventory",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "inventory reconcile [--facility <id>]",
+        "family": "inventory",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "quality rules",
+        "family": "quality",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "quality evaluate",
+        "family": "quality",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "quality work-orders",
+        "family": "quality",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "desktop package [--platform <platform>]",
+        "family": "desktop",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "lineage export [--dataset <dataset>]",
+        "family": "lineage",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "retention policies",
+        "family": "retention",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "backup run",
+        "family": "backup",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "review evidence-bundle",
+        "family": "review",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "events append --event-type <type> --object-type <type> --object-id <id>",
+        "family": "events",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "projection checkpoint --consumer <id>",
+        "family": "projection",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "credentials ref --provider <id> --label <label>",
+        "family": "credentials",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "decisions queue",
+        "family": "decisions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "trust attest",
+        "family": "trust",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "pilot runbook",
+        "family": "pilot",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "release-gate evaluate",
+        "family": "release-gate",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "review decision-record [--record-type <type>] [--status <status>] [--subject <text>]",
+        "family": "review",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "pilot operation [--operation-type <type>] [--tenant-id <id>]",
+        "family": "pilot",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "platform hardening [--check-type <type>] [--target <id>]",
+        "family": "platform",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "agent-governance record [--governance-type <type>] [--process-key <key>]",
+        "family": "agent-governance",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "commercial readiness [--record-type <type>] [--audience <name>]",
+        "family": "commercial",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "next-cycle run [--phase review|connected|governance|intelligence|release|continuation|review-prep|review-execution|review-readout|review-alpha|review-next|review-operating|parity-docs-ui|all]",
+        "family": "next-cycle",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "next-cycle artifacts [--phase <phase>] [--status <status>]",
+        "family": "next-cycle",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "next-cycle tests [--status <status>]",
+        "family": "next-cycle",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "ops overview",
+        "family": "ops",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "roles list",
+        "family": "roles",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "audit search",
+        "family": "audit",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "identifier resolve --scheme <scheme> --value <value>",
+        "family": "identifier",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "market retrieve [--url <url>] [--asin <asin>] [--upc <upc>] [--html-file <path>]",
+        "family": "market",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "market prices [--sku <sku>] [--asin <asin>] [--price-type amazon|new|used]",
+        "family": "market",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "market amazon-listing [--url <url>] [--asin <asin>] [--upc <upc>] [--html-file <path>]",
+        "family": "market",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "market listing [--sku <sku>] [--asin <asin>]",
+        "family": "market",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "cards list [--kind avatar|protocol]",
+        "family": "cards",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "cards create --file <path>",
+        "family": "cards",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "cards placements [--target-type <type>] [--target-id <id>]",
+        "family": "cards",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "cards place --card-id <id> --target-type <type> --target-id <id> [--placement-type <type>] [--role governor|advisor|protocol]",
+        "family": "cards",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "decisions context --process-key <key> [--subject-id <id>]",
+        "family": "decisions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "decisions run --process-key <key> [--subject-id <id>]",
+        "family": "decisions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "decisions runs [--process-key <key>]",
+        "family": "decisions",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "processes list",
+        "family": "processes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "processes create --file <path>",
+        "family": "processes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "processes run-due [--force]",
+        "family": "processes",
+        "effect": "consult_owning_protocol"
+      },
+      {
+        "command": "telemetry",
+        "family": "telemetry",
+        "effect": "consult_owning_protocol"
+      }
+    ],
+    "families": {
+      "a2a": 7,
+      "actions": 10,
+      "adapters": 5,
+      "agent-governance": 1,
+      "allocation": 4,
+      "analytics": 10,
+      "audit": 1,
+      "authority": 4,
+      "autonomy": 6,
+      "backup": 1,
+      "briefs": 5,
+      "budgets": 4,
+      "capabilities": 1,
+      "card-catalog": 20,
+      "cards": 4,
+      "commercial": 6,
+      "connectors": 3,
+      "councils": 7,
+      "credentials": 1,
+      "decision-room": 1,
+      "decisions": 4,
+      "demo": 2,
+      "desktop": 1,
+      "digital": 1,
+      "earned-autonomy": 2,
+      "economics": 5,
+      "events": 1,
+      "evidence": 1,
+      "federation": 3,
+      "fixtures": 2,
+      "forecast": 15,
+      "health": 1,
+      "identifier": 1,
+      "import": 1,
+      "import-review": 3,
+      "inbox": 6,
+      "intelligence": 6,
+      "inventory": 3,
+      "inventory-plan": 4,
+      "item": 1,
+      "items": 1,
+      "lifecycle": 1,
+      "lineage": 1,
+      "logistics": 3,
+      "mapping": 2,
+      "market": 4,
+      "marketplace": 4,
+      "mdm": 3,
+      "next-cycle": 3,
+      "notifications": 4,
+      "onboarding": 1,
+      "ops": 1,
+      "org": 1,
+      "outcomes": 3,
+      "overwind": 3,
+      "performance": 1,
+      "pilot": 2,
+      "platform": 1,
+      "pricing": 1,
+      "processes": 3,
+      "projection": 1,
+      "proposal-pack": 4,
+      "publishing": 1,
+      "quality": 3,
+      "registry": 4,
+      "release-gate": 1,
+      "retention": 1,
+      "review": 2,
+      "roles": 1,
+      "scenario": 1,
+      "schema": 2,
+      "scopes": 2,
+      "scorecards": 2,
+      "self-test": 1,
+      "serve": 1,
+      "sessions": 2,
+      "shell-forecast": 8,
+      "shells": 9,
+      "signals": 7,
+      "sourcing": 2,
+      "spend": 1,
+      "storefront": 19,
+      "summary": 1,
+      "telemetry": 2,
+      "trust": 1,
+      "workspaces": 3
+    }
+  },
+  "ui": {
+    "views": [
+      {
+        "id": "control-tower",
+        "label": "Analytics · Control Tower"
+      },
+      {
+        "id": "hapa-productivity",
+        "label": "Analytics · Hapa Productivity"
+      },
+      {
+        "id": "query-studio",
+        "label": "Analytics · Query Studio"
+      },
+      {
+        "id": "metric-library",
+        "label": "Analytics · Metric Library"
+      },
+      {
+        "id": "watches",
+        "label": "Analytics · Watches"
+      },
+      {
+        "id": "reports",
+        "label": "Analytics · Reports"
+      },
+      {
+        "id": "data-health",
+        "label": "Analytics · Data Health"
+      },
+      {
+        "id": "agents",
+        "label": "Governance · Agents"
+      },
+      {
+        "id": "board",
+        "label": "Now · Board"
+      },
+      {
+        "id": "items",
+        "label": "Catalog · Products"
+      },
+      {
+        "id": "cardshop",
+        "label": "Catalog · Hapa Cards"
+      },
+      {
+        "id": "storefront",
+        "label": "Storefront · Hapa Cards"
+      },
+      {
+        "id": "inventory",
+        "label": "Inventory"
+      },
+      {
+        "id": "forecasts",
+        "label": "Demand · Forecasts"
+      },
+      {
+        "id": "market",
+        "label": "Demand · Market"
+      },
+      {
+        "id": "workbench",
+        "label": "Setup · Sources"
+      },
+      {
+        "id": "quality",
+        "label": "Evidence · Quality"
+      },
+      {
+        "id": "ops",
+        "label": "Evidence · Node Health"
+      },
+      {
+        "id": "governance",
+        "label": "Governance · Identity"
+      },
+      {
+        "id": "cards",
+        "label": "Governance · Capabilities"
+      },
+      {
+        "id": "audit",
+        "label": "Evidence · Audit"
+      },
+      {
+        "id": "guide",
+        "label": "Help · Feature Guide"
+      }
+    ],
+    "nav_views": [
+      "agents",
+      "board",
+      "control-tower",
+      "items",
+      "cardshop",
+      "storefront",
+      "inventory",
+      "forecasts",
+      "market",
+      "workbench",
+      "quality",
+      "ops",
+      "governance",
+      "cards",
+      "audit",
+      "guide"
+    ],
+    "storefront_universes": [
+      {
+        "id": "avatars",
+        "label": "Avatars",
+        "source": "Avatar Builder",
+        "mode": "commerce projection"
+      },
+      {
+        "id": "items-relics",
+        "label": "Items / Relics",
+        "source": "Dev Proto + Item",
+        "mode": "mixed projection"
+      },
+      {
+        "id": "scenes-worlds",
+        "label": "Scenes / Worlds",
+        "source": "Scene / World",
+        "mode": "source-only"
+      },
+      {
+        "id": "tarot",
+        "label": "Tarot",
+        "source": "Avatar Builder Tarot",
+        "mode": "source-only"
+      },
+      {
+        "id": "hell-week",
+        "label": "Hell Week",
+        "source": "Dev Proto Wiki + SQLite",
+        "mode": "mixed projection"
+      },
+      {
+        "id": "protocols",
+        "label": "Protocols",
+        "source": "Dev Proto",
+        "mode": "commerce projection"
+      },
+      {
+        "id": "skills",
+        "label": "Skills",
+        "source": "Dev Proto",
+        "mode": "source-aware search"
+      },
+      {
+        "id": "nodes",
+        "label": "Nodes",
+        "source": "Dev Proto",
+        "mode": "commerce projection"
+      },
+      {
+        "id": "quests",
+        "label": "Quests",
+        "source": "Dev Proto",
+        "mode": "commerce projection"
+      },
+      {
+        "id": "songs",
+        "label": "Songs",
+        "source": "Avatar Builder Song",
+        "mode": "source-only"
+      },
+      {
+        "id": "sets-decks",
+        "label": "Sets / Decks",
+        "source": "Source sets + buyer Decks",
+        "mode": "composition links"
+      }
+    ],
+    "perspectives": [
+      "executive",
+      "operator",
+      "agent",
+      "evidence"
+    ],
+    "business_roles": [
+      "blended",
+      "ecommerce",
+      "distributor",
+      "manufacturer",
+      "reseller"
+    ]
+  },
+  "protocols": {
+    "manifest_declarations": [
+      {
+        "key": "operator_shell_contract",
+        "value": "hapa.operator-shell.v1"
+      },
+      {
+        "key": "authority_capital_contract",
+        "value": "hapa.agent-authority-capital.v1"
+      },
+      {
+        "key": "signal_registry_contract",
+        "value": "hapa.signal-registry.v1"
+      },
+      {
+        "key": "staged_autonomy_contract",
+        "value": "hapa.staged-autonomy.v1"
+      },
+      {
+        "key": "market_intelligence_contract",
+        "value": "hapa.market-intelligence.v1"
+      },
+      {
+        "key": "shell_forecast_contract",
+        "value": "hapa.shell-forecast-opportunity.v1"
+      },
+      {
+        "key": "action_contract_sdk",
+        "value": "hapa.action-contract-sdk.v1"
+      },
+      {
+        "key": "inventory_purchasing_plan_contract",
+        "value": "hapa.inventory-purchasing-plan.v1"
+      },
+      {
+        "key": "commercial_proposal_pack_contract",
+        "value": "hapa.commercial-proposal-pack.v1"
+      },
+      {
+        "key": "agent_council_contract",
+        "value": "hapa.agent-council.v1"
+      },
+      {
+        "key": "capital_allocation_contract",
+        "value": "hapa.capital-allocation-scenario.v1"
+      },
+      {
+        "key": "outcome_scorecard_contract",
+        "value": "hapa.outcome-scorecard-autonomy.v1"
+      },
+      {
+        "key": "agent_daily_brief_contract",
+        "value": "hapa.agent-daily-brief.v1"
+      },
+      {
+        "key": "overwind_card_origin_contract",
+        "value": "hapa.catalog.overwind-origin.v1"
+      },
+      {
+        "key": "overwind_card_subscriber_contract",
+        "value": "hapa.card.snapshot-delta-subscription.v1"
+      },
+      {
+        "key": "card_multiverse_query_contract",
+        "value": "hapa.card-multiverse-query.v2"
+      },
+      {
+        "key": "card_composition_validation_contract",
+        "value": "hapa.card-composition-validation.v1"
+      },
+      {
+        "key": "card_provider_contract",
+        "value": "hapa.card-provider.v1"
+      },
+      {
+        "key": "card_provider_conformance_contract",
+        "value": "hapa.card-provider-conformance.v1"
+      },
+      {
+        "key": "card_merchandising_publication_contract",
+        "value": "hapa.card-merchandising-publication.v1"
+      },
+      {
+        "key": "named_buyer_deck_contract",
+        "value": "hapa.named-buyer-deck.v1"
+      },
+      {
+        "key": "analytics_api_contract",
+        "value": "hapa.analytics-api.v1"
+      },
+      {
+        "key": "analytics_semantics_contract",
+        "value": "hapa.analytics-semantics.v1"
+      },
+      {
+        "key": "governed_metric_contract",
+        "value": "hapa.governed-metric.v1"
+      },
+      {
+        "key": "ui_session_recovery_contract",
+        "value": "hapa.catalog-ui-session-recovery.v1"
+      }
+    ],
+    "contract_artifacts": [
+      "examples/hapa.analytics-fact-dimension-store.v1.example.json",
+      "examples/hapa.analytics-object-model.v1.example.json",
+      "examples/hapa.buyer-safe-lore-claims.v1.example.json",
+      "examples/hapa.card-experience-analytics.v1.example.json",
+      "examples/hapa.catalog-ui-session-recovery.v1.example.json",
+      "examples/hapa.governed-metric-registry.v1.example.json",
+      "examples/hapa.management-context.v1.example.json",
+      "examples/hapa.management-node-lattice.v1.example.json",
+      "examples/hapa.management-perspectives.v1.example.json",
+      "examples/hapa.management-work-graph.v1.example.json",
+      "examples/hapa.operating-question-matrix.v1.example.json",
+      "examples/hapa.performance-drill-graph.v1.example.json",
+      "examples/hapa.retail-performance-metric.v1.example.json",
+      "hapa.a2a-delegation.v1.schema.json",
+      "hapa.action-contract-sdk.v1.schema.json",
+      "hapa.action-inbox.v1.schema.json",
+      "hapa.agent-authority-capital.v1.schema.json",
+      "hapa.agent-council.v1.schema.json",
+      "hapa.agent-daily-brief.v1.schema.json",
+      "hapa.agent-economic-governance.v1.schema.json",
+      "hapa.analytics-api.v1.schema.json",
+      "hapa.analytics-card.v1.schema.json",
+      "hapa.analytics-fact-dimension-store.v1.schema.json",
+      "hapa.analytics-object-model.v1.schema.json",
+      "hapa.analytics-object.v1.schema.json",
+      "hapa.analytics-result-cell.v1.schema.json",
+      "hapa.analytics-semantics.v1.schema.json",
+      "hapa.authored-merchandising-shelf.v1.schema.json",
+      "hapa.avatar-node-media-lineage-projection.v1.schema.json",
+      "hapa.buyer-projection-safety.v1.schema.json",
+      "hapa.buyer-safe-lore-claim.v1.schema.json",
+      "hapa.capital-allocation-scenario.v1.schema.json",
+      "hapa.card-anatomy.v1.schema.json",
+      "hapa.card-assurance-projection.v1.schema.json",
+      "hapa.card-authority-map.v1.schema.json",
+      "hapa.card-capability-rollout.v1.schema.json",
+      "hapa.card-catalog-product.v1.schema.json",
+      "hapa.card-catalog-product.v2.schema.json",
+      "hapa.card-commerce-boundary.v1.schema.json",
+      "hapa.card-commerce-eligibility.v1.schema.json",
+      "hapa.card-commerce-historical-snapshot.v1.schema.json",
+      "hapa.card-commerce-offer.v1.schema.json",
+      "hapa.card-commerce-parties.v1.schema.json",
+      "hapa.card-composition-validation.v1.schema.json",
+      "hapa.card-domain-event.v1.schema.json",
+      "hapa.card-experience-analytics.v1.schema.json",
+      "hapa.card-form-lexicon.v1.json",
+      "hapa.card-history-event.v1.schema.json",
+      "hapa.card-identity-governance.v1.schema.json",
+      "hapa.card-identity-resolution.v1.schema.json",
+      "hapa.card-media-inventory.v1.schema.json",
+      "hapa.card-merchandising-publication.v1.schema.json",
+      "hapa.card-multiverse-query.v2.schema.json",
+      "hapa.card-operational-read-model.v1.schema.json",
+      "hapa.card-product-group.v1.schema.json",
+      "hapa.card-provider-conformance.v1.schema.json",
+      "hapa.card-provider.v1.schema.json",
+      "hapa.card-relationship.v1.schema.json",
+      "hapa.card-selected-offer-party-projection.v1.schema.json",
+      "hapa.card-taxonomy.v1.schema.json",
+      "hapa.catalog-ui-session-recovery.v1.schema.json",
+      "hapa.commercial-proposal-pack.v1.schema.json",
+      "hapa.composition-persistence.v1.schema.json",
+      "hapa.federated-enterprise.v1.schema.json",
+      "hapa.governed-metric.v1.schema.json",
+      "hapa.inventory-purchasing-plan.v1.schema.json",
+      "hapa.lovable-agent-workspaces.v1.schema.json",
+      "hapa.management-context.v1.schema.json",
+      "hapa.management-node-lattice.v1.schema.json",
+      "hapa.management-perspective.v1.schema.json",
+      "hapa.management-sphere-assignment.v1.schema.json",
+      "hapa.management-work-graph.v1.schema.json",
+      "hapa.market-intelligence.v1.schema.json",
+      "hapa.named-buyer-deck.v1.schema.json",
+      "hapa.operating-question-matrix.v1.schema.json",
+      "hapa.operational-card.v1.schema.json",
+      "hapa.operator-shell.v1.schema.json",
+      "hapa.outcome-scorecard-autonomy.v1.schema.json",
+      "hapa.performance-drill-graph.v1.schema.json",
+      "hapa.provider-ingestion-batch.v1.schema.json",
+      "hapa.retail-operations-stack.v1.schema.json",
+      "hapa.retail-performance-metric.v1.schema.json",
+      "hapa.shell-forecast-opportunity.v1.schema.json",
+      "hapa.signal-registry.v1.schema.json",
+      "hapa.staged-autonomy.v1.schema.json",
+      "hapa.storefront-cross-source-regression.v1.json",
+      "hapa.storefront-foundation-integration-gate.v1.schema.json",
+      "hapa.storefront-home-modules.v1.schema.json"
+    ],
+    "card_plane": {
+      "origin": {
+        "origin_node": "hapa-catalog-node",
+        "population": {
+          "commerce_products": 2021,
+          "governance_cards": 11
+        },
+        "journal": "$HAPA_CATALOG_OVERWIND_OUTBOX",
+        "transport": "POST /v1/cards/events/batch",
+        "acknowledgement": "durable receipt plus Overwind ledger cursor",
+        "serving_truth": "Overwind immutable ledger; Redis and Elasticsearch are rebuildable projections"
+      },
+      "subscriber": {
+        "subscriber_id": "hapa-catalog-node",
+        "source_of_truth": "Overwind canonical Card heads and append-only ledger",
+        "candidate_serving": "Elasticsearch with ledger watermark; Redis/Postgres for point reads",
+        "local_projection": "Catalog commerce hydration only; never an alternate Card head",
+        "offline_policy": "explicit bounded local-stale fallback, reversible",
+        "documentation": "docs/OVERWIND_CARD_SUBSCRIBER.md"
+      }
+    }
+  },
+  "documentation": {
+    "artifacts": [
+      "AGENT_NATIVE_OPERATING_MODEL.md",
+      "AGENT_NATIVE_V1_RELEASE_PACKET.md",
+      "ANALYTICS_API.md",
+      "ANALYTICS_DASHBOARD_GUIDE.md",
+      "ANALYTICS_FACT_DIMENSION_STORE.md",
+      "ANALYTICS_FOUNDATION_CONTRACTS.md",
+      "ANALYTICS_METRIC_GUIDE.md",
+      "ANALYTICS_OBJECT_MODEL_CONTRACT.md",
+      "ANALYTICS_PRIVACY_GUIDE.md",
+      "ANALYTICS_RECOVERY_GUIDE.md",
+      "ANALYTICS_RESULT_CELL_TRUTH.md",
+      "ANALYTICS_SEMANTICS.md",
+      "ANALYTIC_CONSTELLATION_INFORMATION_ARCHITECTURE.md",
+      "ANALYTIC_FUNCTIONS_AND_COMPARISONS.md",
+      "API.md",
+      "API_REFERENCE.md",
+      "AUTHORED_MERCHANDISING_SHELVES.md",
+      "BOARD_DRAIN_V1_CHARACTERIZATION_BASELINE.md",
+      "BOARD_DRAIN_V1_OPERATING_CONTRACT.md",
+      "BUYER_SAFE_LORE_CANON_PROJECTION.md",
+      "CARD_COMMERCE_ANTI_CORRUPTION_BOUNDARY.md",
+      "CARD_COMMERCE_ELIGIBILITY.md",
+      "CLI.md",
+      "CONNECTORS.md",
+      "CONTRACT_INDEX.md",
+      "CROSS_DOMAIN_CERTIFIED_METRIC_LIBRARY.md",
+      "CROSS_ROLE_ANALYTICS_CORPUS.md",
+      "DOCUMENT_CATALOG.md",
+      "FEATURE_PARITY.md",
+      "GITHUB_PAGES_DEMO.md",
+      "GOLDEN_PATH_VERIFICATION.md",
+      "GOVERNED_METRIC_REGISTRY.md",
+      "HAPA_ANALYSIS_RELAY.md",
+      "HAPA_ANALYTICS_CARD_GRAMMAR.md",
+      "HAPA_ANALYTICS_CLI_AGENT_PARITY.md",
+      "HAPA_ANALYTICS_CONTEXT_BUS.md",
+      "HAPA_ANALYTICS_CONTROL_TOWER.md",
+      "HAPA_ANALYTICS_CROSS_SURFACE_PARITY.md",
+      "HAPA_ANALYTICS_GOVERNANCE.md",
+      "HAPA_ANALYTICS_OBJECT_CONTRACTS.md",
+      "HAPA_ANALYTICS_QUERY_OBSERVABILITY.md",
+      "HAPA_ANALYTICS_SNAPSHOT_PACKS.md",
+      "HAPA_ASSET_FAMILY_EXPLORER.md",
+      "HAPA_AVATAR_EQUIP_CHAMBER.md",
+      "HAPA_AVATAR_ITEM_V2_ADAPTER.md",
+      "HAPA_AVATAR_NODE_MEDIA_LINEAGE_ADAPTER.md",
+      "HAPA_B2B_ACCOUNT_SERVICE_LEDGER.md",
+      "HAPA_BEHAVIOR_PORTFOLIO_VISUAL_LANGUAGE.md",
+      "HAPA_BUILD_COMPARATOR_CART_DIFF.md",
+      "HAPA_BUSINESS_VITALS_BOARD.md",
+      "HAPA_BUYER_JOURNEY_REACTOR.md",
+      "HAPA_BUYER_PROJECTION_SAFETY.md",
+      "HAPA_CAPABILITY_DECK_BUILDER_V3.md",
+      "HAPA_CARD_ANATOMY.md",
+      "HAPA_CARD_ASSURANCE_PROJECTIONS.md",
+      "HAPA_CARD_CAPABILITY_ROLLOUT.md",
+      "HAPA_CARD_CATALOG_SOURCE_CENSUS.md",
+      "HAPA_CARD_CATALOG_V2_CONTRACT.md",
+      "HAPA_CARD_COMMERCE_RELEASE.md",
+      "HAPA_CARD_COMPOSITION_RULES.md",
+      "HAPA_CARD_DOMAIN_EVENTS.md",
+      "HAPA_CARD_EXPERIENCE_ANALYTICS_CONTRACT.md",
+      "HAPA_CARD_FORM_LEXICON.md",
+      "HAPA_CARD_GROUPS_AND_COLLECTIONS.md",
+      "HAPA_CARD_HISTORY.md",
+      "HAPA_CARD_IDENTITY_GOVERNANCE.md",
+      "HAPA_CARD_IDENTITY_RESOLUTION.md",
+      "HAPA_CARD_MEDIA_INVENTORY_CONTRACT.md",
+      "HAPA_CARD_MERCHANDISING_CONTROL.md",
+      "HAPA_CARD_MULTIVERSE_QUERY.md",
+      "HAPA_CARD_MULTIVERSE_SOURCE_CENSUS.md",
+      "HAPA_CARD_OFFER_AND_PRICING_CONTRACT.md",
+      "HAPA_CARD_OPERATIONAL_READ_MODELS.md",
+      "HAPA_CARD_PARTY_AND_OWNERSHIP_CONTRACT.md",
+      "HAPA_CARD_PLACEMENT.md",
+      "HAPA_CARD_PRODUCT_CONTRACT.md",
+      "HAPA_CARD_PROVIDER_CONFORMANCE.md",
+      "HAPA_CARD_PROVIDER_REGISTRY.md",
+      "HAPA_CARD_RELATIONSHIP_GRAPH.md",
+      "HAPA_CARD_SELECTED_OFFER_PARTY_PROJECTION.md",
+      "HAPA_CARD_TAXONOMY.md",
+      "HAPA_CARD_V2_PERSISTENCE_MIGRATION.md",
+      "HAPA_CATALOG_DIGITAL_SHELF.md",
+      "HAPA_CATALOG_FEATURE_GUIDE.md",
+      "HAPA_COHORT_CONSTELLATION.md",
+      "HAPA_COLLECTION_ROOMS.md",
+      "HAPA_COMPARISON_VISUAL_LANGUAGE.md",
+      "HAPA_COMPOSITION_PERSISTENCE.md",
+      "HAPA_CONNECTIVITY.md",
+      "HAPA_DASHBOARD_FOUNDRY.md",
+      "HAPA_DEMAND_COMMAND_CENTER.md",
+      "HAPA_DETERMINISTIC_SOURCE_SIGILS.md",
+      "HAPA_DUAL_CHANNEL_ANALYSIS.md",
+      "HAPA_GROUNDED_QUESTION_FORGE.md",
+      "HAPA_GUIDED_STARTER_RECIPES.md",
+      "HAPA_HELL_WEEK_V2_ADAPTER.md",
+      "HAPA_INVENTORY_PORTFOLIO_OBSERVATORY.md",
+      "HAPA_INVENTORY_RISK_GRID.md",
+      "HAPA_LIVING_CARD_DOSSIER.md",
+      "HAPA_LOGISTICS_NETWORK_CONTROL.md",
+      "HAPA_MANUFACTURING_QUALITY.md",
+      "HAPA_MARKETING_CREATIVE_PERFORMANCE.md",
+      "HAPA_MATERIAL_REQUIREMENTS.md",
+      "HAPA_MERCHANDISING_OUTCOME_COCKPIT.md",
+      "HAPA_METRIC_RECONCILIATION_TEST_GATE.md",
+      "HAPA_MOBILE_BUYER_BUILDER_UTILITY.md",
+      "HAPA_OPERATIONAL_RELATIONSHIP_VISUAL_LANGUAGE.md",
+      "HAPA_ORDER_MISSION_CONTROL.md",
+      "HAPA_OWNED_CAPABILITY_VAULT.md",
+      "HAPA_PRICING_ASSORTMENT_SOURCING.md",
+      "HAPA_PRODUCTION_OPERATIONS.md",
+      "HAPA_PRODUCTIVITY_DASHBOARD.md",
+      "HAPA_RELATIONSHIP_AWARE_DISCOVERY.md",
+      "HAPA_RESELLER_CHANNEL_ECONOMICS.md",
+      "HAPA_REVENUE_MARGIN_INTELLIGENCE.md",
+      "HAPA_ROLE_LENS_DECK.md",
+      "HAPA_SCENE_WORLD_GRAPH_ADAPTER.md",
+      "HAPA_SCHEMA_AWARE_COMPARE.md",
+      "HAPA_SEARCH_DISCOVERY_INTELLIGENCE.md",
+      "HAPA_SELECTION_SHOCKWAVE.md",
+      "HAPA_SOURCE_SPECIFIC_REVEAL_SUITE.md",
+      "HAPA_STOREFRONT_HOME_MODULES.md",
+      "HAPA_STOREFRONT_PERFORMANCE_BUDGETS.md",
+      "HAPA_TAROT_SONG_V2_ADAPTER.md",
+      "HAPA_TEMPORAL_VISUAL_LANGUAGE.md",
+      "HAPA_TRUE_LINEAGE_ATLAS.md",
+      "HAPA_UI_SESSION_RECOVERY_PROTOCOL.md",
+      "INDEX.md",
+      "LOVABLE_DESIGN_ACCEPTANCE.md",
+      "MANAGEMENT_CONSTELLATION_CONTRACTS.md",
+      "MANAGEMENT_CONSTELLATION_DESIGN_ARCHITECTURE.md",
+      "MANAGEMENT_CONSTELLATION_DESIGN_SYSTEM_ADOPTION.md",
+      "MANAGEMENT_CONSTELLATION_GOLDEN_JOURNEYS.md",
+      "MANAGEMENT_CONSTELLATION_INFORMATION_ARCHITECTURE.md",
+      "MANAGEMENT_CONSTELLATION_RELEASE_PACKET.md",
+      "MANAGEMENT_CONSTELLATION_SHOWCASE.md",
+      "NAMED_BUYER_DECK_AGGREGATE.md",
+      "NEXT_WORK_CYCLE.md",
+      "OPERATOR_GUIDE.md",
+      "OVERWIND_CARD_ORIGIN.md",
+      "OVERWIND_CARD_SUBSCRIBER.md",
+      "PERFORMANCE.md",
+      "REAL_PILOT_PROPOSAL.md",
+      "REAL_PILOT_READOUT.md",
+      "RELEASE_HANDOFF.md",
+      "REPOSITORY_READINESS.md",
+      "REQUIREMENTS_TRACEABILITY.md",
+      "RUNBOOK.md",
+      "SCREENSHOT_CHECKLIST.md",
+      "SEMANTIC_QUERY_PLANNER.md",
+      "STOREFRONT.md",
+      "STOREFRONT_FOUNDATION_INTEGRATION_GATE.md",
+      "STOREFRONT_RELEASE_PACKET.md",
+      "SURFACE_CENSUS.md",
+      "adr/ADR-001-card-multiverse-bounded-contexts-and-authority.md",
+      "audits/2026-07-10-admin-analytic-constellation-audit.md",
+      "audits/2026-07-10-analytics-foundation-rendered-evidence.md",
+      "audits/2026-07-10-card-multiverse-analytic-constellation-architecture.md",
+      "audits/2026-07-10-hapa-catalog-management-constellation-ui-ux-audit.md",
+      "audits/2026-07-10-hapa-catalog-storefront-master-design-audit.md",
+      "audits/2026-07-10-hapa-catalog-storefront-neonblade-reaudit.md",
+      "audits/2026-07-10-holistic-frontend-view-contract.md",
+      "audits/2026-07-10-management-constellation-golden-walkthroughs.md",
+      "audits/2026-07-10-management-constellation-neonblade-reaudit.md",
+      "audits/2026-07-10-questkeeper-roadmap-stack-parity-audit.md",
+      "audits/2026-07-10-runtime-test-audit.md",
+      "audits/2026-07-10-storefront-card-multiverse-design-audit.md",
+      "audits/2026-07-10-storefront-magical-commerce-evolution-audit.md",
+      "audits/2026-07-10-storefront-v2-immutable-reaudit.md",
+      "audits/2026-07-11-agent-constellation-performance.md",
+      "audits/2026-07-11-analysis-relay-reaudit.md",
+      "audits/2026-07-11-analytics-card-grammar-baseline.md",
+      "audits/2026-07-11-analytics-card-grammar-reaudit.md",
+      "audits/2026-07-11-b2b-account-service-ledger-reaudit.md",
+      "audits/2026-07-11-behavior-lattice-reaudit.md",
+      "audits/2026-07-11-business-vitals-board-reaudit.md",
+      "audits/2026-07-11-buyer-journey-reactor-reaudit.md",
+      "audits/2026-07-11-cohort-constellation-reaudit.md",
+      "audits/2026-07-11-comparison-balance-forge-reaudit.md",
+      "audits/2026-07-11-constraint-reactor-reaudit.md",
+      "audits/2026-07-11-context-bus-reaudit.md",
+      "audits/2026-07-11-dashboard-foundry-reaudit.md",
+      "audits/2026-07-11-dual-channel-analysis-reaudit.md",
+      "audits/2026-07-11-factory-pulse-spine-reaudit.md",
+      "audits/2026-07-11-governance-policy-observatory-reaudit.md",
+      "audits/2026-07-11-inventory-portfolio-observatory-reaudit.md",
+      "audits/2026-07-11-inventory-risk-grid-reaudit.md",
+      "audits/2026-07-11-local-briefing-press.md",
+      "audits/2026-07-11-logistics-network-control-reaudit.md",
+      "audits/2026-07-11-operations-transit-board-reaudit.md",
+      "audits/2026-07-11-question-forge-reaudit.md",
+      "audits/2026-07-11-role-lens-deck-reaudit.md",
+      "audits/2026-07-11-selection-shockwave-reaudit.md",
+      "audits/2026-07-11-shared-human-ai-insights.md",
+      "audits/2026-07-11-surface-runtime-certification.md",
+      "audits/2026-07-11-temporal-chronoscope-baseline.md",
+      "audits/2026-07-11-temporal-chronoscope-reaudit.md",
+      "audits/2026-07-12-admin-analytics-neonblade-reaudit.md",
+      "audits/2026-07-12-analytics-cross-cutting-gates.md",
+      "audits/2026-07-12-analytics-role-suite-acceptance.md",
+      "audits/2026-07-12-assortment-forge-reaudit.md",
+      "audits/2026-07-12-board-drain-final-current-state-audit.md",
+      "audits/2026-07-12-board-drain-v1-closure-receipt.md",
+      "audits/2026-07-12-business-role-golden-journeys.md",
+      "audits/2026-07-12-campaign-signal-deck.md",
+      "audits/2026-07-12-capital-reservoir.md",
+      "audits/2026-07-12-card-multiverse-final-review.md",
+      "audits/2026-07-12-card-multiverse-semantic-projection.md",
+      "audits/2026-07-12-catalog-digital-shelf-command.md",
+      "audits/2026-07-12-cross-source-contract-visual-regression.md",
+      "audits/2026-07-12-decision-radar.md",
+      "audits/2026-07-12-discovery-radar-search-intelligence.md",
+      "audits/2026-07-12-documentation-repository-readiness-closure.md",
+      "audits/2026-07-12-evidence-lineage-loom.md",
+      "audits/2026-07-12-hapa-catalog-feature-guide.md",
+      "audits/2026-07-12-integrated-shadow-cutover-gate.md",
+      "audits/2026-07-12-loss-prism-reaudit.md",
+      "audits/2026-07-12-merchandising-recommendation-intelligence.md",
+      "audits/2026-07-12-mission-trajectory.md",
+      "audits/2026-07-12-operator-product-thumbnail-audit.md",
+      "audits/2026-07-12-operator-triage-deck.md",
+      "audits/2026-07-12-payout-waterfall-console-reaudit.md",
+      "audits/2026-07-12-peer-horizon-enterprise-comparison.md",
+      "audits/2026-07-12-readiness-constellation.md",
+      "audits/2026-07-12-replenishment-forge.md",
+      "audits/2026-07-12-rule-oscilloscope.md",
+      "audits/2026-07-12-scenario-deck-sideboard.md",
+      "audits/2026-07-12-seasonal-orbit.md",
+      "audits/2026-07-12-storefront-equivalent-operation-accessibility.md",
+      "audits/2026-07-12-storefront-experience-acceptance-pack.md",
+      "audits/2026-07-12-supplier-evidence-arena.md",
+      "audits/2026-07-12-trust-observatory.md",
+      "audits/2026-07-12-value-cascade-reaudit.md",
+      "audits/2026-07-12-workspace-scroll-cutoff-fix.md",
+      "audits/2026-07-18-stargate-context-subscriber.md",
+      "audits/2026-07-18-stargate-convergence-return.md",
+      "provider-ingestion.md"
+    ]
+  },
+  "verification": {
+    "scripts": [
+      {
+        "name": "start",
+        "command": "node src/server.mjs"
+      },
+      {
+        "name": "api",
+        "command": "node src/server.mjs"
+      },
+      {
+        "name": "cli",
+        "command": "node bin/hapa-catalog.mjs"
+      },
+      {
+        "name": "health",
+        "command": "node bin/hapa-catalog.mjs health"
+      },
+      {
+        "name": "capabilities",
+        "command": "node bin/hapa-catalog.mjs capabilities"
+      },
+      {
+        "name": "self-test",
+        "command": "NODE_NO_WARNINGS=1 node --test"
+      },
+      {
+        "name": "test",
+        "command": "NODE_NO_WARNINGS=1 node --test"
+      },
+      {
+        "name": "performance:smoke",
+        "command": "node scripts/performance-smoke.mjs"
+      },
+      {
+        "name": "pilot:avatar",
+        "command": "node scripts/run-real-avatar-pilot.mjs"
+      },
+      {
+        "name": "pilot:avatar:finalize",
+        "command": "node scripts/finalize-real-avatar-pilot.mjs"
+      },
+      {
+        "name": "web:e2e",
+        "command": "node scripts/web-e2e-smoke.mjs"
+      },
+      {
+        "name": "screenshots:lovable",
+        "command": "node scripts/capture-lovable-screenshots.mjs"
+      },
+      {
+        "name": "screenshots:storefront",
+        "command": "node scripts/capture-storefront-screenshots.mjs"
+      },
+      {
+        "name": "golden:verify",
+        "command": "node scripts/golden-path-smoke.mjs"
+      },
+      {
+        "name": "migration:restore:smoke",
+        "command": "node scripts/migration-restore-smoke.mjs"
+      },
+      {
+        "name": "release:acceptance",
+        "command": "node scripts/release-acceptance.mjs"
+      },
+      {
+        "name": "cards:source-census",
+        "command": "node scripts/hapa-card-source-census.mjs"
+      },
+      {
+        "name": "cards:media-audit",
+        "command": "node scripts/hapa-card-media-audit.mjs"
+      },
+      {
+        "name": "cards:generate",
+        "command": "node scripts/generate-hapa-card-catalog.mjs"
+      },
+      {
+        "name": "cards:import",
+        "command": "node scripts/import-hapa-card-catalog.mjs"
+      },
+      {
+        "name": "cards:extension:generate",
+        "command": "node scripts/generate-hapa-card-extension-catalog.mjs"
+      },
+      {
+        "name": "cards:extension:import",
+        "command": "node scripts/import-hapa-card-catalog.mjs --catalog-dir data/generated/hapa-card-catalog-tarot-song"
+      },
+      {
+        "name": "cards:overwind:sync",
+        "command": "node scripts/sync-overwind-card-origin.mjs"
+      },
+      {
+        "name": "cards:web-smoke",
+        "command": "node scripts/hapa-card-commerce-web-smoke.mjs"
+      },
+      {
+        "name": "cards:release",
+        "command": "node scripts/hapa-card-commerce-release.mjs"
+      },
+      {
+        "name": "storefront:acceptance",
+        "command": "node scripts/storefront-release-acceptance.mjs"
+      },
+      {
+        "name": "storefront:v2:acceptance",
+        "command": "node scripts/storefront-v2-release-acceptance.mjs"
+      },
+      {
+        "name": "analytics:web-smoke",
+        "command": "node scripts/analytics-constellation-web-smoke.mjs"
+      },
+      {
+        "name": "identity:web-smoke",
+        "command": "node scripts/identity-arbitration-web-smoke.mjs"
+      },
+      {
+        "name": "projection:web-smoke",
+        "command": "node scripts/projection-observatory-web-smoke.mjs"
+      },
+      {
+        "name": "multiverse:command-smoke",
+        "command": "node scripts/multiverse-command-web-smoke.mjs"
+      },
+      {
+        "name": "capability:web-smoke",
+        "command": "node scripts/capability-circuit-web-smoke.mjs"
+      },
+      {
+        "name": "provider:web-smoke",
+        "command": "node scripts/provider-hangar-web-smoke.mjs"
+      },
+      {
+        "name": "card-family:web-smoke",
+        "command": "node scripts/living-card-family-web-smoke.mjs"
+      },
+      {
+        "name": "form-lexicon:web-smoke",
+        "command": "node scripts/form-lexicon-web-smoke.mjs"
+      },
+      {
+        "name": "merchandising:web-smoke",
+        "command": "node scripts/shelf-flight-deck-web-smoke.mjs"
+      },
+      {
+        "name": "composition:web-smoke",
+        "command": "node scripts/revision-forge-web-smoke.mjs"
+      },
+      {
+        "name": "storefront:foundation-gate",
+        "command": "node scripts/storefront-foundation-integration-gate.mjs"
+      },
+      {
+        "name": "party:web-smoke",
+        "command": "node scripts/party-provenance-web-smoke.mjs"
+      },
+      {
+        "name": "metrics:web-smoke",
+        "command": "node scripts/metric-codex-web-smoke.mjs"
+      },
+      {
+        "name": "semantic-plan:web-smoke",
+        "command": "node scripts/semantic-plan-flight-recorder-web-smoke.mjs"
+      },
+      {
+        "name": "analytics-card:web-smoke",
+        "command": "node scripts/analytics-card-cartridge-web-smoke.mjs"
+      },
+      {
+        "name": "chronoscope:web-smoke",
+        "command": "node scripts/temporal-chronoscope-web-smoke.mjs"
+      },
+      {
+        "name": "balance-forge:web-smoke",
+        "command": "node scripts/comparison-balance-forge-web-smoke.mjs"
+      },
+      {
+        "name": "behavior-lattice:web-smoke",
+        "command": "node scripts/behavior-lattice-web-smoke.mjs"
+      },
+      {
+        "name": "transit-board:web-smoke",
+        "command": "node scripts/operations-transit-board-web-smoke.mjs"
+      },
+      {
+        "name": "question-forge:web-smoke",
+        "command": "node scripts/question-forge-web-smoke.mjs"
+      },
+      {
+        "name": "dual-channel:web-smoke",
+        "command": "node scripts/dual-channel-analysis-web-smoke.mjs"
+      },
+      {
+        "name": "context-bus:web-smoke",
+        "command": "node scripts/context-bus-web-smoke.mjs"
+      },
+      {
+        "name": "dashboard-foundry:web-smoke",
+        "command": "node scripts/dashboard-foundry-web-smoke.mjs"
+      },
+      {
+        "name": "selection-shockwave:web-smoke",
+        "command": "node scripts/selection-shockwave-web-smoke.mjs"
+      },
+      {
+        "name": "analysis-relay:web-smoke",
+        "command": "node scripts/analysis-relay-web-smoke.mjs"
+      },
+      {
+        "name": "role-lens:web-smoke",
+        "command": "node scripts/role-lens-deck-web-smoke.mjs"
+      },
+      {
+        "name": "business-vitals:web-smoke",
+        "command": "node scripts/business-vitals-board-web-smoke.mjs"
+      },
+      {
+        "name": "buyer-journey:web-smoke",
+        "command": "node scripts/buyer-journey-reactor-web-smoke.mjs"
+      },
+      {
+        "name": "cohort:web-smoke",
+        "command": "node scripts/cohort-constellation-web-smoke.mjs"
+      },
+      {
+        "name": "governance:web-smoke",
+        "command": "node scripts/governance-policy-observatory-web-smoke.mjs"
+      },
+      {
+        "name": "inventory-risk:web-smoke",
+        "command": "node scripts/inventory-risk-grid-web-smoke.mjs"
+      },
+      {
+        "name": "inventory-portfolio:web-smoke",
+        "command": "node scripts/inventory-portfolio-observatory-web-smoke.mjs"
+      },
+      {
+        "name": "logistics:web-smoke",
+        "command": "node scripts/logistics-network-control-web-smoke.mjs"
+      },
+      {
+        "name": "b2b-account:web-smoke",
+        "command": "node scripts/b2b-account-service-ledger-web-smoke.mjs"
+      },
+      {
+        "name": "factory-pulse:web-smoke",
+        "command": "node scripts/factory-pulse-spine-web-smoke.mjs"
+      },
+      {
+        "name": "constraint-reactor:web-smoke",
+        "command": "node scripts/constraint-reactor-web-smoke.mjs"
+      },
+      {
+        "name": "loss-prism:web-smoke",
+        "command": "node scripts/loss-prism-web-smoke.mjs"
+      },
+      {
+        "name": "value-cascade:web-smoke",
+        "command": "node scripts/value-cascade-web-smoke.mjs"
+      },
+      {
+        "name": "payout-waterfall:web-smoke",
+        "command": "node scripts/payout-waterfall-console-web-smoke.mjs"
+      },
+      {
+        "name": "assortment-forge:web-smoke",
+        "command": "node scripts/assortment-forge-web-smoke.mjs"
+      },
+      {
+        "name": "multiverse:web-smoke",
+        "command": "node scripts/card-multiverse-command-web-smoke.mjs"
+      },
+      {
+        "name": "storefront:multiverse-smoke",
+        "command": "node scripts/storefront-multiverse-web-smoke.mjs"
+      },
+      {
+        "name": "storefront:mobile-smoke",
+        "command": "node scripts/mobile-buyer-builder-utility-web-smoke.mjs"
+      },
+      {
+        "name": "storefront:scale-performance",
+        "command": "node scripts/storefront-expanded-scale-performance.mjs"
+      },
+      {
+        "name": "storefront:outcomes-smoke",
+        "command": "node scripts/merchandising-outcome-cockpit-web-smoke.mjs"
+      },
+      {
+        "name": "orders:mission-control-smoke",
+        "command": "node scripts/order-mission-control-web-smoke.mjs"
+      },
+      {
+        "name": "forecasts:demand-command-smoke",
+        "command": "node scripts/demand-command-center-web-smoke.mjs"
+      },
+      {
+        "name": "agents:constellation-smoke",
+        "command": "node scripts/agent-constellation-performance-web-smoke.mjs"
+      },
+      {
+        "name": "insights:dossier-smoke",
+        "command": "node scripts/shared-insight-dossier-web-smoke.mjs"
+      },
+      {
+        "name": "reports:briefing-press-smoke",
+        "command": "node scripts/local-briefing-press-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:card-projection-smoke",
+        "command": "node scripts/card-analytics-projection-api-smoke.mjs"
+      },
+      {
+        "name": "analytics:merchandising-flight-smoke",
+        "command": "node scripts/merchandising-flight-deck-web-smoke.mjs"
+      },
+      {
+        "name": "storefront:accessibility-smoke",
+        "command": "node scripts/storefront-equivalent-operation-accessibility-smoke.mjs"
+      },
+      {
+        "name": "storefront:cross-source-contract",
+        "command": "node --test test/storefront-cross-source-regression-contract.test.mjs"
+      },
+      {
+        "name": "analytics:peer-horizon-smoke",
+        "command": "node scripts/peer-horizon-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:discovery-radar-smoke",
+        "command": "node scripts/discovery-radar-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:campaign-signal-smoke",
+        "command": "node scripts/campaign-signal-deck-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:readiness-constellation-smoke",
+        "command": "node scripts/readiness-constellation-web-smoke.mjs"
+      },
+      {
+        "name": "runtime:surface-certify",
+        "command": "node scripts/surface-runtime-certification.mjs"
+      },
+      {
+        "name": "analytics:seasonal-orbit-smoke",
+        "command": "node scripts/seasonal-orbit-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:scenario-sideboard-smoke",
+        "command": "node scripts/scenario-sideboard-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:replenishment-forge-smoke",
+        "command": "node scripts/replenishment-forge-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:capital-reservoir-smoke",
+        "command": "node scripts/capital-reservoir-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:supplier-evidence-smoke",
+        "command": "node scripts/supplier-evidence-arena-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:evidence-lineage-smoke",
+        "command": "node scripts/evidence-lineage-loom-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:mission-trajectory-smoke",
+        "command": "node scripts/mission-trajectory-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:rule-oscilloscope-smoke",
+        "command": "node scripts/rule-oscilloscope-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:operator-triage-smoke",
+        "command": "node scripts/operator-triage-deck-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:decision-radar-smoke",
+        "command": "node scripts/decision-radar-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:trust-observatory-smoke",
+        "command": "node scripts/trust-observatory-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:cross-cutting-gates",
+        "command": "node scripts/analytics-cross-cutting-gates.mjs"
+      },
+      {
+        "name": "storefront:experience-acceptance-pack",
+        "command": "node scripts/storefront-experience-acceptance-pack.mjs"
+      },
+      {
+        "name": "storefront:card-multiverse-final-review",
+        "command": "node scripts/card-multiverse-final-review.mjs"
+      },
+      {
+        "name": "analytics:role-suite-acceptance",
+        "command": "node scripts/analytics-role-suite-acceptance.mjs"
+      },
+      {
+        "name": "analytics:business-role-golden-journeys",
+        "command": "node scripts/business-role-golden-journeys.mjs"
+      },
+      {
+        "name": "analytics:release-evidence-smoke",
+        "command": "node scripts/release-evidence-constellation-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:release-evidence-manifest",
+        "command": "node scripts/release-evidence-manifest.mjs"
+      },
+      {
+        "name": "release:integrated-shadow-cutover",
+        "command": "node scripts/integrated-shadow-cutover-gate.mjs"
+      },
+      {
+        "name": "release:board-drain-preflight",
+        "command": "node scripts/board-drain-closure-preflight.mjs"
+      },
+      {
+        "name": "analytics:replenishment-editor-smoke",
+        "command": "node scripts/replenishment-scenario-editor-smoke.mjs"
+      },
+      {
+        "name": "decks:web-smoke",
+        "command": "node scripts/named-deck-vault-web-smoke.mjs"
+      },
+      {
+        "name": "analytics:screenshots",
+        "command": "node scripts/capture-analytics-constellation-screenshots.mjs"
+      },
+      {
+        "name": "storefront:media-previews",
+        "command": "node scripts/build-storefront-media-previews.mjs"
+      },
+      {
+        "name": "board-drain:smoke",
+        "command": "node scripts/board-drain-contract-smoke.mjs"
+      },
+      {
+        "name": "board-drain:characterize",
+        "command": "node scripts/board-drain-characterization.mjs"
+      },
+      {
+        "name": "pages:build",
+        "command": "node scripts/build-pages-demo.mjs"
+      },
+      {
+        "name": "pages:storefront",
+        "command": "node scripts/build-storefront-static.mjs"
+      },
+      {
+        "name": "pages:smoke",
+        "command": "node scripts/pages-smoke.mjs"
+      },
+      {
+        "name": "desktop",
+        "command": "electron electron/main.cjs"
+      },
+      {
+        "name": "launch-agent:install",
+        "command": "node scripts/install-launch-agent.mjs"
+      },
+      {
+        "name": "desktop:smoke",
+        "command": "node scripts/desktop-smoke.mjs"
+      },
+      {
+        "name": "guide:web-smoke",
+        "command": "node scripts/feature-guide-web-smoke.mjs"
+      },
+      {
+        "name": "workspace:scroll-smoke",
+        "command": "node scripts/workspace-scroll-regression-smoke.mjs"
+      },
+      {
+        "name": "docs:surfaces",
+        "command": "node scripts/generate-documentation-surfaces.mjs"
+      },
+      {
+        "name": "docs:check",
+        "command": "node scripts/documentation-readiness-check.mjs"
+      },
+      {
+        "name": "repo:check",
+        "command": "node scripts/repository-readiness-check.mjs"
+      },
+      {
+        "name": "security:audit",
+        "command": "npm audit --audit-level=high"
+      },
+      {
+        "name": "ci",
+        "command": "npm run docs:check && npm run repo:check && npm run security:audit && npm test"
+      }
+    ]
+  }
+}

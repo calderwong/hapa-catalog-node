@@ -1,0 +1,66 @@
+{
+  "contract_id": "hapa.analytics-fact-dimension-store.v1",
+  "store_mode": "sqlite_memory",
+  "fact_grains": {
+    "commerce_event": ["event_id"],
+    "commerce_order_line": ["order_id", "line_item_id"],
+    "inventory_snapshot": ["sku", "location_id", "observed_at"],
+    "inventory_movement": ["movement_id"],
+    "forecast_snapshot": ["forecast_id", "sku", "location_id", "horizon_start", "horizon_end", "model_version"],
+    "catalog_product_snapshot": ["product_id", "observed_at"],
+    "catalog_offer_snapshot": ["offer_id", "observed_at"],
+    "catalog_media_snapshot": ["media_id", "observed_at"],
+    "marketing_event": ["campaign_id", "event_id"],
+    "logistics_event": ["shipment_id", "event_id"],
+    "production_event": ["production_order_id", "event_id"],
+    "agent_action": ["action_id"],
+    "agent_outcome": ["outcome_id", "action_id"]
+  },
+  "dimension_types": ["time", "product", "offer", "party", "geography", "channel", "location", "customer_cohort", "supplier", "agent", "sphere", "scenario", "truth_class"],
+  "invariants": {
+    "facts_immutable": true, "dimensions_scd_type": 2, "idempotent_replay": true,
+    "as_of_history": true, "truth_freshness_lineage_required": true, "external_writes": 0
+  },
+  "common": {
+    "event_time": "2026-07-10T12:00:00.000Z",
+    "as_of": "2026-07-10T12:01:00.000Z",
+    "recorded_at": "2026-07-10T12:01:01.000Z",
+    "truth": { "class": "fixture_proof", "observed_at": "2026-07-10T12:00:00.000Z", "completeness": "complete", "confidence": 1 },
+    "freshness": { "status": "fresh", "as_of": "2026-07-10T12:01:00.000Z", "policy_seconds": 86400 },
+    "lineage": {
+      "source_refs": ["hapa://source/hcat-607-fixture"], "upstream_refs": [],
+      "transform_ref": "hapa://transform/analytic-fact-passthrough-v1", "strategy_id": "hapa://strategy/analytic-fact-store",
+      "strategy_version": "1.0.0", "transformation_digest": "sha256:hcat607-fixture"
+    }
+  },
+  "fact_seeds": [
+    { "fact_type": "commerce_event", "grain": { "event_id": "commerce-event-1" }, "dimension_refs": { "product": "product-1", "channel": "web" }, "measures": { "quantity": 1 } },
+    { "fact_type": "commerce_order_line", "grain": { "order_id": "order-1", "line_item_id": "line-1" }, "dimension_refs": { "product": "product-1", "offer": "offer-1" }, "measures": { "quantity": 1, "net_revenue": 29 } },
+    { "fact_type": "inventory_snapshot", "grain": { "sku": "SKU-1", "location_id": "vault-1", "observed_at": "2026-07-10T12:00:00.000Z" }, "dimension_refs": { "product": "product-1", "location": "vault-1" }, "measures": { "on_hand": 12, "available": 10 } },
+    { "fact_type": "inventory_movement", "grain": { "movement_id": "movement-1" }, "dimension_refs": { "product": "product-1", "location": "vault-1" }, "measures": { "quantity_delta": -1 } },
+    { "fact_type": "forecast_snapshot", "grain": { "forecast_id": "forecast-1", "sku": "SKU-1", "location_id": "vault-1", "horizon_start": "2026-07-11", "horizon_end": "2026-07-17", "model_version": "1.0.0" }, "dimension_refs": { "product": "product-1", "scenario": "canonical" }, "measures": { "projected_units": 8 } },
+    { "fact_type": "catalog_product_snapshot", "grain": { "product_id": "product-1", "observed_at": "2026-07-10T12:00:00.000Z" }, "dimension_refs": { "product": "product-1" }, "measures": { "active_skus": 1 } },
+    { "fact_type": "catalog_offer_snapshot", "grain": { "offer_id": "offer-1", "observed_at": "2026-07-10T12:00:00.000Z" }, "dimension_refs": { "offer": "offer-1", "product": "product-1" }, "measures": { "price": 29 } },
+    { "fact_type": "catalog_media_snapshot", "grain": { "media_id": "media-1", "observed_at": "2026-07-10T12:00:00.000Z" }, "dimension_refs": { "product": "product-1" }, "measures": { "available_units": 1, "duration_seconds": 12 } },
+    { "fact_type": "marketing_event", "grain": { "campaign_id": "campaign-1", "event_id": "marketing-event-1" }, "dimension_refs": { "channel": "web", "product": "product-1" }, "measures": { "impressions": 1, "spend": 0.04 } },
+    { "fact_type": "logistics_event", "grain": { "shipment_id": "shipment-1", "event_id": "logistics-event-1" }, "dimension_refs": { "location": "vault-1", "geography": "us-west" }, "measures": { "units": 1, "transit_hours": 4 } },
+    { "fact_type": "production_event", "grain": { "production_order_id": "production-1", "event_id": "production-event-1" }, "dimension_refs": { "product": "product-1", "supplier": "hapa" }, "measures": { "units_completed": 1 } },
+    { "fact_type": "agent_action", "grain": { "action_id": "action-1" }, "dimension_refs": { "agent": "forecast-friend", "sphere": "storefront" }, "measures": { "cost": 0.01, "duration_ms": 40 } },
+    { "fact_type": "agent_outcome", "grain": { "outcome_id": "outcome-1", "action_id": "action-1" }, "dimension_refs": { "agent": "forecast-friend", "sphere": "storefront" }, "measures": { "realized_value": 4, "confidence": 0.8 } }
+  ],
+  "dimension_seeds": [
+    { "dimension_type": "time", "natural_key": "2026-07-10", "attributes": { "date": "2026-07-10", "week": "2026-W28" } },
+    { "dimension_type": "product", "natural_key": "product-1", "attributes": { "name": "Forecast Friend", "sku": "SKU-1" } },
+    { "dimension_type": "offer", "natural_key": "offer-1", "attributes": { "currency": "USD", "price": 29 } },
+    { "dimension_type": "party", "natural_key": "the-hapa-protocol", "attributes": { "name": "The Hapa Protocol" } },
+    { "dimension_type": "geography", "natural_key": "us-west", "attributes": { "name": "US West" } },
+    { "dimension_type": "channel", "natural_key": "web", "attributes": { "name": "Storefront" } },
+    { "dimension_type": "location", "natural_key": "vault-1", "attributes": { "name": "Digital Vault" } },
+    { "dimension_type": "customer_cohort", "natural_key": "collectors", "attributes": { "name": "Collectors" } },
+    { "dimension_type": "supplier", "natural_key": "hapa", "attributes": { "name": "The Hapa Protocol" } },
+    { "dimension_type": "agent", "natural_key": "forecast-friend", "attributes": { "name": "Forecast Friend" } },
+    { "dimension_type": "sphere", "natural_key": "storefront", "attributes": { "name": "Storefront" } },
+    { "dimension_type": "scenario", "natural_key": "canonical", "attributes": { "name": "Canonical" } },
+    { "dimension_type": "truth_class", "natural_key": "fixture_proof", "attributes": { "production_claim": false } }
+  ]
+}

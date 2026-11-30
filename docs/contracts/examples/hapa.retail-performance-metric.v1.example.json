@@ -1,0 +1,24 @@
+{
+  "contract": "hapa.retail-performance-metric.v1",
+  "id": "metric:in-stock",
+  "name": "In-stock rate",
+  "description": "Share of sellable SKUs with available inventory in the active management context.",
+  "domain": "inventory",
+  "unit": {"kind":"percent","symbol":"%","scale":100},
+  "grain": "sphere",
+  "time_window": {"as_of":"2026-07-10T00:00:00Z","from":"2026-07-01T00:00:00Z","through":"2026-07-31T23:59:59Z","grain":"day","timezone":"America/Los_Angeles"},
+  "formula": {"expression":"sellable_skus_with_available_inventory / active_sellable_skus","version":1,"input_metric_refs":[{"contract":"hapa.retail-performance-metric.v1","id":"metric:sellable-in-stock-count"},{"contract":"hapa.retail-performance-metric.v1","id":"metric:active-sellable-sku-count"}]},
+  "source_refs": [{"contract":"hapa.inventory.v1","id":"projection:inventory-positions"},{"contract":"hapa.card-catalog-product.v1","id":"projection:active-skus"}],
+  "owner_ref": {"contract":"hapa.management-sphere-assignment.v1","id":"assignment:cascadia-outdoor-tech"},
+  "target": {"value":0.97,"comparison":"at_least","source_ref":{"contract":"hapa.agent-authority-capital.v1","id":"target:service-level"}},
+  "values": [
+    {"kind":"actual","truth_class":"verified_fact","value":0.91,"period_start":"2026-07-01T00:00:00Z","period_end":"2026-07-10T00:00:00Z","source_ref":{"contract":"hapa.inventory.v1","id":"snapshot:2026-07-10"}},
+    {"kind":"forecast","truth_class":"agent_recommendation","value":0.95,"period_start":"2026-07-11T00:00:00Z","period_end":"2026-07-31T23:59:59Z","source_ref":{"contract":"hapa.shell-forecast-opportunity.v1","id":"forecast:in-stock"}},
+    {"kind":"scenario","truth_class":"assumption","value":0.98,"period_start":"2026-07-11T00:00:00Z","period_end":"2026-07-31T23:59:59Z","source_ref":{"contract":"hapa.capital-allocation-scenario.v1","id":"scenario:replenishment"},"scenario_ref":{"contract":"hapa.capital-allocation-scenario.v1","id":"scenario:replenishment"}},
+    {"kind":"fixture","truth_class":"fixture_proof","value":0.93,"period_start":"2026-07-01T00:00:00Z","period_end":"2026-07-31T23:59:59Z","source_ref":{"contract":"hapa.fixture.v1","id":"fixture:northstar"}},
+    {"kind":"production","truth_class":"production_evidence","value":0.91,"period_start":"2026-07-01T00:00:00Z","period_end":"2026-07-10T00:00:00Z","source_ref":{"contract":"hapa.inventory.v1","id":"pilot:accepted-outcome"}}
+  ],
+  "freshness": {"status":"fresh","updated_at":"2026-07-10T00:00:00Z","age_seconds":0,"label":"Updated now","icon":"fresh"},
+  "drilldown": ["business_outcome","domain_node","management_sphere","cohort","object","owner","action","receipt","evidence"],
+  "truth_boundary": {"separate_value_kinds":true,"source_visible":true,"freshness_visible":true,"no_ui_only_claims":true}
+}

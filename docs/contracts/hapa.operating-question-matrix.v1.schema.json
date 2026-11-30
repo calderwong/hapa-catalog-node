@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.operating-question-matrix.v1.schema.json",
+  "title": "Hapa Operating Question Matrix v1",
+  "type": "object",
+  "required": ["contract", "id", "version", "roles", "shared_concepts", "role_specific_concepts", "truth_boundary", "updated_at"],
+  "properties": {
+    "contract": { "const": "hapa.operating-question-matrix.v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "roles": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["role", "label", "mission", "shared_concept_refs", "role_specific_concept_refs", "cadences"],
+        "properties": {
+          "role": { "enum": ["ecommerce", "distributor", "manufacturer", "reseller"] },
+          "label": { "type": "string", "minLength": 1 },
+          "mission": { "type": "string", "minLength": 1 },
+          "shared_concept_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "role_specific_concept_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "cadences": {
+            "type": "object",
+            "required": ["daily", "weekly", "monthly"],
+            "properties": {
+              "daily": { "$ref": "#/$defs/questionSet" },
+              "weekly": { "$ref": "#/$defs/questionSet" },
+              "monthly": { "$ref": "#/$defs/questionSet" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "shared_concepts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/concept" } },
+    "role_specific_concepts": { "type": "array", "minItems": 4, "items": { "$ref": "#/$defs/roleConcept" } },
+    "truth_boundary": {
+      "type": "object",
+      "required": ["questions_are_decision_support", "actions_require_authority_evaluation", "evidence_required", "implicit_writes", "shared_does_not_mean_identical"],
+      "properties": {
+        "questions_are_decision_support": { "const": true },
+        "actions_require_authority_evaluation": { "const": true },
+        "evidence_required": { "const": true },
+        "implicit_writes": { "const": 0 },
+        "shared_does_not_mean_identical": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "objectRef": {
+      "type": "object",
+      "required": ["contract", "id"],
+      "properties": {
+        "contract": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "concept": {
+      "type": "object",
+      "required": ["id", "label", "definition"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "definition": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "roleConcept": {
+      "type": "object",
+      "required": ["id", "role", "label", "definition"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "role": { "enum": ["ecommerce", "distributor", "manufacturer", "reseller"] },
+        "label": { "type": "string", "minLength": 1 },
+        "definition": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "questionSet": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/question" }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "question", "shared", "concept_refs", "metric_refs", "dimensions", "drill_path_ref", "decision", "action_refs", "evidence_requirements"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "question": { "type": "string", "minLength": 1 },
+        "shared": { "type": "boolean" },
+        "concept_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "metric_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/objectRef" } },
+        "dimensions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["enterprise", "geography", "brand", "product_line", "category", "sku", "offer", "channel", "location", "customer", "supplier", "agent_sphere", "operation", "period", "scenario"] } },
+        "drill_path_ref": { "$ref": "#/$defs/objectRef" },
+        "decision": {
+          "type": "object",
+          "required": ["id", "prompt", "owner_role"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "prompt": { "type": "string", "minLength": 1 },
+            "owner_role": { "enum": ["ecommerce", "distributor", "manufacturer", "reseller"] }
+          },
+          "additionalProperties": false
+        },
+        "action_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/objectRef" } },
+        "evidence_requirements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/objectRef" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "hapa.card-taxonomy-vocabulary.v1",
+  "vocabulary_id": "hapa-card-taxonomy-2026-07-10",
+  "title": "Hapa Card commerce taxonomy",
+  "source_families": [
+    { "id": "hapa_dev_proto", "label": "Hapa Dev Proto" },
+    { "id": "hapa_avatar_builder", "label": "Hapa Avatar Builder" },
+    { "id": "hapa_avatar_builder_tarot", "label": "Hapa Avatar Builder Tarot" },
+    { "id": "hapa_avatar_builder_song", "label": "Hapa Avatar Builder Songs" }
+  ],
+  "product_classes": [
+    { "id": "protocol_card", "label": "Protocol Card", "source_family": "hapa_dev_proto" },
+    { "id": "avatar_card", "label": "Avatar Card", "source_family": "hapa_avatar_builder" },
+    { "id": "tarot_card", "label": "Tarot Card", "source_family": "hapa_avatar_builder_tarot" },
+    { "id": "song_card", "label": "Song Card", "source_family": "hapa_avatar_builder_song" }
+  ],
+  "categories": [
+    { "id": "rules", "label": "Rules and Mechanics" },
+    { "id": "concepts", "label": "Concepts" },
+    { "id": "entities", "label": "Entities, Roles, and Classes" },
+    { "id": "protocols", "label": "Protocols and Axioms" },
+    { "id": "systems", "label": "Systems and Interfaces" },
+    { "id": "processes", "label": "Processes and Actions" },
+    { "id": "tools_and_mechanisms", "label": "Tools, Mechanisms, and Technology" },
+    { "id": "artifacts_and_world", "label": "Artifacts and World Elements" },
+    { "id": "quests_and_missions", "label": "Quests and Missions" },
+    { "id": "nodes", "label": "Hapa Nodes" },
+    { "id": "avatars", "label": "Avatars and Phamiliars" },
+    { "id": "tarot", "label": "Tarot Cards" },
+    { "id": "songs", "label": "Song Cards" },
+    { "id": "uncategorized", "label": "Uncategorized" }
+  ],
+  "dev_proto_card_type_rules": [
+    { "rule_id": "dev-rule", "match_any": ["Rule", "Rule/Mechanic", "Condition Card"], "primary_category": "rules" },
+    { "rule_id": "dev-concept", "match_any": ["Concept", "Concept/Rule"], "primary_category": "concepts" },
+    { "rule_id": "dev-entity", "match_any": ["Entity", "Role", "Class", "Legendary Creature — Construct Architect"], "primary_category": "entities" },
+    { "rule_id": "dev-protocol", "match_any": ["Protocol", "Axiom"], "primary_category": "protocols" },
+    { "rule_id": "dev-system", "match_any": ["System", "System Component", "Interface/System", "Architecture"], "primary_category": "systems" },
+    { "rule_id": "dev-process", "match_any": ["Process", "Algorithm", "Action + Economy", "Debug Action / Social Signal"], "primary_category": "processes" },
+    { "rule_id": "dev-tool", "match_any": ["Tool", "Mechanism", "Technology", "Primitive", "Skill"], "primary_category": "tools_and_mechanisms" },
+    { "rule_id": "dev-artifact-world", "match_any": ["Artifact", "Relic", "Legendary Module", "Legendary Land", "Land", "Sanctum"], "primary_category": "artifacts_and_world" },
+    { "rule_id": "dev-quest", "match_any": ["Quest", "Mission"], "primary_category": "quests_and_missions" },
+    { "rule_id": "dev-node", "match_any": ["Node"], "primary_category": "nodes" },
+    { "rule_id": "dev-unsorted", "match_any": ["Unsorted", ""], "primary_category": "uncategorized" }
+  ],
+  "avatar_builder_rule": {
+    "rule_id": "avatar-card",
+    "primary_category": "avatars",
+    "topic_sources": ["teams.name"],
+    "tag_sources": ["avatar.tags", "avatar.aliases"],
+    "facet_sources": ["avatar.teams", "avatar.assets.type", "avatar.slots.status"]
+  },
+  "avatar_builder_tarot_rule": {
+    "rule_id": "tarot-card",
+    "primary_category": "tarot",
+    "topic_sources": ["decks.title", "sets.title"],
+    "tag_sources": ["card.keywords", "card.cardType"],
+    "facet_sources": ["card.cardType", "card.status", "card.deckIds", "card.setIds", "card.assets.type"]
+  },
+  "avatar_builder_song_rule": {
+    "rule_id": "song-card",
+    "primary_category": "songs",
+    "topic_sources": ["song.albumTitle"],
+    "tag_sources": ["song.tags"],
+    "facet_sources": ["song.albumId", "song.performancePerspective", "song.status", "song.media.type"]
+  },
+  "fallback_rule": {
+    "rule_id": "unknown-card-type",
+    "primary_category": "uncategorized",
+    "retain_raw": true
+  },
+  "normalization": {
+    "slug_case": "lowercase-kebab-case",
+    "sort": "unicode-codepoint-ascending",
+    "dedupe": "exact-normalized-value",
+    "empty_values": "remove-after-retaining-raw",
+    "unknown_values": "retain-raw-and-map-to-uncategorized"
+  }
+}

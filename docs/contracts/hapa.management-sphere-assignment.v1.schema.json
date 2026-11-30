@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.management-sphere-assignment.v1.schema.json",
+  "title": "Hapa Management Sphere Assignment v1",
+  "type": "object",
+  "required": ["contract", "id", "sphere", "assignments", "effective", "coverage", "authority", "escalation", "provenance"],
+  "properties": {
+    "contract": { "const": "hapa.management-sphere-assignment.v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "sphere": {
+      "type": "object",
+      "required": ["intersection_key", "selectors"],
+      "properties": {
+        "intersection_key": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "selectors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["dimension", "scope_id", "scope_key", "name"],
+            "properties": {
+              "dimension": { "enum": ["geography", "product_line", "product_type", "brand", "portfolio", "channel", "customer", "supplier", "operation"] },
+              "scope_id": { "type": "string", "minLength": 1 },
+              "scope_key": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "assignments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assignment_id", "actor_id", "actor_type", "role", "status", "effective", "authority_ref", "review_policy", "load"],
+        "properties": {
+          "assignment_id": { "type": "string", "minLength": 1 },
+          "actor_id": { "type": "string", "minLength": 1 },
+          "actor_type": { "enum": ["human", "ai", "council", "reviewer"] },
+          "role": { "enum": ["accountable", "consulted", "reviewer", "evaluator"] },
+          "status": { "enum": ["draft", "active", "paused", "superseded", "retired"] },
+          "effective": { "$ref": "#/$defs/effective" },
+          "authority_ref": { "$ref": "#/$defs/objectRef" },
+          "capital_envelope_ref": { "$ref": "#/$defs/objectRef" },
+          "review_policy": {
+            "type": "object",
+            "required": ["mode", "project_blocker"],
+            "properties": {
+              "mode": { "enum": ["observe", "recommend", "review_required", "evaluate", "execute_bounded"] },
+              "project_blocker": { "const": false },
+              "deadline_policy": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "load": {
+            "type": "object",
+            "required": ["active_items", "capacity", "utilization"],
+            "properties": {
+              "active_items": { "type": "integer", "minimum": 0 },
+              "capacity": { "type": "integer", "minimum": 0 },
+              "utilization": { "type": "number", "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "effective": { "$ref": "#/$defs/effective" },
+    "coverage": {
+      "type": "object",
+      "required": ["state", "severity", "label", "icon", "accountable_count", "causes", "next_steps"],
+      "properties": {
+        "state": { "enum": ["covered", "gap", "overlap", "overloaded", "handing_off", "degraded"] },
+        "severity": { "enum": ["informational", "warning", "critical"] },
+        "label": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string", "minLength": 1 },
+        "accountable_count": { "type": "integer", "minimum": 0 },
+        "causes": { "type": "array", "items": { "type": "string" } },
+        "next_steps": { "type": "array", "items": { "type": "string" } },
+        "cost_of_overlap": { "type": "number", "minimum": 0 },
+        "uncovered_metric_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } }
+      },
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "required": ["action_contract_required", "implicit_writes", "assignment_change_is_draft"],
+      "properties": {
+        "action_contract_required": { "const": true },
+        "implicit_writes": { "const": 0 },
+        "assignment_change_is_draft": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "escalation": {
+      "type": "object",
+      "required": ["route", "preserve_prior_owner", "preserve_evidence", "preserve_decision_lineage"],
+      "properties": {
+        "route": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } },
+        "preserve_prior_owner": { "const": true },
+        "preserve_evidence": { "const": true },
+        "preserve_decision_lineage": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source_refs", "record_owner", "updated_at"],
+      "properties": {
+        "source_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/objectRef" } },
+        "record_owner": { "type": "string", "minLength": 1 },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "objectRef": {
+      "type": "object",
+      "required": ["contract", "id"],
+      "properties": {
+        "contract": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "effective": {
+      "type": "object",
+      "required": ["from"],
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "through": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

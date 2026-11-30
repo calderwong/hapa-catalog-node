@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-commerce-historical-snapshot.v1.schema.json",
+  "title": "Hapa Card Commerce Historical Snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_id", "snapshot_id", "record_kind", "stage", "snapshot_key", "captured_at", "payload", "payload_checksum", "immutable", "source_mutated", "external_writes"],
+  "properties": {
+    "contract_id": { "const": "hapa.card-commerce-historical-snapshot.v1" },
+    "snapshot_id": { "type": "string", "pattern": "^(cart|order|receipt|entitlement)-snapshot:" },
+    "record_kind": { "enum": ["cart_snapshot", "order_snapshot", "receipt_snapshot", "entitlement_snapshot"] },
+    "stage": { "enum": ["cart", "order", "receipt", "entitlement"] },
+    "snapshot_key": { "type": "string", "minLength": 1 },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["native_card_record", "catalog_projection_record", "product_record", "sku_record", "offer_record", "stock_record", "truth_axes", "eligibility_policy", "quantity"],
+      "properties": {
+        "native_card_record": { "type": "object" },
+        "catalog_projection_record": { "type": "object" },
+        "product_record": { "type": "object" },
+        "sku_record": { "type": "object" },
+        "offer_record": { "type": "object" },
+        "stock_record": { "type": "object" },
+        "truth_axes": { "type": "object" },
+        "eligibility_policy": { "type": "object" },
+        "quantity": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "payload_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "immutable": { "const": true },
+    "entitlement_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_kind", "entitlement_id", "product_id", "policy_decision_id"],
+      "properties": {
+        "record_kind": { "const": "commerce_entitlement" },
+        "entitlement_id": { "type": "string", "pattern": "^entitlement:" },
+        "product_id": { "type": "string", "pattern": "^product:" },
+        "policy_decision_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source_mutated": { "const": false },
+    "external_writes": { "const": 0 }
+  }
+}

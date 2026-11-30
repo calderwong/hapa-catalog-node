@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://hapa.local/contracts/hapa.agent-daily-brief.v1.schema.json", "title": "Hapa Agent Daily Brief v1", "type": "object",
+  "required": ["shell_id", "as_of", "changes", "warnings", "forecast", "opportunities", "proposed_actions", "uncertainty", "deadlines", "statements", "child_summary", "truth_class"],
+  "properties": { "shell_id": {"type":"string"}, "as_of":{"type":"string","format":"date-time"}, "changes":{"type":"array"}, "warnings":{"type":"array"}, "forecast":{"type":"object"}, "opportunities":{"type":"array"}, "proposed_actions":{"type":"array"}, "uncertainty":{"type":"object"}, "deadlines":{"type":"array"}, "statements":{"type":"array"}, "child_summary":{"type":"object"}, "truth_class":{"enum":["fixture_proof","scaffold","live_integration","human_review","production_evidence"]} }, "additionalProperties": true
+}

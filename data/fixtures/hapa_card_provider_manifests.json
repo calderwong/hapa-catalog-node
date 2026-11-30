@@ -1,0 +1,18 @@
+{
+  "schema_version": "hapa.card-provider-fixtures.v1",
+  "truth_status": "fixture_reference",
+  "supported_entity_schemas": {
+    "hapa.avatar-card": "^1",
+    "hapa.dev-proto-card": "^1",
+    "hapa.catalog-card-projection": "^2",
+    "hapa.archived-card": "^1",
+    "hapa.card-evidence": "^1"
+  },
+  "providers": [
+    {"provider_id":"provider:avatar-builder","owner":"hapa-avatar-builder","source_role":"authority","entity":{"kind":"avatar","schema":"hapa.avatar-card","version":"1.0.0"}},
+    {"provider_id":"provider:dev-proto-mirror","owner":"hapa-dev-proto","source_role":"mirror","entity":{"kind":"protocol","schema":"hapa.dev-proto-card","version":"1.0.0"}},
+    {"provider_id":"provider:catalog-projection","owner":"hapa-catalog-node","source_role":"projection","entity":{"kind":"card","schema":"hapa.catalog-card-projection","version":"2.0.0"}},
+    {"provider_id":"provider:worldbuilding-archive","owner":"hapa-worldbuilding-wiki","source_role":"archive","entity":{"kind":"card","schema":"hapa.archived-card","version":"1.0.0"}},
+    {"provider_id":"provider:consul-evidence","owner":"hapa-consul-node","source_role":"evidence","entity":{"kind":"attestation","schema":"hapa.card-evidence","version":"1.0.0"}}
+  ]
+}

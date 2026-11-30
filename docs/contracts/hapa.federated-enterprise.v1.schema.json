@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.federated-enterprise.v1.schema.json",
+  "title": "Hapa Federated Enterprise v1",
+  "type": "object",
+  "required": ["agreement", "artifact", "delegated_budget"],
+  "properties": {
+    "agreement": {
+      "type": "object",
+      "required": ["source_tenant_id", "target_tenant_id", "allowed_artifact_types", "allowed_scope_keys", "field_allowlist", "resource_boundaries", "status"]
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["agreement_id", "artifact_type", "source_tenant_id", "target_tenant_id", "payload", "digest", "signature", "provenance"]
+    },
+    "delegated_budget": {
+      "type": "object",
+      "required": ["parent_account_id", "parent_shell_id", "delegate_tenant_id", "delegate_agent_id", "amount", "spent", "allowed_action_types", "allowed_scope_keys"]
+    },
+    "external_writes": { "const": 0 }
+  }
+}

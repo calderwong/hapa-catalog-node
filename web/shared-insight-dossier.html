@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shared Insight Dossier · .hapaCatalog</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/web/shared-insight-dossier.css" />
+  </head>
+  <body>
+    <a class="skip" href="#snapshot">Skip to frozen snapshot</a>
+    <header class="mast">
+      <div>
+        <span>HUMAN + AI · ONE CITED OBJECT</span>
+        <h1>Shared Insight Dossier</h1>
+        <p>
+          A frozen analytic snapshot, conversation braid, assignment, caveats,
+          citations, and follow-through.
+        </p>
+      </div>
+      <aside>
+        <b id="truth">Loading cited objects</b
+        ><small
+          >Interpretation is advisory—not ledger truth or execution
+          authority.</small
+        ><button id="states">States</button>
+      </aside>
+    </header>
+    <main>
+      <section class="selector">
+        <label>Insight<select id="insight"></select></label
+        ><button id="compare">Compare snapshot to current</button>
+      </section>
+      <div class="workspace">
+        <section>
+          <article class="identity" id="identity"></article>
+          <section
+            class="snapshot"
+            id="snapshot"
+            aria-label="Frozen selected cells"
+          ></section>
+          <section class="braid">
+            <header>
+              <span>CONVERSATION BRAID</span>
+              <h2>One schema · stable speaker identity</h2>
+            </header>
+            <div id="timeline"></div>
+            <form id="reply">
+              <label
+                >Reply as<select name="type">
+                  <option value="human">Human</option>
+                  <option value="agent">Agent</option>
+                </select></label
+              ><label>Message<textarea name="text" required></textarea></label
+              ><button>Add cited reply</button>
+            </form>
+          </section>
+        </section>
+        <aside id="dossier" tabindex="-1">
+          <span>RESIDENT CITATION DOSSIER</span>
+          <h2>Focus a citation</h2>
+        </aside>
+      </div>
+      <section class="assignment">
+        <header>
+          <span>ASSIGNMENT RAIL</span>
+          <h2 id="assignment"></h2>
+        </header>
+        <div>
+          <button data-event="assigned">Assign</button
+          ><button data-event="acknowledged">Acknowledge</button
+          ><button data-event="resolved">Resolve</button
+          ><button data-event="reopened">Reopen</button>
+        </div>
+        <p>All transitions are advisory. Business actions: 0.</p>
+      </section>
+      <section class="footer">
+        <article>
+          <span>CAVEATS</span>
+          <div id="caveats"></div>
+        </article>
+        <article>
+          <span>CITATIONS + PROVENANCE</span>
+          <div id="citations"></div>
+        </article>
+      </section>
+      <nav class="faces" role="tablist" aria-label="Insight representations">
+        <button role="tab" data-face="visual" aria-selected="true">
+          Visual</button
+        ><button role="tab" data-face="narrative">Narrative</button
+        ><button role="tab" data-face="table">Table</button
+        ><button role="tab" data-face="json">JSON</button
+        ><button role="tab" data-face="explain">Explain</button>
+      </nav>
+      <section id="twin"></section>
+    </main>
+    <dialog id="stateDialog">
+      <h2>Operational states</h2>
+      <ul>
+        <li>Loading preserves object topology.</li>
+        <li>Empty distinguishes no insights from no cited cells.</li>
+        <li>Partial names missing current comparison cells.</li>
+        <li>Stale retains frozen observation time.</li>
+        <li>Offline uses labeled local last-known-good.</li>
+        <li>Error preserves snapshot identity and retry.</li>
+        <li>Mixed truth remains separated per cell.</li>
+        <li>Privacy removes suppressed values from every representation.</li>
+      </ul>
+      <button id="closeStates">Close</button>
+    </dialog>
+    <div id="status" role="status" aria-live="polite"></div>
+    <script type="module" src="/web/shared-insight-dossier.js"></script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/contracts/hapa.provider-ingestion-batch.v1.schema.json",
+  "title": "Hapa Provider Ingestion Batch v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provider", "cursor", "idempotency_key", "freshness", "operations"],
+  "properties": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fingerprint", "adapter_version"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "fingerprint": { "type": "string", "minLength": 1 },
+        "adapter_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "cursor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "value"],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 0 },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed_at", "status", "complete_snapshot"],
+      "properties": {
+        "observed_at": { "type": "string", "format": "date-time" },
+        "status": { "enum": ["online", "offline"] },
+        "complete_snapshot": { "type": "boolean" }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "kind", "id"],
+        "properties": {
+          "action": { "enum": ["create", "change", "disappearance", "tombstone"] },
+          "kind": { "enum": ["product", "edge", "offer", "inventory", "composition", "entitlement"] },
+          "id": { "type": "string", "minLength": 1 },
+          "payload": { "type": ["object", "null"] }
+        }
+      }
+    }
+  }
+}

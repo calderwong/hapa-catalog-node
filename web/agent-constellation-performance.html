@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agent Constellation Performance · .hapaCatalog</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23030711' stroke='%2320efff'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23b6ff55'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/web/agent-constellation-performance.css" />
+  </head>
+  <body>
+    <a class="skip" href="#constellation">Skip to constellation</a>
+    <header class="mast">
+      <div>
+        <span>AGENT ANALYTICS · CONSTELLATION, NOT LEADERBOARD</span>
+        <h1>Agent Constellation Performance</h1>
+        <p>
+          Scope-to-outcome behavior with evidence age, calibration, cost, value,
+          and bounded attribution.
+        </p>
+      </div>
+      <aside>
+        <b id="truth">Loading truth boundary</b
+        ><small>Fixture-only and incomparable agents refuse rank.</small
+        ><button id="states">States</button>
+      </aside>
+    </header>
+    <main>
+      <section class="controls" aria-label="Constellation filters">
+        <label
+          >Sphere<select id="sphere">
+            <option value="">All spheres</option>
+          </select></label
+        ><label
+          >Evidence<select id="evidence">
+            <option value="">All evidence</option>
+            <option value="production">Production evidence</option>
+            <option value="fixture">Fixture-only</option>
+            <option value="mixed">Mixed / missing</option>
+          </select></label
+        ><button id="clear">Clear selection</button>
+      </section>
+      <section
+        id="summary"
+        class="summary"
+        aria-label="Coverage and workload"
+      ></section>
+      <div class="workspace">
+        <section
+          id="constellation"
+          class="constellation"
+          aria-label="Named agent constellation"
+        >
+          <div class="loading">Loading named agents and evidence topology…</div>
+        </section>
+        <aside id="dossier" tabindex="-1">
+          <span>RESIDENT AGENT DOSSIER</span>
+          <h2>Select an agent</h2>
+          <p>Selection will reveal the complete proposal-to-outcome path.</p>
+        </aside>
+      </div>
+      <section class="cohorts">
+        <header>
+          <span>COMPARABILITY COHORTS</span>
+          <h2>Eligible peers—or an explicit refusal</h2>
+        </header>
+        <div id="cohorts"></div>
+      </section>
+      <nav
+        class="faces"
+        role="tablist"
+        aria-label="Agent performance representations"
+      >
+        <button role="tab" data-face="visual" aria-selected="true">
+          Visual</button
+        ><button role="tab" data-face="narrative">Narrative</button
+        ><button role="tab" data-face="table">Table</button
+        ><button role="tab" data-face="json">JSON</button
+        ><button role="tab" data-face="explain">Explain</button>
+      </nav>
+      <section id="twin" class="twin"></section>
+    </main>
+    <dialog id="stateDialog">
+      <h2>Operational states</h2>
+      <ul>
+        <li>Loading preserves constellation topology.</li>
+        <li>Empty distinguishes no agents from no eligible evidence.</li>
+        <li>Partial names missing economics, calibration, or outcomes.</li>
+        <li>Stale retains last observed time and evidence age.</li>
+        <li>Offline uses labeled local last-known-good truth.</li>
+        <li>Error preserves filters and selection for recovery.</li>
+        <li>Mixed truth remains visibly separated.</li>
+        <li>Privacy removes suppressed values from every representation.</li>
+      </ul>
+      <button id="closeStates">Close</button>
+    </dialog>
+    <div id="status" role="status" aria-live="polite"></div>
+    <script
+      type="module"
+      src="/web/agent-constellation-performance.js"
+    ></script>
+  </body>
+</html>

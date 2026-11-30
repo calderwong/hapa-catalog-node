@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.a2a-delegation.v1.schema.json",
+  "title": "Hapa A2A Delegation v1",
+  "type": "object",
+  "required": ["id", "contextId", "status", "delegation"],
+  "properties": {
+    "id": { "type": "string" },
+    "contextId": { "type": "string" },
+    "status": {
+      "type": "object",
+      "required": ["state", "timestamp"],
+      "properties": {
+        "state": { "enum": ["TASK_STATE_SUBMITTED", "TASK_STATE_WORKING", "TASK_STATE_COMPLETED", "TASK_STATE_FAILED", "TASK_STATE_CANCELED", "TASK_STATE_INPUT_REQUIRED", "TASK_STATE_REJECTED", "TASK_STATE_AUTH_REQUIRED"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "artifacts": { "type": "array" },
+    "history": { "type": "array" },
+    "delegation": {
+      "type": "object",
+      "required": ["clientAgentId", "targetAgentId", "skillId", "scopeGrant", "costLimit", "timeoutMs"],
+      "properties": {
+        "scopeGrant": { "type": "array", "items": { "type": "string" } },
+        "costLimit": { "type": "number", "minimum": 0 },
+        "timeoutMs": { "type": "integer", "minimum": 100, "maximum": 300000 }
+      }
+    }
+  }
+}

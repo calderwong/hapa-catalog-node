@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.card-operational-read-model.v1.schema.json",
+  "title": "Hapa Card Operational Read Model v1",
+  "type": "object",
+  "required": ["projection_name", "records", "record_ids", "record_count", "provider_version", "index_version", "strategy_version", "watermark", "lag_events", "freshness_state", "last_good_records", "last_good_checksum", "rebuilt_at"],
+  "properties": {
+    "projection_name": { "enum": ["browse", "dossier", "lineage", "similarity", "compatibility", "composition", "merchandising", "owned"] },
+    "records": { "type": "object" },
+    "record_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "record_count": { "type": "integer", "minimum": 0 },
+    "provider_version": { "type": "string", "minLength": 1 },
+    "index_version": { "type": "string", "minLength": 1 },
+    "strategy_version": { "type": "string", "minLength": 1 },
+    "watermark": { "type": "integer", "minimum": 0 },
+    "provider_cursor": { "type": ["string", "null"] },
+    "lag_events": { "type": "integer", "minimum": 0 },
+    "freshness_state": { "enum": ["fresh", "stale", "degraded"] },
+    "last_good_records": { "type": "object" },
+    "last_good_checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "last_error_code": { "type": ["string", "null"] },
+    "rebuilt_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

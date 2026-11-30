@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/hapa.capital-allocation-scenario.v1.schema.json",
+  "title": "Hapa Capital Allocation Scenario v1",
+  "type": "object",
+  "required": ["council_session_id", "hard_constraints", "soft_goals", "scenario_weights", "reserved_commitments", "selected_proposals", "rejected_proposals", "binding_constraints", "shadow_prices", "summary", "truth_class"],
+  "properties": {
+    "parent_scenario_id": { "type": ["string", "null"] },
+    "council_session_id": { "type": "string" },
+    "hard_constraints": { "type": "object" },
+    "soft_goals": { "type": "object" },
+    "scenario_weights": { "type": "object" },
+    "reserved_commitments": { "type": "array" },
+    "selected_proposals": { "type": "array" },
+    "rejected_proposals": { "type": "array" },
+    "binding_constraints": { "type": "array" },
+    "shadow_prices": { "type": "object" },
+    "summary": { "type": "object" },
+    "truth_class": { "enum": ["fixture_proof", "scaffold", "live_integration", "human_review", "production_evidence"] }
+  },
+  "additionalProperties": true
+}

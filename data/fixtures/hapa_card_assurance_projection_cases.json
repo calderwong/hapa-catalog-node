@@ -1,0 +1,112 @@
+{
+  "contract": "hapa.card-assurance-projection-fixture.v1",
+  "as_of": "2026-07-10T20:00:00.000Z",
+  "compatibility": {
+    "accepted_source_contracts": {
+      "hapa.anvil.evaluation": 1,
+      "hapa.consul.attestation": 1
+    },
+    "accepted_adapters": {
+      "adapter:anvil-evaluation": 1,
+      "adapter:consul-attestation": 1
+    }
+  },
+  "records": [
+    {
+      "kind": "anvil_evaluation",
+      "provider_id": "hapa-anvil-node",
+      "source_record_id": "evaluation:anvil:blue-card:2026-07-10",
+      "source_contract": { "id": "hapa.anvil.evaluation", "version": "1.2.0" },
+      "subject": {
+        "ref": "hapa://card/blue-card",
+        "contract": "hapa.card-catalog-product",
+        "version": "2.0.0",
+        "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "issuer": { "id": "node:hapa-anvil-node", "kind": "hapa_node", "verification_ref": "hapa://keys/anvil-node-signing-1" },
+      "result": { "status": "pass", "standard_ref": "standard:media-ready@3", "score": 0.92, "summary": "Required media and provenance fields are present." },
+      "issued_at": "2026-07-10T18:00:00.000Z",
+      "expires_at": "2026-08-10T18:00:00.000Z",
+      "revocation": { "revoked": false },
+      "evidence": [
+        { "ref": "hapa://anvil/evidence/blue-card-report", "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "media_type": "application/json" }
+      ],
+      "compatibility": { "adapter_id": "adapter:anvil-evaluation", "adapter_version": "1.0.0", "subject_contract": "hapa.card-catalog-product", "supported_subject_major": 2 },
+      "truth": { "class": "fixture_proof", "completeness": "complete" },
+      "freshness": { "status": "fresh", "source_observed_at": "2026-07-10T18:01:00.000Z" },
+      "expected_state": "current"
+    },
+    {
+      "kind": "anvil_evaluation",
+      "provider_id": "hapa-anvil-node",
+      "source_record_id": "evaluation:anvil:red-card:2026-05-01",
+      "source_contract": { "id": "hapa.anvil.evaluation", "version": "1.0.0" },
+      "subject": {
+        "ref": "hapa://card/red-card",
+        "contract": "hapa.card-catalog-product",
+        "version": "2.0.0",
+        "fingerprint": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "issuer": { "id": "node:hapa-anvil-node", "kind": "hapa_node", "verification_ref": "hapa://keys/anvil-node-signing-1" },
+      "result": { "status": "fail", "standard_ref": "standard:media-ready@2", "score": 0.42, "summary": "The historical evaluation expired and is retained as evidence." },
+      "issued_at": "2026-05-01T18:00:00.000Z",
+      "expires_at": "2026-06-01T18:00:00.000Z",
+      "revocation": { "revoked": false },
+      "evidence": [
+        { "ref": "hapa://anvil/evidence/red-card-report", "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "media_type": "application/json" }
+      ],
+      "compatibility": { "adapter_id": "adapter:anvil-evaluation", "adapter_version": "1.0.0", "subject_contract": "hapa.card-catalog-product", "supported_subject_major": 2 },
+      "truth": { "class": "fixture_proof", "completeness": "complete" },
+      "freshness": { "status": "stale", "source_observed_at": "2026-05-01T18:01:00.000Z" },
+      "expected_state": "stale"
+    },
+    {
+      "kind": "consul_attestation",
+      "provider_id": "consul-node-proto",
+      "source_record_id": "attestation:consul:green-card:revoked",
+      "source_contract": { "id": "hapa.consul.attestation", "version": "1.0.0" },
+      "subject": {
+        "ref": "hapa://card/green-card",
+        "contract": "hapa.card-catalog-product",
+        "version": "2.0.0",
+        "fingerprint": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "issuer": { "id": "node:consul-node-proto", "kind": "hapa_node", "verification_ref": "hapa://keys/consul-node-signing-1" },
+      "result": { "status": "verified", "claim": "evidence_hash_matches", "summary": "Receipt was later revoked by its issuer." },
+      "issued_at": "2026-07-01T18:00:00.000Z",
+      "expires_at": null,
+      "revocation": { "revoked": true, "revoked_at": "2026-07-09T18:00:00.000Z", "reason": "issuer_key_rotation", "evidence_ref": "hapa://consul/revocations/green-card" },
+      "evidence": [
+        { "ref": "hapa://consul/evidence/green-card-receipt", "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "media_type": "application/json" }
+      ],
+      "compatibility": { "adapter_id": "adapter:consul-attestation", "adapter_version": "1.0.0", "subject_contract": "hapa.card-catalog-product", "supported_subject_major": 2 },
+      "truth": { "class": "fixture_proof", "completeness": "complete" },
+      "freshness": { "status": "fresh", "source_observed_at": "2026-07-09T18:01:00.000Z" },
+      "expected_state": "revoked"
+    },
+    {
+      "kind": "consul_attestation",
+      "provider_id": "consul-node-proto",
+      "source_record_id": "attestation:consul:violet-card:v2",
+      "source_contract": { "id": "hapa.consul.attestation", "version": "2.0.0" },
+      "subject": {
+        "ref": "hapa://card/violet-card",
+        "contract": "hapa.card-catalog-product",
+        "version": "3.0.0",
+        "fingerprint": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "issuer": { "id": "node:consul-node-proto", "kind": "hapa_node", "verification_ref": "hapa://keys/consul-node-signing-2" },
+      "result": { "status": "verified", "claim": "evidence_hash_matches", "summary": "A newer source and subject major are retained but not interpreted." },
+      "issued_at": "2026-07-10T18:00:00.000Z",
+      "expires_at": "2027-07-10T18:00:00.000Z",
+      "revocation": { "revoked": false },
+      "evidence": [
+        { "ref": "hapa://consul/evidence/violet-card-receipt", "digest": "sha256:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef", "media_type": "application/json" }
+      ],
+      "compatibility": { "adapter_id": "adapter:consul-attestation", "adapter_version": "1.0.0", "subject_contract": "hapa.card-catalog-product", "supported_subject_major": 2 },
+      "truth": { "class": "fixture_proof", "completeness": "complete" },
+      "freshness": { "status": "fresh", "source_observed_at": "2026-07-10T18:01:00.000Z" },
+      "expected_state": "incompatible"
+    }
+  ]
+}

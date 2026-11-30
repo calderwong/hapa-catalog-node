@@ -1,0 +1,30 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public Hypercore identifiers in the generated static demo"
+condition = "AND"
+paths = ['''^docs/demo-data\.json$''']
+regexTarget = "match"
+regexes = ['''(?i)(?:core_key|discovery_key)"\s*:\s*"[0-9a-f]{64}"''']
+
+[[allowlists]]
+description = "Published documentation checksum"
+condition = "AND"
+paths = ['''^docs/audits/2026-07-12-documentation-repository-readiness-closure\.json$''']
+regexTarget = "match"
+regexes = ['''api_reference_sha256"\s*:\s*"[0-9a-f]{64}"''']
+
+[[allowlists]]
+description = "Named browser storage key, not a credential"
+condition = "AND"
+paths = ['''^web/app\.js$''']
+regexTarget = "match"
+regexes = ['''STOREFRONT_EQUIP_STORAGE_KEY\s*=\s*'hapaCatalogAvatarEquipProposal\.v1''']
+
+[[allowlists]]
+description = "Deterministic idempotency identifiers in tests"
+condition = "AND"
+paths = ['''^test/(?:api-smoke|catalog-core)\.test\.mjs$''']
+regexTarget = "match"
+regexes = ['''idempotency_key\s*:\s*'(?:api-observation-1|signal-observation-test-1)''']
