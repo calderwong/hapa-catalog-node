@@ -1,4 +1,7 @@
 {
+  "id": "hapa-catalog-node",
+  "name": ".hapaCatalog",
+  "intention": "Local-first Hapa Card Multiverse, commerce, Storefront, merchandising, composition, entitlement, and governed analytics node with registry-linked Operator Shells.",
   "node_type": "hapa-catalog-node",
   "node_id": "hapa-catalog-node",
   "display_name": ".hapaCatalog",
