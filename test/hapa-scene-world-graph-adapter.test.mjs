@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync,  mkdtempSync, readFileSync, writeFileSync  } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -15,7 +15,11 @@ function keysDeep(value, result = new Set()) {
   return result;
 }
 
-test('Scene/World adapter reconciles the verified source without mutating it', () => {
+const ownerSceneWorld = {
+  skip: existsSync('SOURCE_PACKAGE.md') && 'Requires the pinned Scene/World dataset from the owning checkout',
+};
+
+test('Scene/World adapter reconciles the verified source without mutating it', ownerSceneWorld, () => {
   const before = readFileSync(DEFAULT_SCENE_WORLD_STORE_PATH);
   const beforeHash = hash(before);
   const graph = readSceneWorldGraph();
@@ -35,7 +39,7 @@ test('Scene/World adapter reconciles the verified source without mutating it', (
   assert.equal(graph.source.source_mutated, false);
 });
 
-test('all graph relationships are typed, source-backed, and media slots are complete', () => {
+test('all graph relationships are typed, source-backed, and media slots are complete', ownerSceneWorld, () => {
   const graph = readSceneWorldGraph();
   const observedTypes = new Set(graph.edges.map(edge => edge.edge_type));
   for (const type of contract.edge_types) assert.ok(observedTypes.has(type), `missing typed edge ${type}`);
@@ -51,7 +55,7 @@ test('all graph relationships are typed, source-backed, and media slots are comp
   for (const slot of graph.media_slots.filter(slot => slot.assignment_status === 'filled')) assert.ok(assets.has(slot.assigned_asset_node_id));
 });
 
-test('five repeated Place Card IDs stay as explicit conflicts, never products or silent merges', () => {
+test('five repeated Place Card IDs stay as explicit conflicts, never products or silent merges', ownerSceneWorld, () => {
   const graph = readSceneWorldGraph();
   assert.equal(graph.place_card_claims.length, 75);
   assert.equal(graph.place_card_projections.length, 70);
@@ -72,7 +76,7 @@ test('five repeated Place Card IDs stay as explicit conflicts, never products or
   assert.equal('offers' in graph, false);
 });
 
-test('every node and Place Card projection is browse-only and unsafe source fields are absent', () => {
+test('every node and Place Card projection is browse-only and unsafe source fields are absent', ownerSceneWorld, () => {
   const graph = readSceneWorldGraph();
   assert.ok(graph.nodes.every(node => node.commerce.eligibility === 'browse_only'));
   assert.ok(graph.assets.every(asset => asset.commerce.eligibility === 'browse_only'));
