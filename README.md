@@ -6,6 +6,21 @@ Demo: [GitHub Pages static demo](https://calderwong.github.io/hapa-catalog-node/
 
 Status: tested MVP plus post-MVP operations scaffold with SQLite-backed local data, API/CLI/web/desktop surfaces, seeded governance roles, Hapa card placement, staged imports, item search, inventory positions, forecast explanations, audit events, telemetry, and an append-only Hapa Kanban board.
 
+## Current status and limits
+
+This is an MVP with post-MVP operations scaffolds, not a general production
+readiness claim. The [feature parity matrix](docs/FEATURE_PARITY.md) bounds each
+surface: forecasts are deterministic model comparisons, enterprise operations
+include scaffold records/dry-run payloads, and external SSO, signing and live
+publishing credentials are not wired by the documented scaffold. A generated
+review record is not human acceptance or a live integration test.
+
+The static Pages demo is a read-only snapshot; writes and persistence belong to
+the local node. Reported scale targets and sampled performance smoke results
+must not be presented as fresh full-volume validation. Check current health and
+run the relevant owner gates before making a new runtime claim; this documentation
+clarification does not run provider retrieval, forecasts or board drains.
+
 ## Hapa Invariants
 
 - Local-first and loopback by default.

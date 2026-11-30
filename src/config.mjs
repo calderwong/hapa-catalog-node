@@ -19,6 +19,12 @@ export function resolveConfig(overrides = {}) {
 
   const tokenFile = resolve(overrides.tokenFile || process.env.HAPA_CATALOG_TOKEN_FILE || join(root, '.node_token'));
   const token = overrides.token || process.env.HAPA_CATALOG_TOKEN || loadOrCreateToken(tokenFile);
+  const identityId = String(overrides.identityId || process.env.HAPA_CATALOG_IDENTITY_ID || 'local_operator').trim() || 'local_operator';
+  const authCredentials = resolveAuthCredentials(
+    overrides.authCredentials ?? process.env.HAPA_CATALOG_AUTH_CREDENTIALS_JSON,
+    token,
+    identityId
+  );
   const host = overrides.host || process.env.HAPA_CATALOG_HOST || '127.0.0.1';
   const port = Number(overrides.port ?? process.env.HAPA_CATALOG_PORT ?? 8768);
 
@@ -29,12 +35,45 @@ export function resolveConfig(overrides = {}) {
     runtimeDir,
     tokenFile,
     token,
+    identityId,
+    authCredentials,
     host,
     port,
     dbPath: resolve(overrides.dbPath || process.env.HAPA_CATALOG_DB_PATH || join(dataDir, 'hapa-catalog.db')),
     runtimeFile: resolve(overrides.runtimeFile || process.env.HAPA_CATALOG_RUNTIME_FILE || join(runtimeDir, 'hapa_catalog_runtime.json')),
     boardLogPath: resolve(overrides.boardLogPath || process.env.HAPA_CATALOG_BOARD_LOG_PATH || DEFAULT_BOARD_LOG_PATH)
   };
+}
+
+function resolveAuthCredentials(input, primaryToken, primaryIdentityId) {
+  let value = input;
+  if (typeof value === 'string' && value.trim()) {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      throw new Error('HAPA_CATALOG_AUTH_CREDENTIALS_JSON must be valid JSON.');
+    }
+  }
+
+  const credentials = [];
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      if (!entry || typeof entry !== 'object') continue;
+      const token = String(entry.token || '').trim();
+      const identityId = String(entry.identityId || entry.identity_id || '').trim();
+      if (token && identityId) credentials.push({ token, identityId });
+    }
+  } else if (value && typeof value === 'object') {
+    for (const [token, identity] of Object.entries(value)) {
+      const identityId = String(identity?.identityId || identity?.identity_id || identity || '').trim();
+      if (String(token).trim() && identityId) credentials.push({ token: String(token).trim(), identityId });
+    }
+  }
+
+  if (!credentials.some(entry => entry.token === primaryToken)) {
+    credentials.unshift({ token: primaryToken, identityId: primaryIdentityId });
+  }
+  return credentials;
 }
 
 function loadOrCreateToken(tokenFile) {

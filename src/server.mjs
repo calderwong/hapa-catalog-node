@@ -1,6 +1,7 @@
-import { createReadStream, existsSync, writeFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { createReadStream, existsSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
 import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { createCore } from './catalog-core.mjs';
 
 const MIME = {
@@ -48,23 +49,27 @@ async function route(req, res, core) {
   const path = decodeURIComponent(url.pathname);
 
   if (req.method === 'GET' && path === '/') {
-    return serveFile(res, join(core.config.root, 'web', 'index.html'));
+    return serveFileWithin(res, join(core.config.root, 'web'), 'index.html');
   }
   if (req.method === 'GET' && path.startsWith('/web/')) {
-    return serveFile(res, join(core.config.root, path.slice(1)));
+    return serveFileWithin(res, join(core.config.root, 'web'), path.slice('/web/'.length));
   }
   if (req.method === 'GET' && path === '/health') {
     return sendJson(res, 200, core.health());
   }
 
-  if ((path === '/capabilities' || path.startsWith('/v1/')) && !authorized(req, core.config.token)) {
-    return sendJson(res, 401, {
-      ok: false,
-      error_code: 'unauthorized',
-      message: 'Bearer token required.',
-      stage: 'auth',
-      correlation_id: req.headers['x-correlation-id'] || null
-    });
+  if (path === '/capabilities' || path.startsWith('/v1/')) {
+    const auth = authenticate(req, core.config);
+    if (!auth.ok) {
+      return sendJson(res, 401, {
+        ok: false,
+        error_code: 'unauthorized',
+        message: 'Valid bearer credential required.',
+        stage: 'auth',
+        correlation_id: req.headers['x-correlation-id'] || null
+      });
+    }
+    req.hapaAuth = auth;
   }
 
   if (req.method === 'GET' && (path === '/capabilities' || path === '/v1/capabilities')) return sendJson(res, 200, core.capabilities());
@@ -790,15 +795,47 @@ async function route(req, res, core) {
   });
 }
 
-function authorized(req, token) {
-  const header = req.headers.authorization || '';
-  return header === `Bearer ${token}`;
+function authenticate(req, config) {
+  const header = String(req.headers.authorization || '');
+  if (!header.startsWith('Bearer ')) return { ok: false, identityId: null };
+  const suppliedToken = header.slice('Bearer '.length);
+  const credentials = Array.isArray(config.authCredentials) && config.authCredentials.length > 0
+    ? config.authCredentials
+    : [{ token: config.token, identityId: config.identityId || 'local_operator' }];
+  for (const credential of credentials) {
+    if (tokensEqual(suppliedToken, credential.token)) {
+      return { ok: true, identityId: credential.identityId };
+    }
+  }
+  return { ok: false, identityId: null };
+}
+
+function tokensEqual(left, right) {
+  const leftBytes = Buffer.from(String(left || ''), 'utf8');
+  const rightBytes = Buffer.from(String(right || ''), 'utf8');
+  return leftBytes.length === rightBytes.length && timingSafeEqual(leftBytes, rightBytes);
 }
 
 async function enforceScope(req, res, core, scope, body = {}) {
-  const identity = identityFrom(req, body);
+  const identity = req.hapaAuth?.identityId || '';
+  if (!identity) {
+    sendJson(res, 401, {
+      ok: false,
+      error_code: 'unauthorized',
+      message: 'Authenticated identity context required.',
+      stage: 'authz',
+      correlation_id: req.headers['x-correlation-id'] || null
+    });
+    return null;
+  }
+  const assertedIdentity = assertedIdentityFrom(req, body);
   const authz = core.authorize(identity, scope);
-  if (authz.ok) return authz;
+  if (authz.ok) {
+    body.actor = identity;
+    body.authenticated_identity = identity;
+    delete body.identity;
+    return { ...authz, assertedIdentity: assertedIdentity || null };
+  }
   core.store.audit({
     actor: identity,
     action: 'auth.denied',
@@ -809,6 +846,7 @@ async function enforceScope(req, res, core, scope, body = {}) {
       method: req.method,
       path: req.url,
       scope,
+      asserted_identity: assertedIdentity && assertedIdentity !== identity ? assertedIdentity : null,
       message: authz.message
     }
   });
@@ -824,12 +862,10 @@ async function enforceScope(req, res, core, scope, body = {}) {
   return null;
 }
 
-function identityFrom(req, body = {}) {
-  return String(
-    req.headers['x-hapa-identity']
-      || body.identity
-      || 'local_operator'
-  ).trim() || 'local_operator';
+function assertedIdentityFrom(req, body = {}) {
+  return String(req.headers['x-hapa-identity'] || body.identity || body.actor || '')
+    .trim()
+    .slice(0, 128);
 }
 
 function queryObject(url) {
@@ -838,12 +874,31 @@ function queryObject(url) {
   return query;
 }
 
-function serveFile(res, filePath) {
-  if (!existsSync(filePath)) {
-    return sendJson(res, 404, { ok: false, error_code: 'file_not_found', message: filePath });
+function serveFileWithin(res, rootDir, requestedPath) {
+  try {
+    const canonicalRoot = realpathSync(rootDir);
+    const candidate = resolve(canonicalRoot, requestedPath || '');
+    if (!isWithin(canonicalRoot, candidate) || !existsSync(candidate)) return staticNotFound(res);
+    const canonicalFile = realpathSync(candidate);
+    if (!isWithin(canonicalRoot, canonicalFile) || !statSync(canonicalFile).isFile()) return staticNotFound(res);
+    res.writeHead(200, { 'Content-Type': MIME[extname(canonicalFile)] || 'application/octet-stream' });
+    createReadStream(canonicalFile).pipe(res);
+    return undefined;
+  } catch {
+    return staticNotFound(res);
   }
-  res.writeHead(200, { 'Content-Type': MIME[extname(filePath)] || 'application/octet-stream' });
-  createReadStream(filePath).pipe(res);
+}
+
+function isWithin(rootDir, candidate) {
+  return candidate === rootDir || candidate.startsWith(`${rootDir}${sep}`);
+}
+
+function staticNotFound(res) {
+  return sendJson(res, 404, {
+    ok: false,
+    error_code: 'file_not_found',
+    message: 'Static asset not found.'
+  });
 }
 
 function sendJson(res, status, payload) {

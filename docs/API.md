@@ -202,7 +202,7 @@ curl -X POST \
 
 Scoped write authorization:
 
-Write-style routes enforce role scopes in addition to the bearer token. Set `X-Hapa-Identity` or body `identity` to select an identity. `local_operator` has `*`, `supplier_demo` can use supplier dry-runs and mapping previews, and `read_only_viewer` is denied writes. Denials write `auth.denied` audit events.
+Write-style routes enforce role scopes using the identity bound to the bearer credential. `X-Hapa-Identity`, body `identity` and body `actor` cannot select authorization or overwrite the authenticated audit actor. `local_operator` has `*`, `supplier_demo` can use supplier dry-runs and mapping previews, and `read_only_viewer` is denied writes. Denials write `auth.denied` audit events. See [Security](../SECURITY.md) for trusted credential configuration. The local CLI remains a trusted operator surface; this HTTP credential binding does not install an external identity provider.
 
 Workbench and quality:
 

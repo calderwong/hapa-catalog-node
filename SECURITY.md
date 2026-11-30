@@ -1,14 +1,14 @@
-# Security
+# Catalog security boundary
 
-`.hapaCatalog` is loopback-first.
+The Catalog is a loopback-first prototype. Protected HTTP routes require
+a bearer credential. The server resolves the actor from its configured
+credential mapping and applies that actor's scopes to protected actions.
+Keep tokens and mappings in the operator's local configuration.
 
-- Default host: `127.0.0.1`.
-- Default port: `8768`.
-- Public routes: `/` and `/health`.
-- Authenticated routes: `/capabilities` and `/v1/*`.
-- Token source: `HAPA_CATALOG_TOKEN`, then `.node_token`, then generated local token.
+Static asset responses are confined to the configured web directory and
+refuse files whose resolved location falls outside it. The web directory
+is part of the trusted application installation and should stay stable
+while the server runs.
 
-Do not commit `.node_token`, SQLite databases, import payloads, generated reports, logs, runtime files, or projection data.
-
-Non-loopback exposure requires a separate security pass for TLS, token storage, allowed origins, rate limits, and identity provider integration.
-
+See the [API guide](docs/API.md) for the supported interface. A deployed
+service requires its own review and verification.
