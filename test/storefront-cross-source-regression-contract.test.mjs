@@ -5,7 +5,9 @@ import { buildHellWeekV2Projection } from '../src/domains/hapa-hell-week-v2-adap
 
 const contract = JSON.parse(readFileSync('docs/contracts/hapa.storefront-cross-source-regression.v1.json', 'utf8'));
 const fixture = JSON.parse(readFileSync('data/fixtures/hapa_card_envelope_v2_cases.json', 'utf8'));
-const census = JSON.parse(readFileSync('docs/audits/2026-07-10-card-multiverse-source-census.json', 'utf8'));
+const sourcePackage = existsSync('SOURCE_PACKAGE.md');
+const ownerEvidence = { skip: sourcePackage && 'Historical audit evidence is retained in the owning checkout' };
+const readCensus = () => JSON.parse(readFileSync('docs/audits/2026-07-10-card-multiverse-source-census.json', 'utf8'));
 
 test('HCAT-598 contract closes every required source form and exceptional identity case', () => {
   assert.equal(contract.$schema, 'https://json-schema.org/draft/2020-12/schema');
@@ -18,14 +20,15 @@ test('HCAT-598 contract closes every required source form and exceptional identi
   assert.equal(hellWeek.reconciliation.relationship_counts.wiki_orphans, 2);
   assert.equal(hellWeek.reconciliation.relationship_counts.edition_groups, 34);
   assert.equal(hellWeek.pointers.length, 6);
-  assert.equal(census.identity.item_tarot_shared.count, 176);
-  assert.equal(census.identity.duplicate_place_card_ids.groups, 5);
   assert.deepEqual(new Set(contract.required_identity_cases), new Set(['exact_item_tarot_projection', 'duplicate_place_claim', 'distinct_hell_week_edition', 'orphan_media', 'unresolved_parent', 'unknown_form']));
 });
 
-test('HCAT-598 golden journey matrix is complete and every evidence artifact exists', () => {
+test('HCAT-598 golden journey matrix is complete', () => {
   const required = ['browse', 'search', 'dossier', 'full_media', 'lineage', 'mixed_compare', 'deck', 'recipe', 'equip', 'cart_diff', 'checkout', 'owned_equip', 'mobile', 'reduced_motion_data', 'static_boundary', 'electron'];
   assert.deepEqual(new Set(contract.journeys.map((row) => row.id)), new Set(required));
+});
+
+test('HCAT-598 golden journey evidence exists', ownerEvidence, () => {
   for (const journey of contract.journeys) {
     assert.ok(existsSync(journey.evidence), `${journey.id} evidence missing`);
     assert.ok(existsSync(journey.visual), `${journey.id} visual missing`);
@@ -33,7 +36,14 @@ test('HCAT-598 golden journey matrix is complete and every evidence artifact exi
   }
 });
 
-test('HCAT-598 privacy, drift, identity, commerce, and write boundaries fail closed', () => {
+test('HCAT-598 declares read, write, and checkout authority boundaries', () => {
+  assert.deepEqual(contract.authority, { provider_sources: 'read_only', catalog_projection: 'local_append_only', buyer_composition: 'local_proposal_only', test_checkout: 'deterministic_local_test', external_network: 'forbidden' });
+});
+
+test('HCAT-598 retained census and safety evidence verify privacy and drift', ownerEvidence, () => {
+  const census = readCensus();
+  assert.equal(census.identity.item_tarot_shared.count, 176);
+  assert.equal(census.identity.duplicate_place_card_ids.groups, 5);
   assert.equal(census.ok, true);
   assert.equal(census.drift.count_drifts, 0);
   assert.equal(census.drift.fingerprint_drifts, 0);
@@ -41,6 +51,5 @@ test('HCAT-598 privacy, drift, identity, commerce, and write boundaries fail clo
   assert.equal(census.identity.matching_rule, 'exact_ids_only_no_title_guessing');
   assert.equal(census.source_mutation, false);
   assert.equal(census.external_writes, 0);
-  assert.deepEqual(contract.authority, { provider_sources: 'read_only', catalog_projection: 'local_append_only', buyer_composition: 'local_proposal_only', test_checkout: 'deterministic_local_test', external_network: 'forbidden' });
   for (const path of contract.safety_evidence) assert.ok(existsSync(path), `${path} missing`);
 });
