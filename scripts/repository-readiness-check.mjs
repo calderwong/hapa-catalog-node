@@ -52,7 +52,14 @@ for (const path of publicText) {
 }
 assert.deepEqual(localPathLeaks, [], `machine-local paths in public docs: ${localPathLeaks.join(', ')}`);
 
-const sourceSafePaths = ['README.md', 'AGENTS.md', 'SECURITY.md', 'hapa-node.json', 'manifest.json', 'board/BOARD.md', 'ops/ai.hapa.catalog.plist'];
+const sourceSafePaths = ['README.md', 'AGENTS.md', 'SECURITY.md', 'hapa-node.json', 'manifest.json'];
+const ownerOnlyPaths = ['board/BOARD.md', 'ops/ai.hapa.catalog.plist'];
+if (existsSync(resolve(root, 'SOURCE_PACKAGE.md'))) {
+  const retainedPaths = candidates.filter(path => /^(?:board\/|ops\/|docs\/audits\/|docs\/assets\/|docs\/demo-data\.json$)/.test(path));
+  assert.deepEqual(retainedPaths, [], 'owner-retained artifacts must stay outside the source package');
+} else {
+  sourceSafePaths.push(...ownerOnlyPaths);
+}
 for (const path of sourceSafePaths) {
   assert.doesNotMatch(read(path), /\/Users\/[^\s"')]+|\/(?:private\/)?var\/folders\//, `machine-local path in ${path}`);
 }

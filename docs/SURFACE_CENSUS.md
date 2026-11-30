@@ -295,7 +295,7 @@ Full command inventory: [CLI reference](CLI.md).
 
 ## Source fingerprints
 
-- `server_sha256`: `d05e892b15ddb283a6e482a670b9eeeab7bc88a7721469a02dcfac128fb2abb0`
+- `server_sha256`: `068718c8e6c4ce66010ecb416846e2e7b139011a8b38193791325865e66638c2`
 - `cli_sha256`: `2df82335a55abe5b5ef8ae863a9eecade5298665f948d8539f5c8bef3a290c7f`
 - `web_app_sha256`: `c4f37e34f23a10c825fe72efe3772c32f531140d31ce70196ec8876785ffe25c`
 - `web_index_sha256`: `b80744fe7c31b06114d3126a1fcda301d2e64fd809efe93474610fb6275ef384`

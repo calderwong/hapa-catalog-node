@@ -13,7 +13,7 @@ Current navigation is grouped by intent:
 
 Perspective and business-role selectors change framing, density, default questions, and merchandising emphasis. They never change authorization.
 
-For the Management Constellation shell, perspectives, density/saved workspaces, named agents, assignment studio, authority inbox, flow/timeline, performance panorama, and responsive dossier behavior, use the [component showcase](MANAGEMENT_CONSTELLATION_SHOWCASE.md), [design architecture](MANAGEMENT_CONSTELLATION_DESIGN_ARCHITECTURE.md), and [golden walkthroughs](audits/2026-07-10-management-constellation-golden-walkthroughs.md).
+For the Management Constellation shell, perspectives, density/saved workspaces, named agents, assignment studio, authority inbox, flow/timeline, performance panorama, and responsive dossier behavior, use the [component showcase](MANAGEMENT_CONSTELLATION_SHOWCASE.md), [design architecture](MANAGEMENT_CONSTELLATION_DESIGN_ARCHITECTURE.md), and golden walkthroughs retained in the owning checkout.
 
 1. Start the node with `npm start` or `npm run desktop`.
 2. Wait for the top bar to show `Signed in` and the credential-bound identity; the loopback UI bootstraps an HttpOnly same-origin session automatically.
