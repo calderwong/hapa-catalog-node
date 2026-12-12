@@ -1,3 +1,4 @@
+import { cardCensusBaseline } from './hapa-card-multiverse-census.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -137,6 +138,18 @@ export function readSceneWorldGraph({
   const sourceText = readFileSync(sceneStorePath, 'utf8');
   const store = JSON.parse(sourceText);
   const contract = JSON.parse(readFileSync(contractPath instanceof URL ? contractPath : String(contractPath), 'utf8'));
+  const sourceFingerprint = sha256(sourceText);
+  if (enforceBaseline && contractPath === DEFAULT_SCENE_WORLD_CONTRACT_PATH) {
+    const baseline = cardCensusBaseline();
+    if (sourceFingerprint !== baseline.fingerprints.avatar_builder_scene) {
+      throw new Error('Scene/World source drift: fingerprint differs from ' + baseline.id);
+    }
+    for (const kind of ['places', 'scenes', 'episodes', 'volumes', 'timelines']) {
+      contract.expected_counts[kind] = baseline.counts['avatar_builder.' + kind];
+    }
+    contract.expected_counts.assets = baseline.scene.assets;
+    contract.expected_counts.media_slots = baseline.scene.slots;
+  }
   const known = validateSource(store);
   const nodes = [];
   const edges = [];
@@ -160,6 +173,8 @@ export function readSceneWorldGraph({
         resolution_status: 'open',
         truth_status: 'source_backed'
       });
+      // Preserve the claim above without presenting a missing node as a valid edge.
+      return null;
     }
     return nodeId(kind, id);
   };
@@ -387,7 +402,7 @@ export function readSceneWorldGraph({
       provider_id: contract.provider_id,
       source_contract: contract.source_contract,
       source_role: contract.source_role,
-      source_fingerprint: sha256(sourceText),
+      source_fingerprint: sourceFingerprint,
       source_mutated: false,
       projection_policy: 'sanitized_read_only'
     },

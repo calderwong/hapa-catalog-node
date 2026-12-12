@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildTarotSongV2Projection } from '../src/domains/hapa-tarot-song-v2-adapter.mjs';
-import { CARD_MULTIVERSE_FINGERPRINT_BASELINE } from '../src/domains/hapa-card-multiverse-census.mjs';
+import { cardCensusBaseline } from '../src/domains/hapa-card-multiverse-census.mjs';
 import { validateCardEnvelopeV2 } from '../src/domains/hapa-card-envelope-v2.mjs';
 
+const baseline = cardCensusBaseline();
 let projection;
 test.before(() => { projection = buildTarotSongV2Projection(); });
 
 test('adapter projects accepted Tarot, source collection, and Song counts', () => {
-  assert.equal(projection.summary.tarot_cards, 195);
+  assert.equal(projection.summary.tarot_cards, baseline.counts['avatar_builder.tarot_cards']);
   assert.equal(projection.summary.tarot_decks, 1);
-  assert.equal(projection.summary.tarot_sets, 1);
-  assert.equal(projection.summary.songs, 79);
-  assert.equal(projection.providers[0].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_tarot);
-  assert.equal(projection.providers[1].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_song);
+  assert.equal(projection.summary.tarot_sets, baseline.counts['avatar_builder.tarot_sets']);
+  assert.equal(projection.summary.songs, baseline.counts['avatar_builder.song_cards']);
+  assert.equal(projection.providers[0].fingerprint, baseline.fingerprints.avatar_builder_tarot);
+  assert.equal(projection.providers[1].fingerprint, baseline.fingerprints.avatar_builder_song);
   assert.equal(projection.source_mutated, false);
   assert.equal(projection.external_writes, 0);
 });
@@ -32,9 +33,9 @@ test('Tarot and Song records retain status, assets, memberships, links, and nati
   assert.ok(projection.songs.some(record => record.buyer.links.source_card_id || record.buyer.links.source_song_id));
 });
 
-test('176 shared Item/Tarot IDs become explicit projection edges and 19 identities remain Tarot-only', () => {
+test('176 shared Item/Tarot IDs become explicit projection edges and other identities remain Tarot-only', () => {
   assert.equal(projection.summary.shared_item_tarot_ids, 176);
-  assert.equal(projection.summary.tarot_only_ids, 19);
+  assert.equal(projection.summary.tarot_only_ids, baseline.counts['avatar_builder.tarot_cards'] - 176);
   assert.equal(new Set(projection.projection_edges.map(edge => edge.from_product_id)).size, 176);
   assert.ok(projection.projection_edges.every(edge => edge.edge_type === 'same_source_id_projection' && edge.evidence === 'exact_source_id'));
 });
@@ -58,5 +59,6 @@ test('buyer projection excludes lyrics, prompts, notes, contacts, and filesystem
 test('projection replay is deterministic at identical source fingerprints', () => {
   const replay = buildTarotSongV2Projection();
   assert.equal(replay.projection_digest, projection.projection_digest);
+  if (baseline.projection_digests) assert.equal(projection.projection_digest, baseline.projection_digests.tarot_song);
   assert.deepEqual(replay.summary, projection.summary);
 });

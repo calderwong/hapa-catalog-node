@@ -1,3 +1,4 @@
+import { ownerCardBaseline } from './hapa-owner-card-baseline.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
@@ -74,7 +75,17 @@ export const CARD_MULTIVERSE_FINGERPRINT_BASELINE = Object.freeze({
   dev_proto_live_sqlite: 'ebd50db4c32d1173d4150db982873b203cc3981314f29357d666a231a86b7ff2'
 });
 
-export function buildCardMultiverseCensus(paths = DEFAULT_CARD_MULTIVERSE_PATHS) {
+export function cardCensusBaseline(version) {
+  const snapshot = ownerCardBaseline(version);
+  return {
+    ...snapshot,
+    counts: { ...CARD_MULTIVERSE_COUNT_BASELINE, ...snapshot.counts },
+    fingerprints: { ...CARD_MULTIVERSE_FINGERPRINT_BASELINE, ...snapshot.fingerprints }
+  };
+}
+
+export function buildCardMultiverseCensus(paths = DEFAULT_CARD_MULTIVERSE_PATHS, version) {
+  const baseline = cardCensusBaseline(version);
   const providers = [];
   const sourceIds = {};
 
@@ -176,28 +187,29 @@ export function buildCardMultiverseCensus(paths = DEFAULT_CARD_MULTIVERSE_PATHS)
   };
 
   const observed = flattenObserved(publicReport);
-  const drift = Object.entries(CARD_MULTIVERSE_COUNT_BASELINE).map(([key, expected]) => ({
+  const drift = Object.entries(baseline.counts).map(([key, expected]) => ({
     key,
     expected,
     observed: observed[key] ?? null,
     status: observed[key] === expected ? 'match' : 'drift'
   }));
   publicReport.drift = {
-    baseline: '2026-07-13-paramation-publication',
+    baseline: baseline.id,
     match_count: drift.filter(item => item.status === 'match').length,
     drift_count: drift.filter(item => item.status === 'drift').length,
     checks: drift,
     fingerprints: providers.map(item => ({
       provider_id: item.provider_id,
-      expected: CARD_MULTIVERSE_FINGERPRINT_BASELINE[item.provider_id] || null,
+      expected: baseline.fingerprints[item.provider_id] || null,
       observed: item.fingerprint,
-      status: CARD_MULTIVERSE_FINGERPRINT_BASELINE[item.provider_id] === item.fingerprint ? 'match' : 'drift'
+      status: baseline.fingerprints[item.provider_id] === item.fingerprint ? 'match' : 'drift'
     }))
   };
   publicReport.drift.fingerprint_match_count = publicReport.drift.fingerprints.filter(item => item.status === 'match').length;
   publicReport.drift.fingerprint_drift_count = publicReport.drift.fingerprints.filter(item => item.status === 'drift').length;
   publicReport.ok = publicReport.drift.drift_count === 0
     && publicReport.drift.fingerprint_drift_count === 0
+    && projection.public.consistent_read
     && identity.item_tarot_shared_ids.count === 176
     && identity.duplicate_place_card_ids.groups === 5
     && dev.public.orphan_media.count === 2

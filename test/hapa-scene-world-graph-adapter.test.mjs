@@ -1,3 +1,4 @@
+import { cardCensusBaseline } from '../src/domains/hapa-card-multiverse-census.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,6 +8,9 @@ import test from 'node:test';
 import { DEFAULT_SCENE_WORLD_STORE_PATH, readSceneWorldGraph } from '../src/domains/hapa-scene-world-graph-adapter.mjs';
 
 const contract = JSON.parse(readFileSync(new URL('../data/fixtures/hapa_scene_world_graph_contract.json', import.meta.url), 'utf8'));
+const baseline = cardCensusBaseline();
+const expected = baseline.scene;
+const places = baseline.counts['avatar_builder.places'];
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 function keysDeep(value, result = new Set()) {
@@ -22,16 +26,28 @@ test('Scene/World adapter reconciles the verified source without mutating it', (
   const afterHash = hash(readFileSync(DEFAULT_SCENE_WORLD_STORE_PATH));
 
   assert.equal(afterHash, beforeHash);
-  assert.deepEqual(graph.summary.nodes_by_type, { place: 75, scene: 249, episode: 119, volume: 6, timeline: 3 });
-  assert.equal(graph.summary.nodes, 452);
-  assert.equal(graph.summary.media.assets, 5_179);
-  assert.deepEqual(graph.summary.media.assets_by_type, { image: 3_408, video: 1_771 });
-  assert.equal(graph.summary.media.slots, 8_665);
-  assert.equal(graph.summary.media.filled_slots, 5_179);
-  assert.equal(graph.summary.media.open_slots, 3_486);
+  assert.equal(beforeHash, baseline.fingerprints.avatar_builder_scene);
+  const types = Object.fromEntries(contract.node_types.map(kind => [kind, baseline.counts['avatar_builder.' + kind + 's']]));
+  assert.deepEqual(graph.summary.nodes_by_type, types);
+  assert.equal(graph.summary.nodes, Object.values(types).reduce((sum, n) => sum + n, 0));
+  assert.equal(graph.summary.media.assets, expected.assets);
+  assert.deepEqual(graph.summary.media.assets_by_type, expected.assets_by_type);
+  assert.equal(graph.summary.media.slots, expected.slots);
+  assert.equal(graph.summary.media.filled_slots, expected.filled_slots);
+  assert.equal(graph.summary.media.open_slots, expected.open_slots);
   assert.equal(graph.summary.media.broken_slots, 0);
-  assert.equal(graph.summary.media.required_slots, 3_735);
-  assert.equal(graph.summary.unresolved_internal_edges, 0);
+  assert.equal(graph.summary.media.required_slots, expected.required_slots);
+  assert.equal(graph.summary.unresolved_internal_edges, expected.missing_timeline_links);
+  assert.equal(new Set(graph.unresolved_edges.map(row => row.target_source_id)).size, expected.missing_timeline_ids);
+  const nodeIds = new Set(graph.nodes.map(node => node.node_id));
+  for (const row of graph.unresolved_edges) {
+    assert.equal(row.target_type, 'timeline');
+    assert.equal(row.source_record_type, 'scene');
+    assert.equal(row.source_field, 'timelineId');
+    assert.equal(row.resolution_status, 'open');
+  }
+  // Every emitted timeline link must resolve, including after new sources are admitted.
+  assert.ok(graph.edges.filter(edge => edge.edge_type === 'scene_on_timeline').every(edge => nodeIds.has(edge.to_node_id)));
   assert.equal(graph.source.source_mutated, false);
 });
 
@@ -45,22 +61,22 @@ test('all graph relationships are typed, source-backed, and media slots are comp
     assert.equal(edge.provenance.source_contract, 'hapa.scene-graph.v1');
     assert.equal(edge.provenance.source_mutated, false);
   }
-  assert.equal(new Set(graph.media_slots.map(slot => slot.slot_node_id)).size, 8_665);
-  assert.equal(new Set(graph.assets.map(asset => asset.asset_node_id)).size, 5_179);
+  assert.equal(new Set(graph.media_slots.map(slot => slot.slot_node_id)).size, expected.slots);
+  assert.equal(new Set(graph.assets.map(asset => asset.asset_node_id)).size, expected.assets);
   const assets = new Set(graph.assets.map(asset => asset.asset_node_id));
   for (const slot of graph.media_slots.filter(slot => slot.assignment_status === 'filled')) assert.ok(assets.has(slot.assigned_asset_node_id));
 });
 
 test('five repeated Place Card IDs stay as explicit conflicts, never products or silent merges', () => {
   const graph = readSceneWorldGraph();
-  assert.equal(graph.place_card_claims.length, 75);
-  assert.equal(graph.place_card_projections.length, 70);
+  assert.equal(graph.place_card_claims.length, places);
+  assert.equal(graph.place_card_projections.length, places - 5);
   assert.equal(graph.identity_conflicts.length, 5);
   assert.deepEqual(graph.identity_conflicts.map(conflict => conflict.claim_count), [2, 2, 2, 2, 2]);
   assert.ok(graph.identity_conflicts.every(conflict => conflict.merge_performed === false && conflict.product_created === false));
   assert.deepEqual(graph.summary.identity, {
-    place_card_claims: 75,
-    place_card_projections: 70,
+    place_card_claims: places,
+    place_card_projections: places - 5,
     duplicate_place_card_id_groups: 5,
     duplicate_place_card_records: 10,
     silent_merges: 0,

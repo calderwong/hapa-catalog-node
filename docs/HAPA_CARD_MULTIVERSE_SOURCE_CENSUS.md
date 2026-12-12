@@ -1,11 +1,60 @@
 # Hapa Card Multiverse Source Census
 
 **Status:** verified read-only source census  
-**Observed:** 2026-07-13  
+**Publication observed:** 2026-07-13  
 **Task:** HCAT-561  
 **Contract:** `hapa.card-multiverse-census.v1`
 
-## Result
+## Current owner snapshot · December 11, 2026
+
+The owner checkout reads a pinned December snapshot by default. This updates the
+read-only source adapters. The 2,021-product pilot projection, its prices, offers,
+stock and rights stay at the original release revision. No new products have been
+published. The July publication evidence below remains available for replay.
+
+| Owner observations | July 13 | December 11 |
+| --- | ---: | ---: |
+| Avatar Cards | 74 | 78 |
+| Item Cards | 1,690 | 2,477 |
+| Inventories | 74 | 75 |
+| Tarot Cards | 195 | 213 |
+| Tarot sets | 1 | 2 |
+| Tarot-only identities | 19 | 37 |
+| Song Cards | 79 | 209 |
+| Media enrichment index entries | 2,724 | 693 |
+| Card-bearing records | 2,113 | 3,068 |
+| Distinct exact IDs | 1,932 | 2,887 |
+
+The read-only census found changes in 14 of 36 counts and 7 of 11 source
+fingerprints. The media index is an enrichment input. Its lower count alone
+does not establish deletion of any underlying media. Each snapshot still has
+176 exact Item/Tarot matches and five duplicate Place Card groups. See the
+[Scene and World adapter](HAPA_SCENE_WORLD_GRAPH_ADAPTER.md) for the updated
+scene counts and the 36 open references to missing timeline IDs.
+
+To check the current owner sources, run the census and the adapter tests.
+The tests recompute projection digests and compare them against the fixed
+snapshot. Missing files, source drift and unsupported versions fail explicitly.
+
+```bash
+npm run cards:source-census
+node --test --test-concurrency=1 test/hapa-avatar-item-v2-adapter.test.mjs test/hapa-tarot-song-v2-adapter.test.mjs test/hapa-scene-world-graph-adapter.test.mjs
+```
+
+Use the following command with the original owner inputs for a July replay.
+Against the December inputs it must report drift and exit nonzero. The same
+variable selects the historical checks in the adapter tests.
+
+```bash
+HAPA_CATALOG_BASELINE=2026-07-13 npm run cards:source-census
+```
+
+A snapshot stores counts and digests only. Never derive pass criteria from the
+inputs under test. When a source changes, review the deltas, rerun the read-only
+census, check privacy and identity invariants, and replay the projections before
+pinning a separate version. Keep private sources and their projections local.
+
+## July 13 publication record
 
 The expanded census passes all 36 count and relationship checks against the 2026-07-13 Paramation publication baseline. No source drift was detected in the approved baseline counts. Every provider was fingerprinted and read without mutation.
 

@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildAvatarItemV2Projection } from '../src/domains/hapa-avatar-item-v2-adapter.mjs';
-import { CARD_MULTIVERSE_FINGERPRINT_BASELINE } from '../src/domains/hapa-card-multiverse-census.mjs';
+import { cardCensusBaseline } from '../src/domains/hapa-card-multiverse-census.mjs';
 import { validateCardEnvelopeV2 } from '../src/domains/hapa-card-envelope-v2.mjs';
 
+const baseline = cardCensusBaseline();
 let projection;
 test.before(() => { projection = buildAvatarItemV2Projection(); });
 
 test('read-only adapter projects the verified Avatar and Item source census', () => {
-  assert.equal(projection.summary.avatars, 74);
-  assert.equal(projection.summary.items, 1690);
-  assert.equal(projection.summary.item_card_type_count, 33);
+  assert.equal(projection.summary.avatars, baseline.counts['avatar_builder.avatar_cards']);
+  assert.equal(projection.summary.items, baseline.counts['avatar_builder.item_cards']);
+  assert.equal(projection.summary.item_card_type_count, baseline.avatar.item_card_type_count);
   assert.equal(projection.summary.item_kind_count, 8);
   assert.equal(projection.summary.history_events, 9344);
-  assert.equal(projection.summary.connection_references, 25110);
-  assert.equal(projection.providers[0].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_avatar);
-  assert.equal(projection.providers[1].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_item);
+  assert.equal(projection.summary.connection_references, baseline.avatar.connection_references);
+  assert.equal(projection.providers[0].fingerprint, baseline.fingerprints.avatar_builder_avatar);
+  assert.equal(projection.providers[1].fingerprint, baseline.fingerprints.avatar_builder_item);
   assert.equal(projection.source_mutated, false);
   assert.equal(projection.external_writes, 0);
 });
@@ -63,5 +64,6 @@ test('buyer projection excludes private fields and local filesystem paths with t
 test('projection replay is deterministic at identical source fingerprints', () => {
   const replay = buildAvatarItemV2Projection();
   assert.equal(replay.projection_digest, projection.projection_digest);
+  if (baseline.projection_digests) assert.equal(projection.projection_digest, baseline.projection_digests.avatar_item);
   assert.deepEqual(replay.summary, projection.summary);
 });

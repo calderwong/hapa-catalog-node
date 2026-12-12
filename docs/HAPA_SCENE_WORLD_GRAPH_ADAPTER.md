@@ -10,7 +10,26 @@
 
 The adapter projects five distinct node types: Place, Scene, Episode, Volume, and Timeline. Every node carries source authority and record-fingerprint evidence and defaults to `browse_only`. Promotion requires a separate, explicit, versioned commerce policy.
 
-## Verified reconciliation
+## Verified owner snapshot · December 11, 2026
+
+The default owner adapter verifies the selected snapshot's source fingerprint
+before reconciling its counts. The December graph contains 91 Places, 445 Scenes,
+135 Episodes, seven Volumes and four Timelines. Its 5,643 assets fill 5,643 of
+11,824 slots. Another 6,181 slots are open, with no broken asset assignments.
+The 91 Place Card claims correspond to 86 exact IDs and preserve five duplicate
+groups.
+
+Thirty-six Scenes reference three timeline IDs absent from the source timeline
+table. Catalog keeps those claims open in `unresolved_edges` and omits them from
+navigable links. No record is reassigned or merged. The Avatar Builder owner
+must reconcile those source IDs before a later snapshot can resolve them.
+Every emitted timeline link must point to a known timeline node.
+
+Select `HAPA_CATALOG_BASELINE=2026-07-13` with the original source for the
+historical checks. The [census guide](HAPA_CARD_MULTIVERSE_SOURCE_CENSUS.md)
+explains how to verify either snapshot without regenerating commerce data.
+
+## July 13 publication record
 
 The baseline gate in `data/fixtures/hapa_scene_world_graph_contract.json` requires:
 
@@ -24,9 +43,9 @@ The baseline gate in `data/fixtures/hapa_scene_world_graph_contract.json` requir
 | Assets | 5,179 |
 | Media slots | 8,665 |
 
-All hierarchy, canon-time, cast, playlist, asset, and production-slot relationships are emitted as typed, source-backed edges. Media slots stay present whether filled or open. Filled slots name their exact source asset projection; unresolved assignments are explicit instead of being dropped.
+All resolved hierarchy, canon-time, cast, playlist, asset, and production-slot relationships are emitted as typed, source-backed edges. Media slots stay present whether filled or open. Filled slots name their exact source asset projection; unresolved assignments are explicit instead of being dropped.
 
-## Duplicate Place Card IDs
+### Duplicate Place Card IDs in July
 
 Place identity comes from each Place record ID. A separate Place Card claim is emitted for every Place, then grouped by exact Card ID into one projection per distinct ID. The five IDs observed twice each produce five `duplicate_place_card_id` conflict records referencing ten Place claims. No product is created, no Place is discarded, and no merge is performed.
 
