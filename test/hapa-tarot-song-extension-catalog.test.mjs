@@ -171,6 +171,7 @@ test('extension import adds beside existing products and is idempotent', () => {
     assert.equal(tower.offers.length, 2);
     assert.match(tower.primary_media.url, /^\/v1\/storefront\/media\/.+\?variant=preview$/);
     assert.equal(storefront.mediaRecord(tower.primary_media.media_id).media.source_path.endsWith('tower-face.png'), true);
+    assert.doesNotMatch(JSON.stringify(page.products), /"source_record_path"/);
     assert.doesNotMatch(JSON.stringify(page.products), /\/Users\/|\/private\/|tmp\//);
   } finally { store.close(); }
 });
