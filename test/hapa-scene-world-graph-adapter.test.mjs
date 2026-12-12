@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -110,4 +110,30 @@ test('adapter is deterministic and preserves conflicts in a bounded synthetic so
   assert.equal(one.summary.identity.products_created, 0);
   assert.equal(one.media_slots[0].assignment_status, 'filled');
   for (const key of contract.excluded_source_fields) assert.equal(keysDeep(one).has(key), false);
+});
+
+test('an explicit Scene/World baseline pins a synthetic source and rejects drift', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'hcat-scene-baseline-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const sceneStorePath = join(root, 'scene.json');
+  const fixture = JSON.stringify({
+    schemaVersion: 'hapa.scene-graph.v1',
+    places: [], scenes: [], episodes: [], volumes: [], timelines: []
+  });
+  writeFileSync(sceneStorePath, fixture);
+  const sourceBaseline = {
+    schema: 'hapa.scene-world-source-baseline.v1', id: 'synthetic-v1', sha256: hash(fixture),
+    expected_counts: Object.fromEntries(Object.keys(contract.expected_counts).map(key => [key, 0]))
+  };
+  const options = { sceneStorePath, sourceBaseline };
+  assert.equal(readSceneWorldGraph(options).source.source_fingerprint, sourceBaseline.sha256);
+  assert.equal(readFileSync(sceneStorePath, 'utf8'), fixture);
+  assert.throws(() => readSceneWorldGraph({ sceneStorePath }), /source drift/);
+  assert.throws(() => readSceneWorldGraph({ ...options, enforceBaseline: false }), /with enforcement enabled/);
+  assert.throws(() => readSceneWorldGraph({ ...options, sourceBaseline: { ...sourceBaseline, expected_counts: {} } }), /complete source baseline/);
+  assert.throws(() => readSceneWorldGraph({
+    ...options, sourceBaseline: { ...sourceBaseline, expected_counts: { ...sourceBaseline.expected_counts, places: 1 } }
+  }), /places: expected 1, observed 0/);
+  writeFileSync(sceneStorePath, fixture + '\n');
+  assert.throws(() => readSceneWorldGraph(options), /fingerprint differs/);
 });

@@ -132,11 +132,33 @@ function assertContract(summary, contract) {
 export function readSceneWorldGraph({
   sceneStorePath = DEFAULT_SCENE_WORLD_STORE_PATH,
   contractPath = DEFAULT_SCENE_WORLD_CONTRACT_PATH,
-  enforceBaseline = true
+  enforceBaseline = true,
+  sourceBaseline
 } = {}) {
   const sourceText = readFileSync(sceneStorePath, 'utf8');
   const store = JSON.parse(sourceText);
   const contract = JSON.parse(readFileSync(contractPath instanceof URL ? contractPath : String(contractPath), 'utf8'));
+  const sourceFingerprint = sha256(sourceText);
+  if (sourceBaseline !== undefined) {
+    const fields = ['schema', 'id', 'sha256', 'expected_counts'];
+    const counts = sourceBaseline?.expected_counts;
+    const keys = Object.keys(contract.expected_counts || {});
+    if (!enforceBaseline || !sourceBaseline || typeof sourceBaseline !== 'object'
+      || Object.keys(sourceBaseline).length !== fields.length
+      || fields.some(key => !Object.hasOwn(sourceBaseline, key))
+      || sourceBaseline.schema !== 'hapa.scene-world-source-baseline.v1'
+      || typeof sourceBaseline.id !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,79}$/.test(sourceBaseline.id)
+      || typeof sourceBaseline.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sourceBaseline.sha256)
+      || !counts || typeof counts !== 'object' || Array.isArray(counts)
+      || !keys.length || Object.keys(counts).length !== keys.length
+      || keys.some(key => !Object.hasOwn(counts, key) || !Number.isSafeInteger(counts[key]) || counts[key] < 0)) {
+      throw new TypeError('Scene/World requires an explicit, complete source baseline with enforcement enabled.');
+    }
+    if (sourceFingerprint !== sourceBaseline.sha256) {
+      throw new Error('Scene/World source drift: fingerprint differs from the supplied baseline.');
+    }
+    contract.expected_counts = { ...counts };
+  }
   const known = validateSource(store);
   const nodes = [];
   const edges = [];
@@ -389,7 +411,7 @@ export function readSceneWorldGraph({
       provider_id: contract.provider_id,
       source_contract: contract.source_contract,
       source_role: contract.source_role,
-      source_fingerprint: sha256(sourceText),
+      source_fingerprint: sourceFingerprint,
       source_mutated: false,
       projection_policy: 'sanitized_read_only'
     },
