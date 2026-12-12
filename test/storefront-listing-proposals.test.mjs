@@ -10,7 +10,7 @@ const root = new URL('..', import.meta.url).pathname;
 
 function fixtureOptions(label) {
   const temp = mkdtempSync(join(tmpdir(), `hapa-listing-${label}-`));
-  return { root, dataDir: join(temp, 'data'), artifactDir: join(temp, 'artifacts'), dbPath: join(temp, 'data', 'catalog.db'), token: `token-${label}` };
+  return { root: process.env.HAPA_CATALOG_TEST_ROOT || root, dataDir: join(temp, 'data'), artifactDir: join(temp, 'artifacts'), dbPath: join(temp, 'data', 'catalog.db'), token: `token-${label}` };
 }
 
 const buyer = { display_name: 'Test Collector', email: 'collector@example.test', region: 'US-CA', accepted_test_terms: true };

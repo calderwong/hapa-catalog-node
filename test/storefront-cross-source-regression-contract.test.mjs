@@ -5,7 +5,7 @@ import { buildHellWeekV2Projection } from '../src/domains/hapa-hell-week-v2-adap
 
 const contract = JSON.parse(readFileSync('docs/contracts/hapa.storefront-cross-source-regression.v1.json', 'utf8'));
 const fixture = JSON.parse(readFileSync('data/fixtures/hapa_card_envelope_v2_cases.json', 'utf8'));
-const sourcePackage = existsSync('SOURCE_PACKAGE.md');
+const sourcePackage = existsSync('SOURCE_PACKAGE.md') && process.env.HAPA_CATALOG_REQUIRE_OWNER !== '1';
 const ownerEvidence = { skip: sourcePackage && 'Historical audit evidence is retained in the owning checkout' };
 const readCensus = () => JSON.parse(readFileSync('docs/audits/2026-07-10-card-multiverse-source-census.json', 'utf8'));
 

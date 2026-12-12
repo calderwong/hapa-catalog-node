@@ -4,6 +4,11 @@ import { buildTarotSongV2Projection } from '../src/domains/hapa-tarot-song-v2-ad
 import { CARD_MULTIVERSE_FINGERPRINT_BASELINE } from '../src/domains/hapa-card-multiverse-census.mjs';
 import { validateCardEnvelopeV2 } from '../src/domains/hapa-card-envelope-v2.mjs';
 
+// Public fixtures are hashed before the adapter reads them. The owner
+// checkout still checks against its independently pinned source baseline.
+const expectedFingerprints = process.env.HAPA_TEST_FINGERPRINTS
+  ? JSON.parse(process.env.HAPA_TEST_FINGERPRINTS)
+  : CARD_MULTIVERSE_FINGERPRINT_BASELINE;
 let projection;
 test.before(() => { projection = buildTarotSongV2Projection(); });
 
@@ -12,8 +17,8 @@ test('adapter projects accepted Tarot, source collection, and Song counts', () =
   assert.equal(projection.summary.tarot_decks, 1);
   assert.equal(projection.summary.tarot_sets, 1);
   assert.equal(projection.summary.songs, 79);
-  assert.equal(projection.providers[0].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_tarot);
-  assert.equal(projection.providers[1].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_song);
+  assert.equal(projection.providers[0].fingerprint, expectedFingerprints.avatar_builder_tarot);
+  assert.equal(projection.providers[1].fingerprint, expectedFingerprints.avatar_builder_song);
   assert.equal(projection.source_mutated, false);
   assert.equal(projection.external_writes, 0);
 });

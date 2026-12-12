@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   CARD_COMMERCE_MODES,
@@ -32,13 +32,12 @@ test('v2 schema and fixture cover every accepted Card form and commerce mode', (
   });
 });
 
-const ownerCatalog = {
-  skip: existsSync('SOURCE_PACKAGE.md') && !existsSync('data/generated/hapa-card-catalog/manifest.json')
-    && 'Requires the generated catalog from the owning checkout',
-};
+const catalogDir = process.env.HAPA_CATALOG_TEST_ROOT
+  ? process.env.HAPA_CATALOG_TEST_ROOT + '/data/generated/hapa-card-catalog'
+  : 'data/generated/hapa-card-catalog';
 
-test('every existing v1 product projects without changing product, SKU, or SKU-code identity', ownerCatalog, () => {
-  const catalog = loadGeneratedHapaCardCatalog();
+test('every existing v1 product projects without changing product, SKU, or SKU-code identity', () => {
+  const catalog = loadGeneratedHapaCardCatalog(catalogDir);
   assert.equal(catalog.products.length, 2021);
   for (const record of catalog.products) {
     const envelope = projectV1ProductToCardEnvelopeV2(record);

@@ -8,7 +8,7 @@ import { startServer } from '../src/server.mjs';
 
 test('core, API, CLI discovery, web/Electron route, and static showcase share query v2', async () => {
   const root = mkdtempSync(join(tmpdir(), 'hcat-query-parity-'));
-  const handle = await startServer({ root: process.cwd(), dataDir: join(root, 'data'), artifactDir: join(root, 'artifacts'), token: 'query-parity', port: 0 });
+  const handle = await startServer({ root: process.env.HAPA_CATALOG_TEST_ROOT || process.cwd(), dataDir: join(root, 'data'), artifactDir: join(root, 'artifacts'), token: 'query-parity', port: 0 });
   try {
     assert.equal(handle.core.importHapaCardCatalog({ actor: 'query-parity' }).ok, true);
     const options = { source: 'hapa_avatar_builder', commerce_state: 'in_stock', view: 'list' };

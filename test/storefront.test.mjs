@@ -11,7 +11,7 @@ const root = new URL('..', import.meta.url).pathname;
 
 function fixtureOptions(label) {
   const temp = mkdtempSync(join(tmpdir(), `hapa-storefront-${label}-`));
-  return { root, dataDir: join(temp, 'data'), artifactDir: join(temp, 'artifacts'), dbPath: join(temp, 'data', 'catalog.db'), token: `token-${label}` };
+  return { root: process.env.HAPA_CATALOG_TEST_ROOT || root, dataDir: join(temp, 'data'), artifactDir: join(temp, 'artifacts'), dbPath: join(temp, 'data', 'catalog.db'), token: `token-${label}` };
 }
 
 test('Storefront projects source-backed Cards and completes an idempotent zero-write test order', () => {

@@ -5756,11 +5756,11 @@
       },
       {
         "name": "self-test",
-        "command": "NODE_NO_WARNINGS=1 node --test"
+        "command": "npm test"
       },
       {
         "name": "test",
-        "command": "NODE_NO_WARNINGS=1 node --test"
+        "command": "NODE_NO_WARNINGS=1 node --test --test-concurrency=3 --test-global-setup=./test-support/catalog-source-setup.mjs"
       },
       {
         "name": "performance:smoke",
@@ -6056,7 +6056,7 @@
       },
       {
         "name": "storefront:cross-source-contract",
-        "command": "node --test test/storefront-cross-source-regression-contract.test.mjs"
+        "command": "npm test -- test/storefront-cross-source-regression-contract.test.mjs"
       },
       {
         "name": "analytics:peer-horizon-smoke",

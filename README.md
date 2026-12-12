@@ -242,7 +242,9 @@ See [docs/STOREFRONT.md](docs/STOREFRONT.md). The historical showcase was built 
 
 ## Verification
 
-For a fresh clone, the documentation checks and local self-test above cover the packaged source. The full suite also checks exact fingerprints from the owner’s Wiki, Avatar Builder stores, SQLite projection and generated catalog. Missing inputs and source drift are separate failures. Keep owner data out of Git. A passing self-test does not certify the full owner suite.
+Run `npm test` on Node 25 or newer. In the [published edition](SOURCE_PACKAGE.md), the test runner creates one temporary synthetic collection for all workers. It exercises the source adapters, import, SQLite, authenticated HTTP, checkout and path redaction without reading private stores. The two historical audit checks still require the owner's screenshots and census.
+
+The owner checkout uses its original source fingerprints and private inputs. `HAPA_CATALOG_REQUIRE_OWNER=1 npm test` requests that strict mode explicitly and requires all historical evidence. Missing source inputs and changed fingerprints are distinct failures. Keep owner data out of Git.
 
 ```bash
 npm test

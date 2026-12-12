@@ -736,6 +736,7 @@ function decodeOrder(row) {
 function sanitizeProvenance(value = {}) {
   const safe = { ...value };
   delete safe.source_path;
+  delete safe.source_record_path;
   delete safe.path;
   delete safe.uri;
   return safe;

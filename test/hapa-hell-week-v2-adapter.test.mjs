@@ -4,6 +4,11 @@ import { buildHellWeekV2Projection } from '../src/domains/hapa-hell-week-v2-adap
 import { CARD_MULTIVERSE_FINGERPRINT_BASELINE } from '../src/domains/hapa-card-multiverse-census.mjs';
 import { validateCardEnvelopeV2 } from '../src/domains/hapa-card-envelope-v2.mjs';
 
+// Public fixtures are hashed before the adapter reads them. The owner
+// checkout still checks against its independently pinned source baseline.
+const expectedFingerprints = process.env.HAPA_TEST_FINGERPRINTS
+  ? JSON.parse(process.env.HAPA_TEST_FINGERPRINTS)
+  : CARD_MULTIVERSE_FINGERPRINT_BASELINE;
 let projection;
 test.before(() => { projection = buildHellWeekV2Projection(); });
 
@@ -19,10 +24,10 @@ test('every Wiki identity has a v2 envelope and preserves the existing v1 produc
 });
 
 test('Wiki, media, run, and live SQLite fingerprints reconcile without promoting the projection to authority', () => {
-  assert.equal(projection.providers[0].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.dev_proto_wiki_cards);
-  assert.equal(projection.reconciliation.drift.wiki_media_fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.dev_proto_wiki_media);
-  assert.equal(projection.reconciliation.drift.wiki_runs_fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.dev_proto_wiki_runs);
-  assert.equal(projection.providers[1].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.dev_proto_live_sqlite);
+  assert.equal(projection.providers[0].fingerprint, expectedFingerprints.dev_proto_wiki_cards);
+  assert.equal(projection.reconciliation.drift.wiki_media_fingerprint, expectedFingerprints.dev_proto_wiki_media);
+  assert.equal(projection.reconciliation.drift.wiki_runs_fingerprint, expectedFingerprints.dev_proto_wiki_runs);
+  assert.equal(projection.providers[1].fingerprint, expectedFingerprints.dev_proto_live_sqlite);
   assert.equal(projection.reconciliation.wiki_full_ids_in_projection, 1941); assert.equal(projection.reconciliation.wiki_full_ids_missing_from_projection, 0); assert.equal(projection.reconciliation.live_projection_authority, false); assert.equal(projection.reconciliation.consistent_sqlite_read, true);
 });
 

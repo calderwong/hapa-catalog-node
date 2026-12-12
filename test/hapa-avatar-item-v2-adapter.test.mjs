@@ -4,6 +4,11 @@ import { buildAvatarItemV2Projection } from '../src/domains/hapa-avatar-item-v2-
 import { CARD_MULTIVERSE_FINGERPRINT_BASELINE } from '../src/domains/hapa-card-multiverse-census.mjs';
 import { validateCardEnvelopeV2 } from '../src/domains/hapa-card-envelope-v2.mjs';
 
+// Public fixtures are hashed before the adapter reads them. The owner
+// checkout still checks against its independently pinned source baseline.
+const expectedFingerprints = process.env.HAPA_TEST_FINGERPRINTS
+  ? JSON.parse(process.env.HAPA_TEST_FINGERPRINTS)
+  : CARD_MULTIVERSE_FINGERPRINT_BASELINE;
 let projection;
 test.before(() => { projection = buildAvatarItemV2Projection(); });
 
@@ -14,8 +19,8 @@ test('read-only adapter projects the verified Avatar and Item source census', ()
   assert.equal(projection.summary.item_kind_count, 8);
   assert.equal(projection.summary.history_events, 9344);
   assert.equal(projection.summary.connection_references, 25110);
-  assert.equal(projection.providers[0].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_avatar);
-  assert.equal(projection.providers[1].fingerprint, CARD_MULTIVERSE_FINGERPRINT_BASELINE.avatar_builder_item);
+  assert.equal(projection.providers[0].fingerprint, expectedFingerprints.avatar_builder_avatar);
+  assert.equal(projection.providers[1].fingerprint, expectedFingerprints.avatar_builder_item);
   assert.equal(projection.source_mutated, false);
   assert.equal(projection.external_writes, 0);
 });
