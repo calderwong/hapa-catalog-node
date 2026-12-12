@@ -1,14 +1,8 @@
 # GitHub Pages Demo
 
-The GitHub Pages demo was a one-time, read-only `.hapaCatalog` snapshot. The project page now links to the current source and local setup. The demo template is retained as `docs/demo.html` for local snapshot builds. The generated demo data is excluded from the source package.
+The hosted demo was a one-time, read-only snapshot. The [project page](https://calderwong.github.io/hapa-catalog-node/) points to [Catalog source and setup](https://github.com/calderwong/hapa-catalog-node). On public `main`, `docs/index.html` is the project page and `docs/demo.html` is the archived template. Older owner checkouts may still use `docs/index.html` as a local template. Preserve the public landing page when preparing new source updates.
 
-## Project Page
-
-- Project URL: <https://calderwong.github.io/hapa-catalog-node/>
-- Repository: <https://github.com/calderwong/hapa-catalog-node>
-- Source: `docs/`
-
-## What The Demo Showed
+## What the demo showed
 
 - 100+ SKU item master browsing with category, brand, status, and text filters.
 - A labeled board-release snapshot. Counts belong to the build that produced `demo-data.json`; current board state remains the append-only event log and can include later tranches.
@@ -32,7 +26,9 @@ Then open:
 http://127.0.0.1:8770
 ```
 
-## Build And Verify
+## Historical local build and verification
+
+These commands require the owner’s data and an isolated checkout. Keep the generated snapshot and captured assets local.
 
 ```bash
 npm run pages:build

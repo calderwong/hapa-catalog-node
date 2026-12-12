@@ -18,9 +18,11 @@ Universal Hapa Card Plane v1 is released. Card identity, revision, search, histo
 
 Path tokens: `$HAPA_CATALOG_ROOT` is this checkout, `$HAPA_CATALOG_STATE_ROOT` is external mutable state, and `$HAPA_OVERWATCH_KANBAN_ROOT` owns the append-only board. Concrete workstation paths belong in local environment configuration, not committed documentation.
 
-Site: [Catalog project page](https://calderwong.github.io/hapa-catalog-node/)
+## Catalog source editions
 
-Status: verified local/internal-pilot implementation across API, CLI, responsive web, Electron, static Pages projection, tests, and documentation. Current working-tree capabilities include Card Multiverse query/composition/provider/merchandising, expanded Storefront with Deck Builder, Avatar Equip, Owned, lineage/history and source reveals, governed analytics, and an in-app Guide. Public `main` can trail the uncommitted release-preparation tranche.
+[GitHub main](https://github.com/calderwong/hapa-catalog-node) contains the reviewed application source. The [project page](https://calderwong.github.io/hapa-catalog-node/) links to setup and documentation. The hosted demo was a one-time snapshot.
+
+Catalog is a local-first prototype. The owner's checkout also holds the generated Card catalog, source snapshots and local evidence needed to reproduce past pilot results. A fresh clone can use the included 100-SKU fixture. Private inputs stay with their owners. See [repository readiness](docs/REPOSITORY_READINESS.md) for the publication boundary.
 
 Management Constellation UI governance: [design architecture](docs/MANAGEMENT_CONSTELLATION_DESIGN_ARCHITECTURE.md), [design-system adoption and extension rules](docs/MANAGEMENT_CONSTELLATION_DESIGN_SYSTEM_ADOPTION.md), and [component showcase](docs/MANAGEMENT_CONSTELLATION_SHOWCASE.md). The owning checkout retains the historical golden walkthroughs under `docs/audits/`.
 
@@ -43,13 +45,15 @@ Management Constellation UI governance: [design architecture](docs/MANAGEMENT_CO
 ## Quick Start
 
 ```bash
-npm install
+npm ci
 npm run docs:surfaces
 npm run docs:check
 npm run repo:check
-npm test
+node bin/hapa-catalog.mjs self-test
 npm start
 ```
+
+Open `http://127.0.0.1:8770` and select **Help · Feature Guide** for the in-app documentation viewer. Use **Import 100 SKUs** to try the included local fixture. [AGENTS.md](AGENTS.md) covers safe edits and verification.
 
 ## Agent-Native Operator Shells
 
@@ -172,7 +176,7 @@ Use the web/desktop `Ops` tab, API `/v1/ops`, or CLI `ops overview` to inspect a
 
 The Forecasts surface now includes a filterable planning dashboard for category, brand, state, and SKU review. Operators can switch day, week, month, quarter, or year increments; view trailing actual units, revenue, and cost beside projected units, revenue, and COGS; compare YoY rows; inspect inventory, demand, revenue, cost, and supply graph series; and sort/filter by in-stock supply or simulated supply on order.
 
-Forecast overrides require a reason code and rationale, preserve original/effective values, and flow into the table, graph, subscriber payloads, and audit evidence. Assumption sets, purchase orders, methodology comparisons, scenario branches, hierarchy/granularity contracts, and plan-of-record promotion are exposed through API, CLI, web, desktop, and the static Pages snapshot.
+Forecast overrides require a reason code and rationale, preserve original/effective values, and flow into the table, graph, subscriber payloads, and audit evidence. Assumption sets, purchase orders, methodology comparisons, scenario branches, hierarchy/granularity contracts, and plan-of-record promotion are available through the local API, CLI, web and desktop interfaces.
 
 ## Truth-Weighted Readiness And Roadmap Freeze
 
@@ -192,9 +196,9 @@ The web and desktop UI expose this in the Cards tab with draggable cards and rol
 
 ## Source-Backed Hapa Card Commerce
 
-The Card Shop turns 1,947 canonical Hapa Dev Proto Cards and 74 Hapa Avatar Builder Cards into 2,021 products/SKUs, 4,042 deterministic reference offers, and 7,915 typed media inventory units. The Hapa Protocol is the default rights owner and the independently replaceable Brand, Manufacturer, Distributor, and Seller on every offer. Product/media data is source-backed; prices and offer terms are explicitly `fixture_reference`.
+In the recorded owner pilot, the Card Shop turned 1,947 canonical Hapa Dev Proto Cards and 74 Hapa Avatar Builder Cards into 2,021 products/SKUs, 4,042 deterministic reference offers, and 7,915 typed media inventory units. The Hapa Protocol is the default rights owner and the independently replaceable Brand, Manufacturer, Distributor, and Seller on every offer. Product/media data is source-backed; prices and offer terms are explicitly `fixture_reference`.
 
-The complete 2,021-product commerce corpus and 11 live governance Cards now publish through a durable, append-only Overwind origin journal. Qualified IDs prevent commerce/governance collisions; revisions retain offers, pools, source snapshots, group relationships, and tombstones. A staged export is never called replicated until Overwind returns both a durable acknowledgement and ledger cursor. See [the Overwind Card origin contract](docs/OVERWIND_CARD_ORIGIN.md).
+The owner workflow publishes the 2,021-product commerce corpus and 11 governance Cards through a durable, append-only Overwind origin journal. Qualified IDs prevent commerce/governance collisions; revisions retain offers, pools, source snapshots, group relationships, and tombstones. A staged export is never called replicated until Overwind returns both a durable acknowledgement and ledger cursor. See [the Overwind Card origin contract](docs/OVERWIND_CARD_ORIGIN.md).
 
 ```bash
 npm run cards:source-census
@@ -205,7 +209,7 @@ node bin/hapa-catalog.mjs card-catalog products --source-family hapa_avatar_buil
 node bin/hapa-catalog.mjs card-catalog get --id HCARD-AVATAR-RED-REAPER
 ```
 
-Use the live `Card Shop` tab for filters, detail, offers, parties, collections, inventory, fingerprints, quarantine, and generation/import receipts. The Electron shell uses the same API. The Pages demo carries a read-only 120-product snapshot and clearly labels unsupported writes and fixture pricing. Start with [`docs/HAPA_CARD_COMMERCE_RELEASE.md`](docs/HAPA_CARD_COMMERCE_RELEASE.md).
+Use the live `Card Shop` tab for filters, detail, offers, parties, collections, inventory, fingerprints, quarantine, and generation/import receipts. The Electron shell uses the same API. The retired demo showed 120 products with fixture pricing. Start with [`docs/HAPA_CARD_COMMERCE_RELEASE.md`](docs/HAPA_CARD_COMMERCE_RELEASE.md).
 
 ## Web And Desktop
 
@@ -216,22 +220,9 @@ Use the live `Card Shop` tab for filters, detail, offers, parties, collections, 
 
 The first-party browser and Electron UI establish a 30-minute, HttpOnly same-origin loopback session automatically; no token copy/paste is required. Every protected UI request shares the [`hapa.catalog-ui-session-recovery.v1`](docs/HAPA_UI_SESSION_RECOVERY_PROTOCOL.md) gateway: a typed pre-dispatch authentication rejection triggers one coalesced bootstrap and one request replay, while ambiguous network/server failures never replay. Feature views preserve context and show connection state instead of false empty data. Explicit Sign Out survives reload and can only be reversed with explicit Reconnect. API and CLI clients continue to use bearer credentials. Bootstrap is disabled when the server binds beyond loopback.
 
-## GitHub Pages Demo
+## GitHub Pages and local operation
 
-The public demo is a static, read-only snapshot generated from the local node:
-
-```bash
-npm run pages:build
-npm run pages:smoke
-```
-
-Project page:
-
-```text
-https://calderwong.github.io/hapa-catalog-node/
-```
-
-The historical demo was a generated, read-only projection of selected Storefront, analytics, Card, board-receipt, and documentation surfaces. Its board counts describe the snapshot that produced the build, not necessarily the current append-only board. Authenticated writes, live market retrieval, SQLite persistence, Electron, and board operations require the local loopback node. Details live in `docs/GITHUB_PAGES_DEMO.md`.
+The [project page](https://calderwong.github.io/hapa-catalog-node/) directs visitors to the source. For the working Storefront, analytics, API and local persistence, use the loopback service above. The [historical demo notes](docs/GITHUB_PAGES_DEMO.md) describe what the one-time snapshot included.
 
 ## Hapa Board
 
@@ -239,7 +230,7 @@ Board project id: `hapa-app-hapa-catalog-node`
 
 Canonical event store: `$HAPA_OVERWATCH_KANBAN_ROOT/data/hapa-app-hapa-catalog-node/events.ndjson`.
 
-Local board summary lives in `board/BOARD.md`. The canonical board record is the append-only Overwatch Kanban event log.
+The owner retains a local board summary in `board/BOARD.md`. The canonical board record is the append-only Overwatch Kanban event log.
 
 Board Drain v1 operating rules and its pre-change characterization evidence are documented in [`docs/BOARD_DRAIN_V1_OPERATING_CONTRACT.md`](docs/BOARD_DRAIN_V1_OPERATING_CONTRACT.md) and [`docs/BOARD_DRAIN_V1_CHARACTERIZATION_BASELINE.md`](docs/BOARD_DRAIN_V1_CHARACTERIZATION_BASELINE.md). Run `npm run board-drain:smoke` to verify the frozen dependency graph and `npm run board-drain:characterize` to re-run the isolated contract/restore baseline.
 
@@ -247,9 +238,11 @@ Board Drain v1 operating rules and its pre-change characterization evidence are 
 
 Open **Storefront** in the local web/Electron app for the buyer-facing Hapa Card atelier: art-led discovery, consumer facets, product media and license offers, explainable recommendations, comparison, saved Cards, a revalidating cart, deterministic test checkout, idempotent orders, receipts, and entitlements. Card Shop remains the internal operator console; both surfaces use one commerce truth.
 
-See [docs/STOREFRONT.md](docs/STOREFRONT.md). Build the explicitly read-only showcase with `npm run pages:storefront`.
+See [docs/STOREFRONT.md](docs/STOREFRONT.md). The historical showcase was built from selected local data.
 
 ## Verification
+
+For a fresh clone, the documentation checks and local self-test above cover the packaged source. The full suite also checks exact fingerprints from the owner’s Wiki, Avatar Builder stores, SQLite projection and generated catalog. Missing inputs and source drift are separate failures. Keep owner data out of Git. A passing self-test does not certify the full owner suite.
 
 ```bash
 npm test
@@ -261,4 +254,4 @@ node bin/hapa-catalog.mjs self-test
 
 The self-test exercises Hapa health/capabilities, import, item master, inventory, roles, forecast, connector/performance scaffolds, Hapa card decision context, the synthetic-roadmap freeze, telemetry, and audit evidence. It does not generate next-cycle artifacts. The full test suite covers historical generator contracts only with an explicit test override and verifies idempotence.
 
-`npm test` is the unit/API integration layer. `npm run web:e2e` is rendered browser automation, `npm run desktop:smoke` is actual Electron launch evidence, and `npm run pages:smoke` verifies the static demo. Browser and Desktop failures report a redacted temporary artifact directory; tokens are not included in logs or captured HTML.
+`npm test` is the unit/API integration layer. `npm run web:e2e` is rendered browser automation, `npm run desktop:smoke` is actual Electron launch evidence, and `npm run pages:smoke` checks a locally generated historical snapshot only. Browser and Desktop failures report a redacted temporary artifact directory; tokens are not included in logs or captured HTML.

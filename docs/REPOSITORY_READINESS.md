@@ -2,12 +2,11 @@
 
 ## Current posture
 
-- Repository: valid Git worktree on `feat/tarot-song-storefront-products`.
-- Remote: `origin` is `https://github.com/calderwong/hapa-catalog-node.git`.
-- Remote visibility: public at the time of the 2026-07-12 audit.
-- At the November 30, 2026 review, the native checkout was at `716ce7e`. Public `main` remained at `7850f7f`. The legacy defensive update was published separately at `54087e3` on `source/catalog-hardening-20261130`.
-- The native repository and documentation checks passed. A native source package still needs staged-file and fixture provenance review, including the generated Pages projection. The check itself performs no commit or push.
-- Release meaning: “ready to push” means source, documentation, hygiene, tests, and staged-file policy pass review. A maintainer still chooses the final staged set and explicitly authorizes the commit/push.
+The public repository is [calderwong/hapa-catalog-node](https://github.com/calderwong/hapa-catalog-node). The November 30, 2026 [source merge](https://github.com/calderwong/hapa-catalog-node/commit/810d835f794d61a9699bb22c950b5a60b97f5fd6) brought the reviewed source to `main`. Earlier comparisons against `7850f7f` predate that merge.
+
+The owner maintains a separate working history on `feat/tarot-song-storefront-products`. Compare paths and reviewed changes before publishing more work. Keep generated catalogs, raw audits, local board records and operational files with the owner. The one-time demo has ended. Public Pages points to the source and setup guide.
+
+The documentation gate checks links and generated references. Verify dependency audit, full tests and any owner dataset checks independently before claiming a release.
 
 ## Inclusion policy
 
@@ -15,7 +14,7 @@ Track:
 
 - application source, tests, source-safe fixtures, package metadata, CI, and operating templates;
 - canonical narrative documentation, protocol schemas/examples, generated surface references, and compact redacted acceptance records;
-- curated static demo assets whose licenses and provenance are known.
+- the source of the public project page and the historical snapshot template.
 
 Do not track:
 

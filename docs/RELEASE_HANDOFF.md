@@ -9,7 +9,7 @@ The source-backed Hapa Card commerce release is documented in [`HAPA_CARD_COMMER
 - Board Drain v1 closed HCAT-001..697 with an immutable scoped receipt. HCAT-698..707 is the later documentation/repository-readiness tranche and does not rewrite that release history.
 - The 100-SKU demo fixture is available through API, CLI, web, and desktop.
 - Web and desktop share item filters, grouped Ops actions, board inspection, Cards placement, and market lookup.
-- Card Shop shares 2,021 products, 4,042 offers, 7,915 typed media units, four-role ownership views, generation/import receipts, and exact search/detail behavior across API, CLI, web, and Electron. Pages carries a labeled static snapshot.
+- Card Shop shares 2,021 products, 4,042 offers, 7,915 typed media units, four-role ownership views, generation/import receipts, and exact search/detail behavior across API, CLI, web, and Electron. These counts describe the historical owner pilot.
 - Card Multiverse v2 exposes cross-source query, composition, capability/provider governance, and merchandising surfaces; Storefront adds named Decks, Avatar Equip, Owned, lineage/history, source reveals, and merchandising outcomes.
 - Governed analytics spans Control Tower, Query Studio, Metric Library, Watches, Reports, Data Health, role workspaces, semantic plans, cell evidence, privacy, and recovery.
 - Guide is available in-app and as source/static documentation. The generated references currently enumerate the exact API, CLI, UI, contract, and script surfaces.
@@ -29,14 +29,9 @@ npm run pages:build
 npm run pages:smoke
 ```
 
-## Hosted Demo
+## Project page
 
-- GitHub Pages source: `docs/`
-- Demo entrypoint: `docs/index.html`
-- Snapshot generator: `scripts/build-pages-demo.mjs`
-- Smoke check: `scripts/pages-smoke.mjs`
-
-The hosted site is static and read-only. `npm run repo:check` must pass before publication; it rejects workstation paths and runtime artifacts in the public documentation tree. The build must not include bearer tokens, SQLite files, raw browser artifacts, private source payloads, or runtime logs.
+Public `main` serves the project page from `docs/index.html`. See [historical demo notes](GITHUB_PAGES_DEMO.md) for the retired snapshot and local-only verification. Keep generated data, captures, bearer tokens, databases and logs outside the public source package.
 
 ## Demo Data
 

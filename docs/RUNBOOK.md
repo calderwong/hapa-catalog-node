@@ -126,13 +126,6 @@ node bin/hapa-catalog.mjs next-cycle tests --status passed
 
 This command documents the historical HCAT-260..284 scaffold and is frozen unless `HAPA_CATALOG_ENABLE_LEGACY_DRAIN=1` is explicitly set for controlled migration tests. Current work is coordinated directly through the append-only board and verified with the source-backed documentation/repository gates.
 
-## GitHub Pages Demo
+## GitHub Pages
 
-Build the public static demo from the local node state:
-
-```bash
-npm run pages:build
-npm run pages:smoke
-```
-
-Publish with GitHub Pages configured to serve the `main` branch from `/docs`. The hosted demo is intentionally read-only. Use the loopback app for token-gated API writes, imports, market retrieval, forecast creation, and board drain operations.
+The project page links to source and setup. The [one-time demo](GITHUB_PAGES_DEMO.md) has ended. Keep generated snapshots and screenshots local. Use the loopback app for authentication, imports, market retrieval, forecasts and board operations.
