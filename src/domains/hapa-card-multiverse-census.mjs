@@ -74,7 +74,43 @@ export const CARD_MULTIVERSE_FINGERPRINT_BASELINE = Object.freeze({
   dev_proto_live_sqlite: 'ebd50db4c32d1173d4150db982873b203cc3981314f29357d666a231a86b7ff2'
 });
 
-export function buildCardMultiverseCensus(paths = DEFAULT_CARD_MULTIVERSE_PATHS) {
+const defaultCensusBaseline = Object.freeze({
+  id: '2026-07-13-paramation-publication',
+  counts: CARD_MULTIVERSE_COUNT_BASELINE,
+  fingerprints: CARD_MULTIVERSE_FINGERPRINT_BASELINE
+});
+
+function validatedDeltas(deltas, defaults, valid) {
+  if (deltas === undefined) return {};
+  if (!deltas || typeof deltas !== 'object' || Array.isArray(deltas)) {
+    throw new TypeError('A baseline override must be a plain key/value mapping.');
+  }
+  for (const [key, value] of Object.entries(deltas)) {
+    if (!Object.hasOwn(defaults, key) || !valid(value)) {
+      throw new TypeError('A baseline override contains an unsupported key or value.');
+    }
+  }
+  return deltas;
+}
+
+export function resolveCardCensusBaseline(override) {
+  if (override === undefined) return defaultCensusBaseline;
+  if (!override || typeof override !== 'object' || Array.isArray(override)
+      || override.schema !== 'hapa.card-census-baseline.v1'
+      || typeof override.id !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,79}$/.test(override.id)
+      || Object.keys(override).some(key => !['schema', 'id', 'counts', 'fingerprints'].includes(key))) {
+    throw new TypeError('A versioned, labeled census baseline is required.');
+  }
+  const counts = validatedDeltas(override.counts, defaultCensusBaseline.counts, value => Number.isSafeInteger(value) && value >= 0);
+  const fingerprints = validatedDeltas(override.fingerprints, defaultCensusBaseline.fingerprints, value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value));
+  if (!Object.keys(counts).length && !Object.keys(fingerprints).length) {
+    throw new TypeError('A custom baseline must specify at least one explicit override.');
+  }
+  return Object.freeze({ id: override.id, counts: Object.freeze({ ...defaultCensusBaseline.counts, ...counts }), fingerprints: Object.freeze({ ...defaultCensusBaseline.fingerprints, ...fingerprints }) });
+}
+
+export function buildCardMultiverseCensus(paths = DEFAULT_CARD_MULTIVERSE_PATHS, { baseline } = {}) {
+  const expectedBaseline = resolveCardCensusBaseline(baseline);
   const providers = [];
   const sourceIds = {};
 
@@ -176,22 +212,22 @@ export function buildCardMultiverseCensus(paths = DEFAULT_CARD_MULTIVERSE_PATHS)
   };
 
   const observed = flattenObserved(publicReport);
-  const drift = Object.entries(CARD_MULTIVERSE_COUNT_BASELINE).map(([key, expected]) => ({
+  const drift = Object.entries(expectedBaseline.counts).map(([key, expected]) => ({
     key,
     expected,
     observed: observed[key] ?? null,
     status: observed[key] === expected ? 'match' : 'drift'
   }));
   publicReport.drift = {
-    baseline: '2026-07-13-paramation-publication',
+    baseline: expectedBaseline.id,
     match_count: drift.filter(item => item.status === 'match').length,
     drift_count: drift.filter(item => item.status === 'drift').length,
     checks: drift,
     fingerprints: providers.map(item => ({
       provider_id: item.provider_id,
-      expected: CARD_MULTIVERSE_FINGERPRINT_BASELINE[item.provider_id] || null,
+      expected: expectedBaseline.fingerprints[item.provider_id] || null,
       observed: item.fingerprint,
-      status: CARD_MULTIVERSE_FINGERPRINT_BASELINE[item.provider_id] === item.fingerprint ? 'match' : 'drift'
+      status: expectedBaseline.fingerprints[item.provider_id] === item.fingerprint ? 'match' : 'drift'
     }))
   };
   publicReport.drift.fingerprint_match_count = publicReport.drift.fingerprints.filter(item => item.status === 'match').length;
