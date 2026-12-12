@@ -160,6 +160,8 @@ export function readSceneWorldGraph({
         resolution_status: 'open',
         truth_status: 'source_backed'
       });
+      // Preserve the unresolved claim without projecting a link to an absent node.
+      return null;
     }
     return nodeId(kind, id);
   };

@@ -91,7 +91,7 @@ test('adapter is deterministic and preserves conflicts in a bounded synthetic so
   const fixture = {
     schemaVersion: 'hapa.scene-graph.v1',
     places: [
-      { id: 'place-a', name: 'A', lore: 'private', imagePrompt: 'private', sceneIds: ['scene-a'], avatarIds: [], canonEventIds: [], placeCard: { id: 'shared-card', title: 'A Card', lore: 'private' } },
+      { id: 'place-a', name: 'A', lore: 'private', imagePrompt: 'private', sceneIds: ['scene-a', 'scene-missing'], avatarIds: [], canonEventIds: [], placeCard: { id: 'shared-card', title: 'A Card', lore: 'private' } },
       { id: 'place-b', name: 'B', visualDescription: 'private', sceneIds: [], avatarIds: [], canonEventIds: [], placeCard: { id: 'shared-card', title: 'B Card' } }
     ],
     scenes: [{ id: 'scene-a', title: 'Scene A', placeId: 'place-a', timelineId: 'timeline-a', assets: [{ id: 'asset-a', type: 'video', uri: '/private/video.mp4', notes: 'private', requirementId: 'req-a' }], mediaSlots: [{ id: 'slot-a', required: true, requirementId: 'req-a', assetId: 'asset-a', preferredTags: [] }], avatarTags: [], playlist: [], placeCardRefs: [], canonEventIds: [], productionPrompt: 'private', promptPack: { secret: true } }],
@@ -101,6 +101,10 @@ test('adapter is deterministic and preserves conflicts in a bounded synthetic so
   const one = readSceneWorldGraph({ sceneStorePath: storePath, enforceBaseline: false });
   const two = readSceneWorldGraph({ sceneStorePath: storePath, enforceBaseline: false });
   assert.deepEqual(one, two);
+  assert.equal(one.summary.unresolved_internal_edges, 1);
+  assert.equal(one.unresolved_edges[0].target_source_id, 'scene-missing');
+  assert.ok(one.edges.length > 0);
+  assert.equal(JSON.stringify(one.edges).includes('scene-missing'), false);
   assert.equal(one.identity_conflicts.length, 1);
   assert.equal(one.place_card_projections.length, 1);
   assert.equal(one.summary.identity.products_created, 0);
