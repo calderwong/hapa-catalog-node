@@ -2,6 +2,20 @@
 
 Generated current inventory: [surface census](SURFACE_CENSUS.md), [API reference](API_REFERENCE.md), and [CLI reference](CLI.md). Parity means the surfaces share one domain spine and preserve the same truth/authority boundary; it does not mean the static read-only demo can perform authenticated mutations.
 
+## Verification by capability
+
+The matrix covers the local application source. The detailed tables below also describe historical snapshots. A static example does not establish current service availability. Protected HTTP routes use a bearer credential or a first-party loopback session.
+
+| Capability | API | CLI | UI | Data source | Auth | Verification | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Service discovery | `GET /health` and `GET /capabilities` | `health`, `capabilities` | Operator status | Local process and configuration | Public health, protected capabilities | `node bin/hapa-catalog.mjs self-test` | Local self-test |
+| Catalog and governance | `/v1/hapa-cards` and `/v1/hapa-decisions/run` | `cards list`, `decisions run` | Cards tab | Local SQLite and governance placements | Protected | `test/catalog-core.test.mjs` | Partial, fixture evidence |
+| Card Multiverse | `GET /v2/card-query` | `card-catalog query-v2` | Multiverse search and dossiers | Owner source projections | Protected | `test/hapa-card-query-parity.test.mjs` | Owner inputs required |
+| Storefront | `GET /v1/storefront/catalog` | `storefront` commands | Buyer catalog and checkout | Imported products, media and offers | Protected, entitlements for originals | `test/storefront.test.mjs` | Owner inputs required |
+| Governed analytics | `GET /v1/analytics/saved-queries` | `analytics saved-queries list` | Query Studio | Local analytics store | Protected | `test/analytics-api-http-cli.test.mjs` | Partial, API and CLI tested |
+| Documentation | `GET /docs/*` and `GET /v1/docs` | `help` | Help · Feature Guide | Checked-in Markdown and generated references | Static files public, inventory protected | `test/feature-guide-contract.test.mjs` and `npm run docs:check` | Source contract |
+| Hosted demo | None | Historical local build scripts | Project page links to setup | Source package | Public | [Publication notes](GITHUB_PAGES_DEMO.md) | Retired |
+
 ## Current experience parity
 
 | Family | API | CLI | Web/Electron | Static/docs | Contract/tests |
@@ -14,7 +28,7 @@ Generated current inventory: [surface census](SURFACE_CENSUS.md), [API reference
 
 Hapa Cards are specialized products, but this classification is not a commerce join. The current projection keeps `governance-card/<card-id>` distinct from commerce-product identity and reports commerce as unlinked/not projected with `primary_media: null`. Source art may replace the deterministic Card-kind glyph only through an explicit exact product/media relationship; title similarity never creates parity.
 
-Current source census reports 21 management views and 11 Storefront universes. Counts are evidence snapshots, not stable product promises; regenerate them instead of copying values into external indexes.
+The [generated census](SURFACE_CENSUS.md) records UI views and Storefront universes. Counts are evidence snapshots, not stable product promises; regenerate them instead of copying values into external indexes.
 
 ## Storefront 2.0 parity
 
@@ -102,7 +116,7 @@ Known MVP limits:
 | `npm test` | Unit + API integration | Exercises catalog/store logic, authorization, HTTP routes, and traversal regressions without relying on a rendered browser. |
 | `npm run web:e2e` | Browser E2E | Launches Chrome through Playwright and clicks rendered auth recovery, import dry-run/commit, item browse, forecast, forecast dashboard, and governance controls. |
 | `npm run desktop:smoke` | Desktop launch E2E | Spawns the Electron executable, opens the actual main process and `BrowserWindow`, verifies the rendered shell plus healthy service, and requires exit code 0. |
-| `npm run pages:smoke` | Static-site integration | Verifies the generated read-only GitHub Pages snapshot and assets. |
+| `npm run pages:smoke` | Static-site integration | Checks a locally generated snapshot and assets for the historical demo. |
 
 Browser and Electron failures emit a redacted artifact directory containing trace, screenshot/HTML, process output, probe, or error evidence as applicable. Bearer values are never written to those reports.
 
