@@ -50,3 +50,14 @@ NODE_NO_WARNINGS=1 node --test test/hapa-scene-world-graph-adapter.test.mjs
 ```
 
 The focused suite checks exact reconciliation, relationship provenance, media-slot completeness, duplicate-ID conflict behavior, browse-only commerce defaults, deterministic output, private-field exclusion, and source immutability.
+
+### Pin an operator-supplied snapshot
+
+To validate a later local snapshot without changing the published contract, pass
+`sourceBaseline` to `readSceneWorldGraph`. Set its schema to
+`hapa.scene-world-source-baseline.v1`, give it a versioned `id`, specify the
+SHA-256 of the input file bytes in `sha256`, and provide every count key from
+the contract in `expected_counts`. Keep the source and any owner-specific
+baseline outside Git. A mismatch in either the hash or counts rejects the
+projection. This is read-only and does not change the browse-only commerce
+policy. A caller that supplies a baseline cannot disable its enforcement.

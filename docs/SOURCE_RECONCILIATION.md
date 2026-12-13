@@ -18,3 +18,14 @@ The source census also accepts an explicitly provided, operator-supplied baselin
 - Remaining review: classify source-independent release packaging, generated surface evidence and optional Scene/World portability. Keep untracked Graphify output outside sync until classified. These checks do not change a running service or establish parity for either native checkout.
 
 Scene/World can now receive an operator-supplied `sourceBaseline` in the adapter options with schema `hapa.scene-world-source-baseline.v1`, a labeled `id`, the source SHA-256, and all contract count keys. It rejects fingerprint or count drift, partial baselines, and attempts to supply a baseline while disabling enforcement. Published defaults and the no-products browse policy are unchanged. Keep baseline values and source data outside Git. The synthetic fixture tests do not qualify a new live owner edition.
+
+### Native-only packaging disposition
+
+The current storefront checkout has 100 additional audit documents, seven
+documentation assets, and an owner demo-data file outside the source package,
+plus its operating board, launch configuration, and owner census baseline.
+Retain these in the original native evidence lane; do not import them wholesale
+to the GitHub source package. The one differing connector fixture changes only
+example listing identifiers, title and image URL; the portable synthetic
+fixture remains the public default. This is an evidence/source split, not a
+second checkout or a reason to withhold the application from GitHub.
