@@ -28,7 +28,7 @@
     "protocol_contracts": 25,
     "manifest_contract_declarations": 25,
     "contract_artifacts": 88,
-    "narrative_documents": 156,
+    "narrative_documents": 157,
     "npm_scripts": 125
   },
   "authority": {
@@ -5724,6 +5724,7 @@
       "RUNBOOK.md",
       "SCREENSHOT_CHECKLIST.md",
       "SEMANTIC_QUERY_PLANNER.md",
+      "SOURCE_RECONCILIATION.md",
       "STOREFRONT.md",
       "STOREFRONT_FOUNDATION_INTEGRATION_GATE.md",
       "STOREFRONT_RELEASE_PACKET.md",
